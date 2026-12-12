@@ -1,11 +1,11 @@
 // Compare quotes (shipping included), check Christmas delivery, pick the best ones.
 
-import type { CatalogQuote, ProductHit } from "./adapters/types";
+import type { ProductHit, SourcedQuote } from "./adapters/types";
 import { type IsoDate, diffDays, todayParis } from "@/lib/dates";
 import { addEur, formatEur, toCents, toEur } from "@/lib/money";
 import { type DeliveryCheck, checkDelivery } from "./delivery";
 
-export type QuoteAnalysis = CatalogQuote &
+export type QuoteAnalysis = SourcedQuote &
   DeliveryCheck & {
     total_eur: number; // price + shipping, exact cents
     dans_budget: boolean;
@@ -21,7 +21,7 @@ export type Choice = {
 export const EUR_PER_DAY_EARLIER = 1.5;
 
 export function analyzeQuotes(
-  quotes: CatalogQuote[],
+  quotes: SourcedQuote[],
   target: IsoDate,
   budgetMaxEur?: number,
   today: IsoDate = todayParis(),

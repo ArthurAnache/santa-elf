@@ -3,6 +3,7 @@
 // reading date. Generated history is drawn dashed and labelled "démonstration".
 
 import type { PointHistorique, PrixData } from "./types";
+import { OfferLink } from "./OfferLink";
 import { eur, jour, releve } from "./types";
 
 const W = 640;
@@ -102,6 +103,7 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
                 <td>
                   {o.vendeur}
                   <span className="source">{o.source_nom} · relevé le {releve(o.date_releve_iso)}</span>
+                  <OfferLink url={o.url_offre} vendeur={o.vendeur} />
                 </td>
                 <td className="total">
                   {eur(o.total_eur)}

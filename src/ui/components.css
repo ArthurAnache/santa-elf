@@ -1,0 +1,187 @@
+/* Base components. Requires tokens.css (and base.css for focus). */
+
+/* ============ Button ============ */
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-text);
+  --btn-border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-soft),
+    box-shadow var(--duration-base) var(--ease-soft),
+    background-color var(--duration-base) var(--ease-soft),
+    border-color var(--duration-base) var(--ease-soft);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--primary {
+  --btn-bg: var(--gold-500);
+  --btn-fg: var(--color-on-accent);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn--primary:hover { --btn-bg: var(--gold-300); box-shadow: var(--shadow-md), var(--glow-gold); }
+
+.btn--secondary {
+  --btn-bg: var(--glass-bg);
+  --btn-border: var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+.btn--secondary:hover { --btn-bg: var(--glass-bg-strong); --btn-border: var(--glass-highlight); }
+
+/* "Valider": large, fir green, gold rim. */
+.btn--validate {
+  --btn-bg: linear-gradient(180deg, #276049 0%, var(--fir-500) 100%);
+  --btn-fg: var(--snow-50);
+  --btn-border: rgba(245, 194, 91, 0.55);
+  min-height: 64px;
+  padding: var(--space-4) var(--space-7);
+  border-radius: var(--radius-xl);
+  font-size: var(--text-xl);
+  font-family: var(--font-serif);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.02em;
+  background: var(--btn-bg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn--validate:hover { box-shadow: var(--shadow-lg), var(--glow-gold); }
+.btn--block { width: 100%; }
+/* Variants set their own box-shadow, which would hide the base focus ring: buttons use an outline. */
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+/* ============ Frosted glass card ============ */
+.glass-card {
+  position: relative;
+  padding: var(--space-5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(160deg, rgba(244, 248, 255, 0.10) 0%, rgba(244, 248, 255, 0.03) 60%),
+    var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow: var(--shadow-lg), var(--shadow-inset-highlight);
+  color: var(--color-text);
+}
+/* Without backdrop-filter: readable opaque fill. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card { background: rgba(19, 41, 74, 0.92); }
+}
+.glass-card__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+.glass-card__body { margin-top: var(--space-3); color: var(--color-text-soft); }
+.glass-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--glass-border);
+}
+.glass-card--interactive {
+  transition: transform var(--duration-base) var(--ease-soft), border-color var(--duration-base) var(--ease-soft);
+}
+.glass-card--interactive:hover { transform: translateY(-2px); border-color: var(--glass-highlight); }
+
+/* Reduced motion: no movement, only colors and shadows change. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover,
+  .btn:active,
+  .glass-card--interactive:hover {
+    transform: none;
+  }
+}
+
+/* ============ Confidence badge ============ */
+.badge {
+  --badge-fg: var(--snow-200);
+  --badge-bg: rgba(244, 248, 255, 0.08);
+  --badge-border: var(--glass-border);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--badge-border);
+  border-radius: var(--radius-pill);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font: var(--weight-semibold) var(--text-xs) / 1.4 var(--font-sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.badge--high {
+  --badge-fg: var(--fir-300);
+  --badge-bg: rgba(31, 77, 58, 0.45);
+  --badge-border: rgba(124, 196, 160, 0.35);
+}
+.badge--medium {
+  --badge-fg: var(--gold-300);
+  --badge-bg: rgba(201, 149, 47, 0.18);
+  --badge-border: rgba(245, 194, 91, 0.35);
+}
+.badge--low {
+  --badge-fg: var(--berry-400);
+  --badge-bg: rgba(192, 57, 43, 0.18);
+  --badge-border: rgba(224, 106, 92, 0.4);
+}
+/* The dot shape changes too, so the level never relies on color alone. */
+.badge--medium .badge__dot { border-radius: 2px; }
+.badge--low .badge__dot { border-radius: 0; transform: rotate(45deg) scale(0.85); }
+
+/* ============ Source and reading-date tag ============ */
+.source-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed rgba(243, 234, 216, 0.35);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.source-tag__label {
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.source-tag__name { color: var(--color-text-soft); }
+.source-tag__name a { color: inherit; text-underline-offset: 2px; }
+.source-tag__sep { opacity: 0.5; }
+.source-tag__date {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-soft);
+}

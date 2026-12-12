@@ -19,6 +19,8 @@ not a legal review.
 
 - Returns `PriceQuote` from `contracts.ts`, with `date_releve_iso` = time the data was read
   (feed download time for a feed, not request time).
+- Sets `url_offre` to the link the source gives for the offer (eBay `itemWebUrl`, Awin `aw_deep_link`),
+  through `offerUrl()` (http/https only). No link from the source means no `url_offre`: never build one.
 - Skips an offer with no published delivery delay: we cannot promise Christmas without it.
 - Converts amounts with `src/lib/money.ts` (exact cents).
 - Records every reading in the price store, so history and fallback work.
@@ -73,7 +75,7 @@ viglink-developer-center.readme.io.
 ## Seller location (map)
 
 - An offer may carry `lieu_vendeur` (`LieuVendeur`, `src/geo/types.ts`), only when its source publishes
-  where the item ships from. Not in `contracts.ts` yet (`CatalogQuote` in `adapters/types.ts`).
+  where the item ships from. Not in `contracts.ts` yet (`SourcedQuote` in `adapters/types.ts`).
 - eBay: `itemLocation` of getItem (city, postalCode, country; postal codes are often partial, ex. `690**`).
   Located with `src/geo/geocode.ts` (OpenStreetMap Nominatim, cached, 1 request/s, 2.5 s budget per offer);
   on failure the place stays without a point, never guessed.

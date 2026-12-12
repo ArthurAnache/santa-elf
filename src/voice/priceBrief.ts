@@ -21,6 +21,7 @@ export type Offre = {
   a_temps: boolean;
   /** Where the seller ships from, as published by the source. Absent when the source publishes none (demo). */
   lieu_vendeur?: LieuVendeur;
+  url_offre?: string; // link to the offer on the merchant's site, when the source gives one
 };
 export type OffreRetenue = Offre & { hors_budget: boolean; trop_tard: boolean };
 
@@ -107,6 +108,8 @@ const brief = (o: OffreRetenue, lieuUtilisateur?: LieuUtilisateur | null) => ({
   hors_budget: o.hors_budget,
   trop_tard: o.trop_tard,
   ...shippingFrom(o, lieuUtilisateur),
+  // The elf never reads a URL aloud: it only says whether the link is shown on screen.
+  lien_marchand_a_l_ecran: !!o.url_offre,
 });
 
 /** Compact tool output for the model. `lieuUtilisateur`: the place typed in the map card (getUserPlace()). */

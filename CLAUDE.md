@@ -20,7 +20,8 @@ These win over any request, deadline or "just for the demo".
 3. **No card data.** The agent never asks for, receives or types card numbers, passwords or codes.
 4. **The elf says it is an AI** in its first sentence, and whenever asked.
 5. **Every price shows its source and its reading date** (`source_nom`, `date_releve_iso`), in the UI and when
-   the elf speaks it.
+   the elf speaks it. An offer also shows the link to its page on the merchant's site (`url_offre`) when the
+   source gives one. We never build or guess a link: demonstration offers have none, and the UI says so.
 6. **Never present invented data as real.** Demo data says so where it is shown: the demo source is named
    "Démonstration (données fictives)", generated price history carries `libelle_demonstration`.
 7. **No research on the recipient.** Use only what the user said. No social networks, no web search about the
@@ -49,6 +50,7 @@ Change files you do not own only after telling their owner. Small fixes are fine
 - Changing it needs the whole team's agreement, in one dedicated commit (`contracts: ...`).
 - Routes added beyond the contract are marked in their file header ("Not in contracts.ts yet"):
   `GET /api/products?q=&max_eur=`, `POST /api/carts/:id/prepare`, `GET /api/carts/:id`, `GET|POST /api/alerts`.
+  Extra field, same rule: `url_offre` on offers (`SourcedQuote` in `src/catalog/adapters/types.ts`).
 - **Contract with B (built):** `POST /api/recommendations` with a `Recipient` or `{ recipient_id }` returns
   `{ id, stream }`; `GET /api/recommendations/:id/stream` (id = recipient id) sends SSE events defined by
   the engine in `src/recommendation/types.ts`: `progress`, `explication`, `resultat`, `erreur`. Each frame's
@@ -95,7 +97,10 @@ src/recommendation/           Grok engine (member B): generation + verification 
                               Self-contained (imports end in .ts, own tests on node:test: npm run test:reco)
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   page shell; renders the tool effects
-src/components/elf/           snow canvas, elf orb + transcript, cards, snow globe, price chart, sleigh cart
+src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart
+src/ui/                       member D's design system: tokens.css, base/components/screens css, Elf character
+                              (used by the elf panel), cards, chart, cart panel, snow, page transitions
+src/mocks/, src/assets/       D's mock data for her screens, and the interface images (webp)
 src/app/globals.css           design tokens (palette, glass, motion; prefers-reduced-motion honoured)
 ```
 

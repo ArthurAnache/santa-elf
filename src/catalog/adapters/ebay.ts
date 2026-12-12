@@ -6,7 +6,7 @@ import { type Geocoder, geocoder } from "@/geo/geocode";
 import type { LieuVendeur } from "@/geo/types";
 import { businessDaysBetween, todayParis } from "@/lib/dates";
 import { parseEur } from "@/lib/money";
-import { type CatalogQuote, type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
+import { type ProductHit, type SourceAdapter, type SourcedQuote, eanOf, offerUrl, ownedBy, productIdFor } from "./types";
 
 const ID = "ebay";
 const NOM = "eBay (API Browse)";
@@ -76,6 +76,7 @@ export type EbayItemLocation = { city?: string; stateOrProvince?: string; postal
 export type Item = ItemSummary & {
   seller?: { username: string };
   gtin?: string;
+  itemWebUrl?: string; // the item's page on ebay.fr
   shippingOptions?: { shippingCost?: Amount; maxEstimatedDeliveryDate?: string }[];
   itemLocation?: EbayItemLocation;
 };
@@ -124,7 +125,7 @@ export async function locateSeller(lieu: LieuVendeur, g: Geocoder = geocoder()):
 }
 
 /** Pure mapping of a getItem response to a quote (tested on a fixture). */
-export function itemToQuoteData(item: Item, produitId: string, now = new Date()): CatalogQuote | null {
+export function itemToQuoteData(item: Item, produitId: string, now = new Date()): SourcedQuote | null {
   const price = eur(item.price);
   // Keep the cheapest shipping option that publishes a delivery estimate.
   const options = (item.shippingOptions ?? [])
@@ -148,10 +149,12 @@ export function itemToQuoteData(item: Item, produitId: string, now = new Date())
     source: "api_officielle",
     source_nom: NOM,
     ...(lieu ? { lieu_vendeur: lieu } : {}),
+    // itemAffiliateWebUrl exists too, but needs an eBay Partner Network account, which we do not have.
+    url_offre: offerUrl(item.itemWebUrl),
   };
 }
 
-async function itemToQuote(itemId: string, produitId: string): Promise<CatalogQuote | null> {
+async function itemToQuote(itemId: string, produitId: string): Promise<SourcedQuote | null> {
   const item = await ebayGet<Item>(`/buy/browse/v1/item/${encodeURIComponent(itemId)}`);
   const q = itemToQuoteData(item, produitId);
   if (q?.lieu_vendeur) q.lieu_vendeur = await locateSeller(q.lieu_vendeur);
@@ -197,6 +200,6 @@ export const ebayAdapter: SourceAdapter = {
       filter: "buyingOptions:{FIXED_PRICE},conditions:{NEW}",
     });
     const quotes = await Promise.all((json.itemSummaries ?? []).map((s) => itemToQuote(s.itemId, produitId)));
-    return quotes.filter((q): q is CatalogQuote => q !== null);
+    return quotes.filter((q): q is SourcedQuote => q !== null);
   },
 };
