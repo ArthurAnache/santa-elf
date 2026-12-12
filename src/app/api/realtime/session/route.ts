@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const key = process.env.OPENAI_API_KEY;
-  if (!key) return NextResponse.json({ erreur: "OPENAI_API_KEY manquante (voir .env.op)" }, { status: 500 });
+  if (!key) return NextResponse.json({ erreur: "OPENAI_API_KEY manquante (voir l'Environment 1Password santa-elf)" }, { status: 500 });
 
   const model = process.env.OPENAI_REALTIME_MODEL ?? "gpt-realtime";
   const res = await fetch("https://api.openai.com/v1/realtime/client_secrets", {

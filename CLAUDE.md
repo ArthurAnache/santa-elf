@@ -26,8 +26,10 @@ These win over any request, deadline or "just for the demo".
 7. **No research on the recipient.** Use only what the user said. No social networks, no web search about the
    person. `souvenir_partage` is filled only if the user said it themselves. Web search (member B) is for
    products only.
-8. **Secrets come from 1Password**, never from the code or git. `.env.op` holds `op://` references only.
-   Never commit `.env`, `.env.local` or a key, even a test one.
+8. **Secrets come from 1Password**, never from the code or git. They live in the 1Password Environment
+   `santa-elf`; `npm run dev:op` injects them with `op run --environment`. Secret names must match the
+   variable names in `.env.example` (ex. `OPENAI_API_KEY`). Never commit `.env`, `.env.local` or a key.
+   The app never reads card or shipping secrets (`CARD_*`, `SHIP_*`): rule 3 applies to them too.
 
 ## 2. Team and ownership
 
@@ -61,7 +63,8 @@ Next.js 16 (App Router, route handlers), React 19, TypeScript (strict), zod, vit
 
 ```bash
 npm install
-npm run dev:op      # dev server with secrets from 1Password (needs `op` signed in)
+npm run dev:op      # secrets from the 1Password Environment santa-elf (set OP_ACCOUNT if several accounts;
+                    # OP_ENVIRONMENT_ID overrides the Environment id)
 npm run dev         # dev server with .env.local (demo source only if no keys)
 npm run typecheck
 npm test

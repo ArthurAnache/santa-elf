@@ -8,7 +8,8 @@ a cart. Only the on-screen **Valider** button validates; nothing is ever paid by
 
 ```bash
 npm install
-npm run dev:op   # secrets from 1Password (see .env.op), or: cp .env.example .env.local && npm run dev
+export OP_ACCOUNT=<your 1Password account>   # if you have several accounts
+npm run dev:op   # secrets from the 1Password Environment "santa-elf"
 ```
 
 Open http://localhost:3000 and click "Parler au lutin".
