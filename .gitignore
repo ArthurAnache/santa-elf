@@ -1,0 +1,4 @@
+.envid
+.env
+.env.*
+node_modules/

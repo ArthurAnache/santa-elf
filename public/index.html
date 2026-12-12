@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Lutin Vocal du Pôle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <div>
+    <h1>Le Lutin Vocal <em>du Pôle</em></h1>
+    <p class="sub">Parlez-lui à voix haute. Il réfléchit, compare, prépare. <strong>Vous seul validez.</strong></p>
+  </div>
+  <div class="modes" id="modes" aria-live="polite"></div>
+</header>
+
+<main class="grid">
+  <!-- Conversation -->
+  <section class="card conv" aria-labelledby="t-conv">
+    <h2 id="t-conv">Conversation</h2>
+    <ol class="bubbles" id="bubbles" aria-live="polite"></ol>
+    <form class="talk" id="talk">
+      <button type="button" class="mic" id="mic" aria-pressed="false" title="Parler au lutin">
+        <span class="mic-dot"></span><span class="sr">Micro</span>
+      </button>
+      <input id="say" autocomplete="off" placeholder="Ou écrivez : « Un cadeau pour Léa, 50 €, elle adore le thé »">
+      <button class="ghost">Envoyer</button>
+    </form>
+  </section>
+
+  <!-- Destinataire -->
+  <section class="card" aria-labelledby="t-dest">
+    <h2 id="t-dest">Pour qui ?</h2>
+    <form id="recipient" class="fields">
+      <label>Prénom<input name="prenom" required value="Léa"></label>
+      <label>Budget max ($)<input name="budget_max_usd" type="number" min="1" required value="50"></label>
+      <label>Livraison avant le<input name="date_limite_livraison" type="date" required></label>
+      <label class="wide">Centres d'intérêt<input name="centres_interet" value="thé, voyage, céramique"></label>
+      <label class="wide">À éviter<input name="a_eviter" value="parfum"></label>
+      <label class="wide">Souvenir partagé <small>(seulement si la personne l'a écrit elle-même)</small><input name="souvenir_partage"></label>
+      <button class="gold wide">Demander au lutin</button>
+    </form>
+  </section>
+
+  <!-- Raisonnement + propositions -->
+  <section class="card span2" aria-labelledby="t-reco">
+    <h2 id="t-reco">Le lutin réfléchit</h2>
+    <pre class="thinking" id="thinking" aria-live="polite">En attente d'un destinataire…</pre>
+    <div class="props" id="props"></div>
+    <p class="missing" id="missing"></p>
+  </section>
+
+  <!-- Boule à neige -->
+  <section class="card globe-card" aria-labelledby="t-globe">
+    <h2 id="t-globe">Boule à neige</h2>
+    <div class="globe" id="globe">
+      <div class="globe-glass"><p class="poem" id="poem">Choisissez un cadeau, le lutin le fera neiger ici.</p></div>
+    </div>
+  </section>
+
+  <!-- Prix -->
+  <section class="card span2" aria-labelledby="t-prix">
+    <h2 id="t-prix">Prix comparés</h2>
+    <div id="chart" class="chart" role="img" aria-label="Historique de prix"></div>
+    <table class="quotes" id="quotes">
+      <thead><tr><th>Vendeur</th><th>Prix</th><th>Livraison</th><th>Délai</th><th>Source</th><th>Relevé le</th><th></th></tr></thead>
+      <tbody><tr><td colspan="7" class="muted">Aucun prix pour l'instant.</td></tr></tbody>
+    </table>
+    <details class="history-table"><summary>Voir l'historique en tableau</summary><table id="histTable"></table></details>
+  </section>
+
+  <!-- Traîneau + panier -->
+  <section class="card span3" aria-labelledby="t-cart">
+    <h2 id="t-cart">Le traîneau</h2>
+    <div class="cart-row">
+      <svg id="map" viewBox="0 0 800 260" class="map" aria-label="Trajet du traîneau du Pôle Nord jusqu'au colis">
+        <defs>
+          <radialGradient id="pole" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f4f8ff" stop-opacity=".9"/><stop offset="1" stop-color="#f4f8ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g class="land" opacity=".22">
+          <path d="M40 200 C120 150 180 190 250 160 S380 120 430 150 520 200 600 170 720 120 780 150 L780 260 L40 260Z"/>
+          <path d="M60 70 C110 40 170 60 210 45 S300 30 330 55 L300 90 C250 100 180 95 120 100Z"/>
+        </g>
+        <circle cx="90" cy="60" r="38" fill="url(#pole)"/>
+        <text x="90" y="112" class="map-label" text-anchor="middle">Pôle Nord</text>
+        <path id="route" d="M90 60 C 260 -10, 520 40, 690 180" class="route"/>
+        <g id="parcel" transform="translate(690 180)"><rect x="-12" y="-12" width="24" height="24" rx="3" class="parcel"/><path d="M0 -12V12M-12 0H12" class="ribbon"/></g>
+        <text x="690" y="222" class="map-label" text-anchor="middle" id="destLabel">Destination</text>
+        <g id="sleigh" transform="translate(90 60)">
+          <path d="M-22 4 h34 q10 0 12 -10 M-22 4 q-6 0 -6 -6 v-8 h30 v14" class="sleigh"/>
+          <circle cx="-8" cy="-14" r="5" class="gift-dot"/>
+        </g>
+      </svg>
+      <div class="cart" id="cart">
+        <p class="muted">Le panier apparaîtra ici. Le lutin le prépare, vous seul le validez.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirm" class="card">
+  <h2>Valider ce panier ?</h2>
+  <p id="confirmText"></p>
+  <p class="muted small">Aucun paiement n'est déclenché par la voix. Ce bouton est la seule façon de valider.</p>
+  <form method="dialog" class="row">
+    <button value="non" class="ghost">Annuler</button>
+    <button value="oui" class="berry" id="confirmYes">Oui, je valide</button>
+  </form>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
