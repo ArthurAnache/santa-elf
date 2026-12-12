@@ -2,8 +2,8 @@
 
 Direction: a calm winter night, lit by warm golden glows, with slowly falling snow.
 The moodboard references (`references/moodboard/`, git-ignored) only set the mood.
-No layout, proprietary typeface or logo is taken from them. Seven of them, stated open source by the owner,
-are also used as decorative images: see INTEGRATION.md.
+No layout, proprietary typeface or logo is taken from them. Ten of them, the owner's own creations, are also
+used as decorative images, through the image tokens in `src/ui/images.css`: see INTEGRATION.md.
 
 ## What each reference brought
 
@@ -60,13 +60,52 @@ chroma, colorblind separation, contrast) on `--night-800`.
 ## Motion
 
 - Durations: 120 ms (hover feedback), 200 ms (transitions), 400 ms (entrances).
-- Easing: `cubic-bezier(.22,.61,.36,1)`, a soft ease-out.
-- **`prefers-reduced-motion`**: every duration drops to 60 ms, twinkle and movement stop, snow becomes a still
-  frame with fewer flakes (or `mode: "off"` disables it), the sled and chart appear in place.
+- Easing: `cubic-bezier(.22,.61,.36,1)` (soft) and `cubic-bezier(.16,1,.3,1)` (out).
+- Animations move `transform` and `opacity` only. Two small exceptions repaint one SVG stroke: the route
+  dash on the map and the check drawn on cart validation.
+- **`prefers-reduced-motion`**: page transitions are skipped (a 200 ms fade replaces them), every decorative
+  loop stops, entrances become fades, snow becomes a still frame with fewer flakes, the sled, chart, counters
+  and settled snow appear in place. State changes (elf pose, cart status) stay visible through opacity.
+
+### Page transitions (`src/ui/transitions.tsx`, CSS in `screens.css`)
+
+View Transitions API where available; otherwise the new screen fades and slides in (340 ms). Any failure
+falls back to a plain navigation. The transition overlay never takes input.
+
+| From → to | Choreography | Animation length |
+|---|---|---|
+| Home → conversation | The elf shrinks and moves to its corner; the background cross-fades | 520 ms |
+| Conversation → recommendations | Old screen fades; the cards rise one by one, the most confident last | 200 ms fade, cards 300 ms + 130 ms stagger (560 ms) |
+| Recommendations → snow globe | The chosen card grows to cover the screen, then the globe appears in the centre | 560 ms |
+| Snow globe → map | The globe slides out left; the map unfolds from its left edge | 560 ms |
+| Map → cart | The sleigh reaches the parcel (200 ms), then the cart panel slides up | 200 + 380 = 580 ms |
+| Any other move | Fade out, fade and slide in | 360 ms |
+
+### Motion effects
+
+| Effect | Where | Length | Reduced motion |
+|---|---|---|---|
+| Elf resting | All elf poses | 3.6 s bob, blink every 5 s | Still |
+| Elf listening | `ecoute` | Ears up (400 ms), rings and halo pulse 1.6 s | Rings shown, no pulse |
+| Elf thinking | `reflexion` | Dots 1.2 s, slow shimmer across the head 2.8 s | Dots and a still shimmer band |
+| Elf speaking | `parle` | Mouth and bob follow `--level` (audio level, 70-90 ms smoothing) | Open mouth, still |
+| State morphs | Elf | Every part cross-fades in 200-400 ms | Same, shortened to 60 ms |
+| Reasoning stream | Conversation | One line per chunk, words fade in 320 ms, 35 ms apart | Words appear at once |
+| Card tilt | Recommendations | Up to 4°, eased 260 ms; mouse and trackpad only | Off |
+| Snow | Every screen | 30 fps cap; flakes within 160 px of the cursor fall up to 3.2× faster and drift away | Still frame |
+| Sleigh route | Map | Dash 0.9 s loop, sled glide 3.2 s, 6-spark trail while moving | Sled at its step, no dash or trail |
+| Snow globe reveal | Snow globe | 28 flakes fall and settle in 1.3-2.2 s | Flakes appear at rest |
+| Price chart | Prices | Line draws 1.4 s; totals count up 700 ms; hover shows source and date | Drawn and final at once; hover unchanged |
+| Validate button | Cart | Glow pulse 2.4 s, ripple 520 ms, check drawn 420 ms | Steady glow, no ripple, check shown |
+
+Snow flake cap by device (`deviceFlakeCap`): 90 on ≤ 4 cores or ≤ 4 GB, 160 by default, 220 on > 8 cores,
+80 on touch screens.
 
 ## Files
 
 - `src/ui/tokens.css`: **single source** of tokens. The snow canvas reads its color from these variables.
+- `src/ui/images.css`: image tokens (`--bg-home`, `--bg-home-blur`, `--texture-map`, `--texture-chart`, `--texture-globe`, `--accent-cart`).
+- `src/ui/transitions.tsx`: page transitions. `RecoCard.tsx`, `CountUp.tsx`: card tilt, counting totals.
 - `src/ui/base.css`: reset, typography, grain, reduced motion.
 - `src/ui/components.css` + `components.tsx`: button, frosted glass card, confidence badge, source tag, snow layer.
 - `src/ui/snow.ts`: snow canvas. `src/ui/snow-context.tsx`: one layer per page, shared mode.
