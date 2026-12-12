@@ -66,6 +66,8 @@
 }
 .btn--validate:hover { box-shadow: var(--shadow-lg), var(--glow-gold); }
 .btn--block { width: 100%; }
+/* Variants set their own box-shadow, which would hide the base focus ring: buttons use an outline. */
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* ============ Frosted glass card ============ */
 .glass-card {
