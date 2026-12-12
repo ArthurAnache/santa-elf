@@ -15,8 +15,24 @@ export type Offre = {
 
 export type PointHistorique = { date: string; total_eur: number; source_nom: string; date_releve_iso: string };
 
+/**
+ * A search hit as the UI shows it (ProductHit from /api/products, sent by the comparer_prix effect).
+ * image_url: an https URL published by the source. illustration: one emoji, set only on fictional
+ * demo items; it is not a photo and the UI says so.
+ */
+export type ProduitVu = {
+  produit_id: string;
+  titre: string;
+  source_nom?: string;
+  image_url?: string;
+  illustration?: string;
+  hors_budget?: boolean;
+};
+
 export type PrixData = {
-  produit: { produit_id: string; titre: string };
+  produit: ProduitVu;
+  /** Up to 6 hits of the same search, the retained product included. Absent on older responses. */
+  resultats?: ProduitVu[];
   date_arrivee_cible: string;
   offres: Offre[];
   choix: { moins_cher_a_temps: Offre | null; meilleur_compromis: Offre | null; raison_compromis: string | null };

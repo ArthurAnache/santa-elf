@@ -88,6 +88,8 @@ src/catalog/store.ts          append-only price readings (data/price-readings.js
 src/catalog/history.ts        30-day history; generated series labelled "démonstration"
 src/catalog/delivery.ts       order deadline for arrival before Dec 24 (business days, FR holidays)
 src/catalog/optimize.ts       cheapest on time + best compromise
+src/catalog/image.ts          product images: https URL published by the source only; fictional demo items
+                              carry an emoji `illustration`, shown as "pas une photo" (elf/productVisual.ts)
 src/catalog/alerts.ts         scheduler: price under threshold, order soon, too late
 src/cart/machine.ts           pure state machine brouillon -> en_attente_validation -> valide
 src/cart/service.ts           cart store, built from a stored quote
