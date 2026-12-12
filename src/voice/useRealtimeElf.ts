@@ -1,11 +1,16 @@
 "use client";
-// Realtime voice session over WebRTC (OpenAI Realtime API, GA interface).
-// Flow: GET /api/realtime/session (ephemeral key) -> SDP offer to /v1/realtime/calls
-// -> audio both ways on the peer connection, events on the "oai-events" data channel.
+// Realtime voice session. GET /api/realtime/session says which engine to use:
+// - grok (default): Grok Voice over a WebSocket, see grokTransport.ts.
+// - openai (fallback): OpenAI Realtime API over WebRTC (GA interface). SDP offer to /v1/realtime/calls,
+//   audio both ways on the peer connection, events on the "oai-events" data channel.
+// Both engines share the same state, transcript lines and tool runner.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ELF_GREETING } from "./persona";
+import { GrokTransport } from "./grokTransport";
+import { ELF_GREETING_TEXT, ELF_INSTRUCTIONS, elfGreetingPrompt, greetingLang } from "./persona";
+import type { RealtimeSession } from "./provider";
 import { type UiEffect, runTool } from "./toolRunner";
+import { VOICE_TOOLS } from "./tools";
 
 export type ElfState = "inactif" | "connexion" | "ecoute" | "reflexion" | "parle" | "erreur";
 
@@ -29,6 +34,7 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
   const mic = useRef<MediaStream | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const speaking = useRef(false);
+  const grok = useRef<GrokTransport | null>(null);
   const effectRef = useRef(onEffect);
   effectRef.current = onEffect;
 
@@ -46,15 +52,25 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
     });
   }, []);
 
+  /** Runs a tool for either engine; returns what the model reads. */
+  const execTool = useCallback(async (name: string, args: string) => {
+    setState("reflexion");
+    const result = await runTool(name, args, (e) => effectRef.current?.(e));
+    if (result.mock) setMockTools((t) => (t.includes(name) ? t : [...t, name]));
+    return result.forModel;
+  }, []);
+
+  const markInterrupted = useCallback(() => {
+    setLines((ls) => ls.map((l) => (l.role === "lutin" && !l.final ? { ...l, final: true, interrompu: true } : l)));
+  }, []);
+
   const handleToolCall = useCallback(
     async (name: string, callId: string, args: string) => {
-      setState("reflexion");
-      const result = await runTool(name, args, (e) => effectRef.current?.(e));
-      if (result.mock) setMockTools((t) => (t.includes(name) ? t : [...t, name]));
-      send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify(result.forModel) } });
+      const forModel = await execTool(name, args);
+      send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify(forModel) } });
       send({ type: "response.create" });
     },
-    [send],
+    [execTool, send],
   );
 
   const onEvent = useCallback(
@@ -63,9 +79,7 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
         case "input_audio_buffer.speech_started":
           // Barge-in: the server cancels the current answer (interrupt_response) and
           // truncates its audio. We mark the elf's unfinished line as interrupted.
-          if (speaking.current) {
-            setLines((ls) => ls.map((l) => (l.role === "lutin" && !l.final ? { ...l, final: true, interrompu: true } : l)));
-          }
+          if (speaking.current) markInterrupted();
           setState("ecoute");
           break;
         case "input_audio_buffer.speech_stopped":
@@ -101,10 +115,13 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
           break;
       }
     },
-    [handleToolCall, upsert],
+    [handleToolCall, markInterrupted, upsert],
   );
 
   const stop = useCallback(() => {
+    const g = grok.current;
+    grok.current = null;
+    g?.stop();
     dc.current?.close();
     pc.current?.close();
     mic.current?.getTracks().forEach((t) => t.stop());
@@ -122,8 +139,35 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
       const session = await fetch("/api/realtime/session").then(async (r) => {
         const j = await r.json();
         if (!r.ok) throw new Error(j.erreur ?? `HTTP ${r.status}`);
-        return j as { client_secret: string };
+        return j as RealtimeSession;
       });
+      const lang = greetingLang(navigator.language);
+
+      if (session.provider === "grok") {
+        const transport = new GrokTransport(
+          session,
+          {
+            onState: setState,
+            onUserText: (id, text, final) => {
+              if (text) upsert(id, "utilisateur", () => text, final);
+            },
+            onElfDelta: (id, delta) => upsert(id, "lutin", (p) => p + delta),
+            onElfDone: (id, transcript) => upsert(id, "lutin", (p) => transcript ?? p, true),
+            onInterrupted: markInterrupted,
+            runTool: execTool,
+            onClosed: (err) => {
+              if (grok.current !== transport) return; // stopped by the user: stop() already reset the state
+              grok.current = null;
+              setState(err ? "erreur" : "inactif");
+              if (err) setError(err);
+            },
+          },
+          { instructions: ELF_INSTRUCTIONS, tools: VOICE_TOOLS, greeting: ELF_GREETING_TEXT[lang], keyterms: ["Valider", "Lutin", "Pôle"] },
+        );
+        grok.current = transport;
+        await transport.start();
+        return;
+      }
 
       const peer = new RTCPeerConnection();
       pc.current = peer;
@@ -142,7 +186,7 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
       channel.onopen = () => {
         setState("reflexion");
         // The elf speaks first and says it is an AI.
-        send({ type: "response.create", response: { instructions: ELF_GREETING } });
+        send({ type: "response.create", response: { instructions: elfGreetingPrompt(lang) } });
       };
 
       const offer = await peer.createOffer();
@@ -159,7 +203,7 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
       setState("erreur");
       setError((e as Error).message);
     }
-  }, [onEvent, send, stop]);
+  }, [execTool, markInterrupted, onEvent, send, stop, upsert]);
 
   useEffect(() => stop, [stop]);
 
