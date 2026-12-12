@@ -91,7 +91,9 @@ src/catalog/alerts.ts         scheduler: price under threshold, order soon, too 
 src/cart/machine.ts           pure state machine brouillon -> en_attente_validation -> valide
 src/cart/service.ts           cart store, built from a stored quote
 src/voice/                    persona, tool schemas, tool runner, mocks, WebRTC hook
-src/components/VoiceElf.tsx   functional panel; D restyles it
+src/components/VoiceElf.tsx   page shell; renders the tool effects
+src/components/elf/           snow canvas, elf orb + transcript, cards, snow globe, price chart, sleigh cart
+src/app/globals.css           design tokens (palette, glass, motion; prefers-reduced-motion honoured)
 ```
 
 ## 6. Coding rules
@@ -144,6 +146,9 @@ micro-animations, respect `prefers-reduced-motion`. Large "Valider" button with 
 - At most four questions: first name, budget, deadline, interests.
 - The model only sees compact tool outputs (`forModel`); the UI gets the full data (`effect`).
 - The persona (`src/voice/persona.ts`) is the place for every voice rule. Keep the "interdits absolus" block.
+
+**Rehearsal mode:** open `/?apercu` and click "Rejouer sans micro": it plays the whole tool sequence
+without voice, against the same routes. Use it to check the UI, and as the demo fallback if the mic fails.
 
 ## 8. Before each commit and before the demo
 

@@ -2,7 +2,7 @@
 
 import type { PriceQuote } from "@/contracts";
 import { type IsoDate, diffDays, todayParis } from "@/lib/dates";
-import { addEur, toCents } from "@/lib/money";
+import { addEur, formatEur, toCents, toEur } from "@/lib/money";
 import { type DeliveryCheck, checkDelivery } from "./delivery";
 
 export type QuoteAnalysis = PriceQuote &
@@ -49,7 +49,7 @@ export function choose(analyzed: QuoteAnalysis[]): Choice {
   const raison =
     best === cheapest
       ? "Le moins cher arrive aussi à temps : c'est le meilleur choix."
-      : `${best.vendeur} coûte ${(best.total_eur - cheapest.total_eur).toFixed(2)} € de plus mais arrive ${diffDays(
+      : `${best.vendeur} coûte ${formatEur(toEur(toCents(best.total_eur) - toCents(cheapest.total_eur)))} de plus mais arrive ${diffDays(
           best.date_arrivee_estimee,
           cheapest.date_arrivee_estimee,
         )} jour(s) plus tôt.`;

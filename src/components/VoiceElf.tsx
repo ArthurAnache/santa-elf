@@ -1,126 +1,112 @@
 "use client";
-// Functional voice panel (module A). Member D owns the final look: keep the data flow,
-// restyle freely. The "Valider" button is the ONLY path to POST /api/carts/:id/validate.
+// Page shell: elf panel on the left, the story of the gift on the right.
+// Data flow (module A) stays in useRealtimeElf + toolRunner; this file only renders it.
 
-import { useState } from "react";
-import type { Recommendation } from "@/contracts";
-import type { UiEffect } from "@/voice/toolRunner";
-import { type ElfState, useRealtimeElf } from "@/voice/useRealtimeElf";
+import { useEffect, useState } from "react";
+import type { Recipient, Recommendation } from "@/contracts";
+import { type UiEffect, runTool } from "@/voice/toolRunner";
+import { useRealtimeElf } from "@/voice/useRealtimeElf";
+import { CartCard } from "./elf/CartCard";
+import { IdeasCard, ReasoningCard, RecipientCard } from "./elf/Cards";
+import { ElfPanel } from "./elf/ElfPanel";
+import { PriceCard } from "./elf/PriceCard";
+import { Snow } from "./elf/Snow";
+import { SnowGlobe } from "./elf/SnowGlobe";
+import type { CartData, PrixData } from "./elf/types";
 
-const STATE_LABEL: Record<ElfState, string> = {
-  inactif: "En veille",
-  connexion: "Connexion au Pôle…",
-  ecoute: "J'écoute",
-  reflexion: "Je réfléchis",
-  parle: "Je parle",
-  erreur: "Oups",
-};
-
-type Offre = { vendeur: string; total_eur: number; date_arrivee_estimee: string; a_temps: boolean; source_nom: string; date_releve_iso: string };
-type PrixData = { produit: { titre: string }; offres: Offre[] };
-type CartData = { cart: { id: string; total_eur: number; date_arrivee_estimee: string; statut: string }; offre: Offre };
+const STEPS = ["Profil", "Idées", "Boule à neige", "Prix", "Panier"] as const;
 
 export function VoiceElf() {
+  const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [reasoning, setReasoning] = useState("");
   const [reco, setReco] = useState<Recommendation | null>(null);
-  const [globe, setGlobe] = useState<{ url: string; cadeau: string } | null>(null);
+  const [globe, setGlobe] = useState<{ url: string | null; cadeau: string | null }>({ url: null, cadeau: null });
   const [prix, setPrix] = useState<PrixData | null>(null);
   const [cart, setCart] = useState<CartData | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [running, setRunning] = useState<Set<string>>(new Set());
 
   const onEffect = (e: UiEffect) => {
-    if (e.type === "raisonnement") setReasoning((r) => r + e.texte);
-    if (e.type === "recommandation") setReco(e.recommendation);
-    if (e.type === "boule_a_neige") setGlobe({ url: e.url, cadeau: e.cadeau });
-    if (e.type === "prix") setPrix(e.data as PrixData);
-    if (e.type === "panier") setCart(e.data as CartData);
+    switch (e.type) {
+      case "outil":
+        setRunning((s) => {
+          const n = new Set(s);
+          if (e.etat === "debut") n.add(e.nom);
+          else n.delete(e.nom);
+          return n;
+        });
+        if (e.etat === "debut" && e.nom === "recommander_cadeaux") setReasoning("");
+        if (e.etat === "debut" && e.nom === "comparer_prix") setPrix(null);
+        if (e.etat === "debut" && e.nom === "generer_boule_a_neige") setGlobe((g) => ({ ...g, url: null }));
+        break;
+      case "destinataire": setRecipient(e.recipient); break;
+      case "raisonnement": setReasoning((r) => r + e.texte); break;
+      case "recommandation": setReco(e.recommendation); break;
+      case "boule_a_neige": setGlobe({ url: e.url, cadeau: e.cadeau }); break;
+      case "prix": setPrix(e.data as PrixData); break;
+      case "panier": setCart(e.data as CartData); break;
+    }
   };
-  const { state, lines, error, mockTools, start, stop } = useRealtimeElf(onEffect);
+  const elf = useRealtimeElf(onEffect);
 
-  async function validate() {
-    if (!cart) return;
-    const res = await fetch(`/api/carts/${cart.cart.id}/validate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ confirme: true, origine: "bouton_interface" }),
-    });
-    if (res.ok) setCart(await res.json());
-    setConfirming(false);
+  // Rehearsal mode (?apercu): plays the tool sequence without the microphone,
+  // against the same routes. A fallback for the demo if the mic or voice fails.
+  const [apercu, setApercu] = useState(false);
+  useEffect(() => setApercu(new URLSearchParams(window.location.search).has("apercu")), []);
+  async function rejouer() {
+    const out = await runTool("ajouter_destinataire", JSON.stringify({ prenom: "Léa", budget_max_eur: 120, date_limite_livraison: "2026-12-22", centres_interet: ["astronomie", "randonnée"], a_eviter: ["parfum"] }), onEffect);
+    const id = (out.forModel as { recipient_id: string }).recipient_id;
+    await runTool("recommander_cadeaux", JSON.stringify({ recipient_id: id }), onEffect);
+    await runTool("generer_boule_a_neige", JSON.stringify({ cadeau: "Télescope d'initiation 70 mm" }), onEffect);
+    const p = await runTool("comparer_prix", JSON.stringify({ recipient_id: id, cadeau: "télescope" }), onEffect);
+    const pm = p.forModel as { produit_id?: string; moins_cher_a_temps?: { vendeur: string } };
+    if (pm.produit_id) await runTool("preparer_panier", JSON.stringify({ recipient_id: id, produit_id: pm.produit_id, vendeur: pm.moins_cher_a_temps?.vendeur }), onEffect);
   }
 
+  const is = (t: string) => running.has(t);
+  const done = [!!recipient, !!reco, !!globe.url, !!prix, cart?.cart.statut === "valide"];
+  const active = done.indexOf(false);
+  const nothingYet = !recipient && !reco && !globe.url && !prix && !cart && running.size === 0;
+
   return (
-    <main style={{ maxWidth: 760, margin: "0 auto", padding: 24, display: "grid", gap: 16 }}>
-      <h1 style={{ fontFamily: "Georgia, serif" }}>Le Lutin Vocal du Pôle</h1>
-      <p style={{ opacity: 0.8 }}>Le lutin est une IA. Il ne paie jamais : seul le bouton « Valider » confirme un panier.</p>
+    <>
+      <Snow />
+      <div className="page">
+        <header className="header">
+          <div>
+            <h1>Le Lutin <em>Vocal</em> du Pôle</h1>
+            <p>Dites-lui pour qui est le cadeau. Il réfléchit à voix haute, compare les prix chez des sources autorisées et prépare le panier. Seul vous validez.</p>
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            {apercu && <button className="bouton secondaire" onClick={rejouer}>Rejouer sans micro</button>}
+            <span className="badge-ia"><b>IA</b> Assistant vocal · aucun paiement automatique</span>
+          </div>
+        </header>
 
-      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        {state === "inactif" || state === "erreur" ? (
-          <button onClick={start}>Parler au lutin</button>
-        ) : (
-          <button onClick={stop}>Raccrocher</button>
-        )}
-        <span aria-live="polite" data-state={state}>● {STATE_LABEL[state]}</span>
+        <div className="layout">
+          <ElfPanel state={elf.state} lines={elf.lines} error={elf.error} mockTools={elf.mockTools} onStart={elf.start} onStop={elf.stop} />
+
+          <div className="colonne">
+            <nav className="etapes" aria-label="Étapes">
+              {STEPS.map((s, i) => (
+                <span key={s} className={`etape ${done[i] ? "faite" : i === active ? "active" : ""}`}>{s}</span>
+              ))}
+            </nav>
+
+            {nothingYet && (
+              <section className="carte accueil">
+                <h2>Un cadeau, quatre questions.</h2>
+                <p>Le prénom, le budget, la date limite et ce que la personne aime. Le lutin s'occupe du reste, et vous gardez le dernier mot.</p>
+              </section>
+            )}
+            {recipient && <RecipientCard r={recipient} />}
+            {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}
+            {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} />}
+            {(globe.url || is("generer_boule_a_neige")) && <SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} />}
+            {(prix || is("comparer_prix")) && <PriceCard data={prix} loading={is("comparer_prix")} />}
+            {cart && <CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} onValidated={setCart} />}
+          </div>
+        </div>
       </div>
-      {error && <p role="alert" style={{ color: "#c0392b" }}>{error}</p>}
-      {mockTools.length > 0 && <p style={{ fontSize: 12, opacity: 0.7 }}>Outils simulés (maquette) : {mockTools.join(", ")}</p>}
-
-      <section aria-label="Transcription">
-        {lines.map((l) => (
-          <p key={l.id} style={{ margin: "4px 0", opacity: l.final ? 1 : 0.6 }}>
-            <strong>{l.role === "lutin" ? "Lutin" : "Vous"} :</strong> {l.texte}
-            {l.interrompu && <em> (interrompu)</em>}
-          </p>
-        ))}
-      </section>
-
-      {reasoning && (
-        <section aria-label="Raisonnement">
-          <h2>Le lutin réfléchit</h2>
-          <p style={{ fontStyle: "italic" }}>{reasoning}</p>
-        </section>
-      )}
-
-      {reco && (
-        <section aria-label="Idées">
-          <h2>Trois idées</h2>
-          <ul>{reco.propositions.map((p) => <li key={p.cadeau}><strong>{p.cadeau}</strong> (~{p.prix_estime_eur} €) : {p.raison}</li>)}</ul>
-        </section>
-      )}
-
-      {globe && <img src={globe.url} alt={`Boule à neige : ${globe.cadeau}`} width={200} />}
-
-      {prix && (
-        <section aria-label="Prix">
-          <h2>{prix.produit.titre}</h2>
-          <ul>
-            {prix.offres.map((o) => (
-              <li key={`${o.source_nom}-${o.vendeur}`}>
-                {o.total_eur.toFixed(2)} € chez {o.vendeur}, arrivée {o.date_arrivee_estimee} {o.a_temps ? "✓" : "(trop tard)"}
-                <small> · source : {o.source_nom}, relevé le {new Date(o.date_releve_iso).toLocaleString("fr-FR")}</small>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {cart && (
-        <section aria-label="Panier">
-          <h2>Panier : {cart.cart.statut}</h2>
-          <p>
-            Total {cart.cart.total_eur.toFixed(2)} € · arrivée estimée {cart.cart.date_arrivee_estimee} · {cart.offre.source_nom},
-            relevé le {new Date(cart.offre.date_releve_iso).toLocaleString("fr-FR")}
-          </p>
-          {cart.cart.statut === "en_attente_validation" &&
-            (confirming ? (
-              <div>
-                <p>Confirmer ce panier ? Aucun paiement n'est fait ici : vous finirez l'achat chez le marchand.</p>
-                <button onClick={validate}>Oui, je valide</button> <button onClick={() => setConfirming(false)}>Annuler</button>
-              </div>
-            ) : (
-              <button style={{ fontSize: 22, padding: "12px 32px" }} onClick={() => setConfirming(true)}>Valider</button>
-            ))}
-        </section>
-      )}
-    </main>
+    </>
   );
 }

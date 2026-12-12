@@ -1,0 +1,133 @@
+"use client";
+// Price comparison: animated 30-day chart + offers. Every offer shows its source and
+// reading date. Generated history is drawn dashed and labelled "démonstration".
+
+import type { PointHistorique, PrixData } from "./types";
+import { eur, jour, releve } from "./types";
+
+const W = 640;
+const H = 220;
+const PAD = { l: 48, r: 16, t: 16, b: 28 };
+
+function Chart({ h }: { h: PrixData["historique"] }) {
+  const all = [...h.reel, ...(h.demonstration ?? [])];
+  if (all.length === 0) return <p className="sous-titre">Pas encore d'historique : il se construit relevé après relevé.</p>;
+  const dates = [...new Set(all.map((p) => p.date))].sort();
+  const vals = all.map((p) => p.total_eur);
+  const min = Math.min(...vals) * 0.96;
+  const max = Math.max(...vals) * 1.04;
+  const x = (d: string) => PAD.l + (dates.length === 1 ? 0.5 : dates.indexOf(d) / (dates.length - 1)) * (W - PAD.l - PAD.r);
+  const y = (v: number) => PAD.t + (1 - (v - min) / (max - min || 1)) * (H - PAD.t - PAD.b);
+  const line = (pts: PointHistorique[]) => pts.map((p, i) => `${i ? "L" : "M"}${x(p.date).toFixed(1)},${y(p.total_eur).toFixed(1)}`).join(" ");
+  const ticks = [min, (min + max) / 2, max];
+  const xTicks = [dates[0], dates[Math.floor(dates.length / 2)], dates.at(-1)!];
+
+  return (
+    <svg className="graphique" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Historique du prix total sur 30 jours">
+      <defs>
+        <linearGradient id="degrade-or" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#f5c25b" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#f5c25b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line className="grille" x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} />
+          <text className="axe" x={PAD.l - 8} y={y(t) + 4} textAnchor="end">{Math.round(t)} €</text>
+        </g>
+      ))}
+      {xTicks.map((d) => (
+        <text key={d} className="axe" x={x(d)} y={H - 8} textAnchor="middle">{jour(d)}</text>
+      ))}
+      {h.demonstration && <path className="ligne-demo" d={line(h.demonstration)} />}
+      {h.reel.length > 1 && (
+        <>
+          <path className="aire" d={`${line(h.reel)} L${x(h.reel.at(-1)!.date)},${H - PAD.b} L${x(h.reel[0].date)},${H - PAD.b} Z`} />
+          <path className="ligne-reelle" d={line(h.reel)} pathLength={1} />
+        </>
+      )}
+      {h.reel.map((p) => (
+        <circle key={p.date} className="point" cx={x(p.date)} cy={y(p.total_eur)} r={5}>
+          <title>{`${eur(p.total_eur)} · ${p.source_nom} · relevé le ${releve(p.date_releve_iso)}`}</title>
+        </circle>
+      ))}
+    </svg>
+  );
+}
+
+export function PriceCard({ data, loading }: { data: PrixData | null; loading: boolean }) {
+  if (!data) {
+    return (
+      <section className="carte" aria-label="Prix" aria-busy={loading}>
+        <span className="etiquette">Comparaison des prix</span>
+        <h2>Le lutin fait le tour des boutiques autorisées…</h2>
+        {[0, 1, 2].map((i) => <div key={i} className="chargement" />)}
+      </section>
+    );
+  }
+  const { choix } = data;
+  // choose() returns objects from the same array, but JSON loses identity: match on keys.
+  const same = (a: PrixData["offres"][number] | null, b: PrixData["offres"][number]) =>
+    !!a && a.vendeur === b.vendeur && a.source_nom === b.source_nom;
+  const offres = data.offres.map((o) => ({
+    ...o,
+    _cheap: same(choix.moins_cher_a_temps, o),
+    _best: same(choix.meilleur_compromis, o),
+  }));
+  const pannes = data.sources.filter((s) => !s.ok);
+
+  return (
+    <section className="carte" aria-label="Prix">
+      <span className="etiquette">Comparaison des prix · livraison comprise</span>
+      <h2>{data.produit.titre}</h2>
+      <p className="sous-titre">Arrivée visée : avant le {jour(data.date_arrivee_cible)}</p>
+
+      <Chart h={data.historique} />
+      <div className="legende">
+        {data.historique.reel.length > 0 && <span><i />Relevés réels</span>}
+        {data.historique.demonstration && <span><i className="demo" />Démonstration</span>}
+      </div>
+      {data.historique.libelle_demonstration && <div className="alerte-demo">⚠ {data.historique.libelle_demonstration}</div>}
+
+      {offres.length === 0 ? (
+        <p className="sous-titre">Aucune offre trouvée dans les sources autorisées.</p>
+      ) : (
+        <table className="offres">
+          <thead>
+            <tr><th>Vendeur</th><th>Total</th><th>Arrivée</th><th /></tr>
+          </thead>
+          <tbody>
+            {offres.map((o) => (
+              <tr key={`${o.source_nom}|${o.vendeur}`}>
+                <td>
+                  {o.vendeur}
+                  <span className="source">{o.source_nom} · relevé le {releve(o.date_releve_iso)}</span>
+                </td>
+                <td className="total">
+                  {eur(o.total_eur)}
+                  <span className="source">dont port {eur(o.frais_livraison_eur)}</span>
+                </td>
+                <td>
+                  {jour(o.date_arrivee_estimee)}
+                  <span className="source">commander avant le {jour(o.date_limite_commande)}</span>
+                </td>
+                <td>
+                  {o._cheap && <span className="tag or">moins cher à temps</span>}
+                  {o._best && !o._cheap && <span className="tag or">meilleur compromis</span>}
+                  {o.a_temps ? <span className="tag ok">à temps</span> : <span className="tag ko">trop tard</span>}
+                  {!o.dans_budget && <span className="tag ko">hors budget</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {choix.raison_compromis && <p className="compromis">✦ {choix.raison_compromis}</p>}
+      {pannes.length > 0 && (
+        <p className="compromis">
+          Source indisponible : {pannes.map((s) => `${s.source}${s.donnees_anciennes ? " (dernières données affichées)" : ""}`).join(", ")}
+        </p>
+      )}
+    </section>
+  );
+}

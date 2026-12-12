@@ -1,0 +1,61 @@
+"use client";
+
+import type { Recipient, Recommendation } from "@/contracts";
+import { eur, jour } from "./types";
+
+export function RecipientCard({ r }: { r: Recipient }) {
+  return (
+    <section className="carte" aria-label="Destinataire">
+      <span className="etiquette">Pour qui</span>
+      <div className="profil">
+        <span className="prenom">{r.prenom}</span>
+        <span className="meta">Budget {eur(r.budget_max_eur)} · avant le {jour(r.date_limite_livraison)}</span>
+      </div>
+      <div className="puces">
+        {r.centres_interet.map((c) => <span key={c} className="puce">{c}</span>)}
+        {r.a_eviter.map((c) => <span key={c} className="puce eviter">sans {c}</span>)}
+      </div>
+    </section>
+  );
+}
+
+export function ReasoningCard({ text, live }: { text: string; live: boolean }) {
+  return (
+    <section className="carte" aria-label="Raisonnement">
+      <span className="etiquette">Le lutin réfléchit à voix haute</span>
+      <p className="raisonnement">
+        {text}
+        {live && <span className="curseur" aria-hidden="true" />}
+      </p>
+    </section>
+  );
+}
+
+export function IdeasCard({ reco, chosen, loading }: { reco: Recommendation | null; chosen?: string; loading: boolean }) {
+  return (
+    <section className="carte" aria-label="Idées">
+      <span className="etiquette">Trois idées</span>
+      <h2>Ce qui pourrait faire briller les yeux</h2>
+      <p className="sous-titre">Chaque idée est reliée à ce que vous avez dit, rien de plus.</p>
+      {loading && !reco && [0, 1, 2].map((i) => <div key={i} className="chargement" style={{ width: `${90 - i * 15}%` }} />)}
+      {reco && (
+        <>
+          <div className="idees">
+            {reco.propositions.map((p, i) => (
+              <article key={p.cadeau} className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
+                <span className={`confiance ${p.confiance}`}>confiance {p.confiance}</span>
+                <h3>{p.cadeau}</h3>
+                <span className="prix">≈ {eur(p.prix_estime_eur)}</span>
+                <p>{p.raison}</p>
+                <p><b>À vérifier :</b> {p.a_verifier}</p>
+              </article>
+            ))}
+          </div>
+          {reco.informations_manquantes.length > 0 && (
+            <p className="manque">Il me manque : {reco.informations_manquantes.join(", ")}.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

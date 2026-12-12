@@ -4,7 +4,7 @@
 
 import { randomUUID } from "node:crypto";
 import { todayParis } from "@/lib/dates";
-import { toCents } from "@/lib/money";
+import { formatEur, toCents } from "@/lib/money";
 import { singleton } from "@/lib/singleton";
 import { getRecipient } from "@/recipients/store";
 import { targetArrivalDate } from "./delivery";
@@ -57,7 +57,7 @@ export async function checkRules() {
         continue;
       }
       if (rule.seuil_eur !== undefined && toCents(best.total_eur) <= toCents(rule.seuil_eur)) {
-        raise(rule, "prix_sous_seuil", `${best.total_eur.toFixed(2)} € chez ${best.vendeur} (${best.source_nom}), sous votre seuil de ${rule.seuil_eur} €.`);
+        raise(rule, "prix_sous_seuil", `${formatEur(best.total_eur)} chez ${best.vendeur} (${best.source_nom}), sous votre seuil de ${formatEur(rule.seuil_eur)}.`);
       }
       if (best.jours_de_marge <= ORDER_SOON_BUSINESS_DAYS) {
         raise(rule, "commander_bientot", `Commandez avant le ${best.date_limite_commande} pour une arrivée à temps pour ${recipient.prenom}.`);

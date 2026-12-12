@@ -11,7 +11,8 @@ export type UiEffect =
   | { type: "recommandation"; recommendation: Recommendation }
   | { type: "prix"; data: unknown }
   | { type: "boule_a_neige"; url: string; cadeau: string }
-  | { type: "panier"; data: unknown };
+  | { type: "panier"; data: unknown }
+  | { type: "outil"; nom: VoiceToolName; etat: "debut" | "fin" };
 
 export type ToolResult = { forModel: unknown; mock: boolean };
 type Emit = (e: UiEffect) => void;
@@ -156,9 +157,13 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
 export async function runTool(name: string, rawArgs: string, emit: Emit): Promise<ToolResult> {
   const handler = handlers[name as VoiceToolName];
   if (!handler) return { forModel: { erreur: `Outil inconnu : ${name}` }, mock: false };
+  const nom = name as VoiceToolName;
+  emit({ type: "outil", nom, etat: "debut" }); // lets the UI show a loading state
   try {
     return await handler(JSON.parse(rawArgs || "{}") as Args, emit);
   } catch (e) {
     return { forModel: { erreur: (e as Error).message }, mock: false };
+  } finally {
+    emit({ type: "outil", nom, etat: "fin" });
   }
 }
