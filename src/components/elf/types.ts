@@ -1,5 +1,7 @@
 // UI-side shapes of the data returned by /api/prices and /api/carts (module C).
 
+import type { LieuVendeur } from "@/geo/types";
+
 export type Offre = {
   vendeur: string;
   prix_eur: number;
@@ -11,6 +13,8 @@ export type Offre = {
   dans_budget: boolean;
   source_nom: string;
   date_releve_iso: string;
+  /** Where the seller ships from, as published by the source. Absent when the source publishes none (demo). */
+  lieu_vendeur?: LieuVendeur;
 };
 
 export type PointHistorique = { date: string; total_eur: number; source_nom: string; date_releve_iso: string };
@@ -20,6 +24,8 @@ export type PrixData = {
   date_arrivee_cible: string;
   offres: Offre[];
   choix: { moins_cher_a_temps: Offre | null; meilleur_compromis: Offre | null; raison_compromis: string | null };
+  /** The offer the server retained (retainedOffer in src/catalog/optimize.ts). Absent on older responses. */
+  offre_retenue?: Offre | null;
   historique: { reel: PointHistorique[]; demonstration: PointHistorique[] | null; libelle_demonstration: string | null };
   sources: { source: string; ok: boolean; erreur?: string; donnees_anciennes?: boolean }[];
 };

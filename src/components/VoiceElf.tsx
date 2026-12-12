@@ -9,6 +9,7 @@ import { useRealtimeElf } from "@/voice/useRealtimeElf";
 import { CartCard } from "./elf/CartCard";
 import { IdeasCard, ReasoningCard, RecipientCard } from "./elf/Cards";
 import { ElfPanel } from "./elf/ElfPanel";
+import { MapCard } from "./elf/MapCard";
 import { PriceCard } from "./elf/PriceCard";
 import { Snow } from "./elf/Snow";
 import { SnowGlobe } from "./elf/SnowGlobe";
@@ -104,6 +105,7 @@ export function VoiceElf() {
             {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} />}
             {(globe.url || is("generer_boule_a_neige")) && <SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} />}
             {(prix || is("comparer_prix")) && <PriceCard data={prix} loading={is("comparer_prix")} />}
+            {(prix || is("comparer_prix")) && <MapCard data={prix} loading={is("comparer_prix")} />}
             {cart && <CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} onValidated={setCart} />}
           </div>
         </div>

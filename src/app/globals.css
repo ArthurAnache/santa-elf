@@ -225,6 +225,38 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .valider { font-size: 1.35rem; padding: 18px 56px; width: 100%; }
 .valide-ok { text-align: center; padding: 14px; border-radius: 16px; background: rgba(31, 77, 58, 0.5); border: 1px solid rgba(63, 143, 107, 0.6); }
 
+/* Map card: parcel journey on OpenStreetMap tiles (Leaflet) */
+.lieu-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; }
+.lieu-form label { flex: 1 0 100%; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texte-doux); }
+.lieu-form input { flex: 1 1 200px; min-width: 0; font: inherit; color: var(--neige); background: rgba(244, 248, 255, 0.06); border: 1px solid var(--verre-bord); border-radius: 999px; padding: 12px 18px; }
+.lieu-form input::placeholder { color: rgba(244, 248, 255, 0.4); }
+.lieu-form input:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+.lieu-form .bouton { padding: 12px 20px; }
+.lieu-form .bouton:disabled { opacity: 0.6; cursor: progress; }
+.note-carte { font-size: 0.78rem; color: var(--texte-doux); margin: 10px 0 0; line-height: 1.45; }
+.note-carte a { color: var(--or); }
+.carte-osm { height: 340px; margin: 14px 0 10px; border-radius: 16px; border: 1px solid var(--verre-bord); overflow: hidden; isolation: isolate; background: var(--nuit-2); font-family: var(--font-sans), system-ui, sans-serif; }
+.carte-osm:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+.carte-vide { margin: 14px 0 10px; padding: 28px 18px; text-align: center; font-size: 0.9rem; color: var(--texte-doux); border: 1px dashed var(--verre-bord); border-radius: 16px; }
+.carte-osm .repere { border-radius: 50%; border: 3px solid var(--neige); box-shadow: 0 0 0 1.5px var(--nuit), 0 4px 12px rgba(0, 0, 0, 0.5); }
+.carte-osm .repere:focus-visible { outline: 3px solid var(--nuit); outline-offset: 2px; }
+.repere.vous, .pastille.vous { background: var(--baie); }
+.repere.retenue, .pastille.retenue { background: var(--or); }
+.repere.vendeur, .pastille.vendeur { background: var(--sapin-clair); }
+/* The parcel line: night blue under gold so it stays readable on light tiles. */
+.carte-osm .trait-colis { stroke: var(--nuit); stroke-width: 3.5; stroke-dasharray: 3 9; stroke-linecap: round; fill: none; }
+.carte-osm .leaflet-popup-content-wrapper, .carte-osm .leaflet-popup-tip { background: var(--nuit-2); color: var(--neige); box-shadow: var(--ombre); }
+.carte-osm .leaflet-popup-content-wrapper { border-radius: 14px; border: 1px solid var(--verre-bord); }
+.carte-osm .leaflet-popup-content { margin: 12px 16px; font-size: 0.8rem; line-height: 1.45; }
+.carte-osm a.leaflet-popup-close-button { color: var(--texte-doux); }
+.bulle-carte strong { display: block; font-family: var(--font-serif), Georgia, serif; font-weight: 500; font-size: 1.05rem; margin-bottom: 4px; }
+.bulle-carte span { display: block; color: var(--texte-doux); }
+.legende i.pastille { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--neige); }
+.lieux { list-style: none; margin: 14px 0 0; padding: 0; font-size: 0.88rem; }
+.lieux li { padding: 10px 0; border-top: 1px solid var(--verre-bord); }
+.lieux b { font-weight: 600; margin-right: 8px; }
+.lieux .source { display: block; color: var(--texte-doux); font-size: 0.78rem; margin-top: 2px; }
+
 /* Confirmation dialog */
 .dialogue::backdrop { background: rgba(5, 12, 22, 0.7); backdrop-filter: blur(4px); }
 .dialogue { border: 1px solid var(--verre-bord); border-radius: var(--rayon); background: var(--nuit-2); color: var(--neige); padding: 28px; max-width: 440px; box-shadow: var(--ombre); }
