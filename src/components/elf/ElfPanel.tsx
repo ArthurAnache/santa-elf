@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Elf, type ElfPose } from "@/ui/Elf";
 import type { ElfState, TranscriptLine } from "@/voice/useRealtimeElf";
 
 const LABEL: Record<ElfState, string> = {
@@ -12,7 +13,16 @@ const LABEL: Record<ElfState, string> = {
   erreur: "Le traîneau a calé",
 };
 
-const ICON: Record<ElfState, string> = { inactif: "✦", connexion: "❄", ecoute: "◉", reflexion: "✧", parle: "♪", erreur: "✕" };
+// The character has a pose for the three live states; every other state shows it at rest
+// (connexion adds a ring, inactif and erreur dim it: see .lutin-perso in globals.css).
+const POSE: Record<ElfState, ElfPose> = {
+  inactif: "repos",
+  connexion: "repos",
+  ecoute: "ecoute",
+  reflexion: "reflexion",
+  parle: "parle",
+  erreur: "repos",
+};
 
 type Props = {
   state: ElfState;
@@ -32,12 +42,9 @@ export function ElfPanel({ state, lines, error, mockTools, onStart, onStop }: Pr
 
   return (
     <aside className="carte lutin" aria-label="Le lutin">
-      <div className="orbe" data-etat={state} aria-hidden="true">
-        <div className="anneau" />
-        <div className="coeur">{ICON[state]}</div>
-        <div className="onde" />
-        <div className="onde" />
-        <div className="onde" />
+      <div className="lutin-perso" data-etat={state}>
+        <div className="anneau" aria-hidden="true" />
+        <Elf pose={POSE[state]} size={176} title="Le lutin" />
       </div>
       <div>
         <div className="etat" aria-live="polite">{LABEL[state]}</div>

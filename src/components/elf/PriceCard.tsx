@@ -3,6 +3,7 @@
 // shows its source and reading date. Generated history is drawn dashed and labelled "démonstration".
 
 import { useState } from "react";
+import { OfferLink } from "./OfferLink";
 import { productVisual } from "./productVisual";
 import type { PointHistorique, PrixData, ProduitVu } from "./types";
 import { eur, jour, releve } from "./types";
@@ -156,6 +157,7 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
                 <td>
                   {o.vendeur}
                   <span className="source">{o.source_nom} · relevé le {releve(o.date_releve_iso)}</span>
+                  <OfferLink url={o.url_offre} vendeur={o.vendeur} />
                 </td>
                 <td className="total">
                   {eur(o.total_eur)}

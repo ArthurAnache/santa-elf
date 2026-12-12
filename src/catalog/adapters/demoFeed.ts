@@ -124,6 +124,7 @@ function toQuote(p: FeedProduct, produitId: string, f: Feed): PriceQuote | null 
     date_releve_iso: new Date(f.fetchedAt).toISOString(),
     source: "flux_partenaire",
     source_nom: sourceNom(f),
+    // No url_offre: DummyJSON has no merchant page for a product, and we never invent a link.
   };
 }
 

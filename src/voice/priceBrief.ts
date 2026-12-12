@@ -16,6 +16,7 @@ export type Offre = {
   jours_de_marge: number; // business days left before date_limite_commande; negative = too late
   dans_budget: boolean;
   a_temps: boolean;
+  url_offre?: string; // link to the offer on the merchant's site, when the source gives one
 };
 export type OffreRetenue = Offre & { hors_budget: boolean; trop_tard: boolean };
 
@@ -95,6 +96,8 @@ const brief = (o: OffreRetenue) => ({
   jours_de_marge: o.jours_de_marge,
   hors_budget: o.hors_budget,
   trop_tard: o.trop_tard,
+  // The elf never reads a URL aloud: it only says whether the link is shown on screen.
+  lien_marchand_a_l_ecran: !!o.url_offre,
 });
 
 /** Compact tool output for the model. */

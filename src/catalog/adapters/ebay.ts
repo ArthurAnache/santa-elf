@@ -2,11 +2,10 @@
 // Docs: https://developer.ebay.com/api-docs/buy/browse/overview.html
 // Auth: OAuth client credentials (application token), scope api_scope.
 
-import type { PriceQuote } from "@/contracts";
 import { businessDaysBetween, todayParis } from "@/lib/dates";
 import { parseEur } from "@/lib/money";
 import { httpsImageUrl } from "../image";
-import { type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
+import { type ProductHit, type SourceAdapter, type SourcedQuote, eanOf, offerUrl, ownedBy, productIdFor } from "./types";
 
 const ID = "ebay";
 const NOM = "eBay (API Browse)";
@@ -68,6 +67,7 @@ type ItemSummary = {
 type Item = ItemSummary & {
   seller?: { username: string };
   gtin?: string;
+  itemWebUrl?: string; // the item's page on ebay.fr
   shippingOptions?: { shippingCost?: Amount; maxEstimatedDeliveryDate?: string }[];
 };
 
@@ -75,7 +75,7 @@ function eur(a?: Amount): number | null {
   return a && a.currency === "EUR" ? parseEur(a.value) : null;
 }
 
-async function itemToQuote(itemId: string, produitId: string): Promise<PriceQuote | null> {
+async function itemToQuote(itemId: string, produitId: string): Promise<SourcedQuote | null> {
   const item = await ebayGet<Item>(`/buy/browse/v1/item/${encodeURIComponent(itemId)}`);
   const price = eur(item.price);
   // Keep the cheapest shipping option that publishes a delivery estimate.
@@ -96,6 +96,8 @@ async function itemToQuote(itemId: string, produitId: string): Promise<PriceQuot
     date_releve_iso: new Date().toISOString(),
     source: "api_officielle",
     source_nom: NOM,
+    // itemAffiliateWebUrl exists too, but needs an eBay Partner Network account, which we do not have.
+    url_offre: offerUrl(item.itemWebUrl),
   };
 }
 
@@ -138,6 +140,6 @@ export const ebayAdapter: SourceAdapter = {
       filter: "buyingOptions:{FIXED_PRICE},conditions:{NEW}",
     });
     const quotes = await Promise.all((json.itemSummaries ?? []).map((s) => itemToQuote(s.itemId, produitId)));
-    return quotes.filter((q): q is PriceQuote => q !== null);
+    return quotes.filter((q): q is SourcedQuote => q !== null);
   },
 };

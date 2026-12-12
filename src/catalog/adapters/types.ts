@@ -18,6 +18,25 @@ export type ProductHit = {
 };
 
 /**
+ * A quote plus the link to the offer on the merchant's site. Not in contracts.ts yet:
+ * `url_offre` is an extra, optional field, so PriceQuote consumers keep working.
+ * It is set only when the source gives a link. A source with no merchant page (the demonstration
+ * sources) leaves it out: we never build or guess a link.
+ */
+export type SourcedQuote = PriceQuote & { url_offre?: string };
+
+/** The link as given by the source, kept only if it is a plain http(s) URL. */
+export function offerUrl(raw: string | null | undefined): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * One adapter per authorized source (official API or partner feed).
  * A source with no authorized channel gets no adapter: we never scrape.
  */
@@ -28,7 +47,7 @@ export interface SourceAdapter {
   enabled(): boolean;
   search(query: string, maxEur?: number): Promise<ProductHit[]>;
   /** Quotes for a product id. Returns [] when the product is not sold by this source. */
-  quotes(produitId: string): Promise<PriceQuote[]>;
+  quotes(produitId: string): Promise<SourcedQuote[]>;
 }
 
 export function eanOf(produitId: string): string | null {

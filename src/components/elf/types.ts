@@ -11,6 +11,7 @@ export type Offre = {
   dans_budget: boolean;
   source_nom: string;
   date_releve_iso: string;
+  url_offre?: string; // link to the offer on the merchant's site; absent for demonstration offers
 };
 
 export type PointHistorique = { date: string; total_eur: number; source_nom: string; date_releve_iso: string };
@@ -49,3 +50,12 @@ export const eur = (n: number) => new Intl.NumberFormat("fr-FR", { style: "curre
 export const jour = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 export const releve = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** Host shown next to an offer link, so the user sees where the link goes before clicking. */
+export const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};

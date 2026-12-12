@@ -99,6 +99,7 @@ export const demoAdapter: SourceAdapter = {
         date_releve_iso: now,
         source: "flux_partenaire",
         source_nom: DEMO_SOURCE_NOM,
+        // No url_offre: these shops do not exist, and we never invent a link.
       }),
     );
   },

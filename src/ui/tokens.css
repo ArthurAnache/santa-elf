@@ -1,0 +1,132 @@
+/*
+ * Le Lutin Vocal du Pôle: design tokens.
+ * Single source of truth: components and the snow canvas read these variables.
+ * See DESIGN.md for the reasoning behind each choice.
+ */
+:root {
+  /* ---------- Colors: raw palette ---------- */
+  --night-950: #06111f;
+  --night-900: #0b1d33;
+  --night-800: #13294a;
+  --night-700: #1d3a63;
+
+  --snow-50: #f4f8ff;
+  --snow-200: #d8e2f0;
+  --snow-400: #9fb0c8;
+
+  --gold-300: #f9d98f;
+  --gold-500: #f5c25b;
+  --gold-700: #c9952f;
+
+  --berry-400: #e06a5c;
+  --berry-500: #c0392b;
+  --berry-700: #8e2a20;
+
+  --fir-300: #7cc4a0;
+  --fir-500: #1f4d3a;
+  --fir-700: #143428;
+
+  --cream: #f3ead8;
+
+  /* ---------- Colors: roles ---------- */
+  --color-bg: var(--night-900);
+  --color-bg-deep: var(--night-950);
+  --color-text: var(--snow-50);
+  --color-text-muted: var(--snow-400);
+  --color-text-soft: var(--snow-200);
+  --color-accent: var(--gold-500);
+  --color-on-accent: var(--night-900);
+  --color-danger: var(--berry-500);
+  --color-success: var(--fir-500);
+  --color-focus: var(--gold-300);
+
+  /* Frosted glass */
+  --glass-bg: rgba(244, 248, 255, 0.07);
+  --glass-bg-strong: rgba(244, 248, 255, 0.12);
+  --glass-border: rgba(244, 248, 255, 0.16);
+  --glass-highlight: rgba(244, 248, 255, 0.28);
+  --glass-blur: 14px;
+
+  /* Snow (read by snow.ts) */
+  --snow-color: var(--snow-50);
+
+  /* Chart series, validated for CVD and contrast on --night-800 */
+  --chart-1: #c98f22; /* readings */
+  --chart-2: #5b9be0; /* demonstration series */
+  --chart-grid: rgba(244, 248, 255, 0.08);
+  --chart-axis: rgba(244, 248, 255, 0.24);
+
+  /* ---------- Typography ---------- */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* 1.25 scale on a 16 px base */
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-md: 1rem;       /* 16 */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.5625rem;  /* 25 */
+  --text-2xl: 1.953rem;  /* 31 */
+  --text-3xl: 2.441rem;  /* 39 */
+  --text-4xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.052rem); /* ≤ 49 */
+  --text-5xl: clamp(2.6rem, 1.8rem + 3.6vw, 3.815rem);  /* ≤ 61 */
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.015em;
+  --tracking-eyebrow: 0.16em;
+
+  /* ---------- Spacing (4 px grid) ---------- */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---------- Shadows (night-tinted) ---------- */
+  --shadow-sm: 0 1px 2px rgba(6, 17, 31, 0.4);
+  --shadow-md: 0 6px 18px -6px rgba(6, 17, 31, 0.55);
+  --shadow-lg: 0 24px 48px -16px rgba(6, 17, 31, 0.7);
+  --shadow-inset-highlight: inset 0 1px 0 var(--glass-highlight);
+  --glow-gold: 0 0 0 1px rgba(245, 194, 91, 0.5), 0 0 24px -4px rgba(245, 194, 91, 0.55);
+  --focus-ring: 0 0 0 2px var(--night-900), 0 0 0 4px var(--color-focus);
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---------- Grain ---------- */
+  --grain-opacity: 0.06;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 60ms;
+    --duration-base: 60ms;
+    --duration-slow: 60ms;
+  }
+}
