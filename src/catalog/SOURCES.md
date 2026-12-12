@@ -83,3 +83,16 @@ else is dropped. Fictional demo items show an emoji `illustration` instead, neve
 - Awin feed: `merchant_image_url` (or `aw_image_url`) is published for display by publishers; each
   advertiser's programme terms may restrict use (ex. no editing, link to the product). Not verified.
 - DummyJSON (demo): public test images, fictional products. The offline snapshot keeps the thumbnail URL.
+
+## Seller location (map)
+
+- An offer may carry `lieu_vendeur` (`LieuVendeur`, `src/geo/types.ts`), only when its source publishes
+  where the item ships from. Not in `contracts.ts` yet (`SourcedQuote` in `adapters/types.ts`).
+- eBay: `itemLocation` of getItem (city, postalCode, country; postal codes are often partial, ex. `690**`).
+  Located with `src/geo/geocode.ts` (OpenStreetMap Nominatim, cached, 1 request/s, 2.5 s budget per offer);
+  on failure the place stays without a point, never guessed.
+- Awin: the standard feed has no "ships from" column: no `lieu_vendeur`.
+- Demo sources: publish none, so the map shows an empty state for them.
+- Nominatim usage policy (https://operations.osmfoundation.org/policies/nominatim/): max 1 request/s for the
+  whole app, an identifying User-Agent, results cached, no autocomplete, the endpoint switchable with
+  `GEOCODER_URL`, and the UI shows "© OpenStreetMap contributors".

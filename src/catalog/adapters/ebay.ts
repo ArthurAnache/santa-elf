@@ -2,6 +2,8 @@
 // Docs: https://developer.ebay.com/api-docs/buy/browse/overview.html
 // Auth: OAuth client credentials (application token), scope api_scope.
 
+import { type Geocoder, geocoder } from "@/geo/geocode";
+import type { LieuVendeur } from "@/geo/types";
 import { businessDaysBetween, todayParis } from "@/lib/dates";
 import { parseEur } from "@/lib/money";
 import { httpsImageUrl } from "../image";
@@ -64,19 +66,67 @@ type ItemSummary = {
   image?: { imageUrl: string };
   gtin?: string;
 };
-type Item = ItemSummary & {
+/**
+ * Item location as published by the Browse API getItem call (Item.itemLocation, type Address):
+ * city, stateOrProvince, postalCode (often partial for privacy, ex. "941**"), country (ISO 3166-1
+ * alpha-2). https://developer.ebay.com/api-docs/buy/browse/resources/item/methods/getItem
+ * addressLine1/2 are not used: we never place a seller at a street address.
+ */
+export type EbayItemLocation = { city?: string; stateOrProvince?: string; postalCode?: string; country?: string };
+
+export type Item = ItemSummary & {
   seller?: { username: string };
   gtin?: string;
   itemWebUrl?: string; // the item's page on ebay.fr
   shippingOptions?: { shippingCost?: Amount; maxEstimatedDeliveryDate?: string }[];
+  itemLocation?: EbayItemLocation;
 };
 
 function eur(a?: Amount): number | null {
   return a && a.currency === "EUR" ? parseEur(a.value) : null;
 }
 
-async function itemToQuote(itemId: string, produitId: string): Promise<SourcedQuote | null> {
-  const item = await ebayGet<Item>(`/buy/browse/v1/item/${encodeURIComponent(itemId)}`);
+/** The seller's place exactly as eBay publishes it, without a point yet. null when eBay gives no country. */
+export function lieuFromItemLocation(loc: EbayItemLocation | undefined, dateReleveIso: string): LieuVendeur | null {
+  const pays = loc?.country?.trim().toUpperCase();
+  if (!pays || !/^[A-Z]{2}$/.test(pays)) return null;
+  const ville = loc?.city?.trim() || undefined;
+  const code_postal = loc?.postalCode?.trim() || undefined;
+  const fullPostal = code_postal && !code_postal.includes("*") ? code_postal : undefined;
+  return {
+    libelle: [code_postal, ville, pays].filter(Boolean).join(", "),
+    pays,
+    ville,
+    code_postal,
+    precision: ville ? "ville" : fullPostal ? "code_postal" : "pays",
+    source_nom: NOM,
+    date_releve_iso: dateReleveIso,
+  };
+}
+
+// Locating a seller must not hold the price answer: after this, the offer keeps its place without a point.
+const SELLER_GEOCODE_BUDGET_MS = 2500;
+
+/** Adds the centre of the published place. On any failure: no point, never a guess. */
+export async function locateSeller(lieu: LieuVendeur, g: Geocoder = geocoder()): Promise<LieuVendeur> {
+  // A partial postal code ("941**") cannot be located as such: use the city, or the country.
+  const code_postal = lieu.code_postal && !lieu.code_postal.includes("*") ? lieu.code_postal : undefined;
+  const lookup = g.searchStructured({ ville: lieu.ville, code_postal, pays: lieu.pays });
+  const timeout = new Promise<null>((r) => setTimeout(() => r(null), SELLER_GEOCODE_BUDGET_MS).unref?.());
+  try {
+    const r = await Promise.race([lookup, timeout]);
+    // A country-level match for a published city is too coarse to be shown as that city.
+    if (!r || (lieu.precision !== "pays" && r.precision === "pays")) return lieu;
+    return { ...lieu, point: r.point };
+  } catch {
+    return lieu;
+  } finally {
+    lookup.catch(() => undefined); // the late result still fills the cache
+  }
+}
+
+/** Pure mapping of a getItem response to a quote (tested on a fixture). */
+export function itemToQuoteData(item: Item, produitId: string, now = new Date()): SourcedQuote | null {
   const price = eur(item.price);
   // Keep the cheapest shipping option that publishes a delivery estimate.
   const options = (item.shippingOptions ?? [])
@@ -86,19 +136,30 @@ async function itemToQuote(itemId: string, produitId: string): Promise<SourcedQu
     .sort((a, b) => a.cost - b.cost);
   // No published delivery estimate: we cannot promise Christmas, so no quote.
   if (price === null || options.length === 0) return null;
-  const today = todayParis();
+  const today = todayParis(now);
+  const date_releve_iso = now.toISOString();
+  const lieu = lieuFromItemLocation(item.itemLocation, date_releve_iso);
   return {
     produit_id: produitId,
     vendeur: item.seller?.username ?? "vendeur eBay",
     prix_eur: price,
     frais_livraison_eur: options[0].cost,
+    // Arrival comes from eBay's published estimate, never from the seller's distance.
     delai_jours: Math.max(1, businessDaysBetween(today, options[0].max)),
-    date_releve_iso: new Date().toISOString(),
+    date_releve_iso,
     source: "api_officielle",
     source_nom: NOM,
+    ...(lieu ? { lieu_vendeur: lieu } : {}),
     // itemAffiliateWebUrl exists too, but needs an eBay Partner Network account, which we do not have.
     url_offre: offerUrl(item.itemWebUrl),
   };
+}
+
+async function itemToQuote(itemId: string, produitId: string): Promise<SourcedQuote | null> {
+  const item = await ebayGet<Item>(`/buy/browse/v1/item/${encodeURIComponent(itemId)}`);
+  const q = itemToQuoteData(item, produitId);
+  if (q?.lieu_vendeur) q.lieu_vendeur = await locateSeller(q.lieu_vendeur);
+  return q;
 }
 
 export const ebayAdapter: SourceAdapter = {

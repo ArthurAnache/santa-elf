@@ -3,6 +3,8 @@
 // programme accepted us; their feed terms apply (display, freshness, deep links).
 // Columns used: aw_product_id, aw_deep_link, product_name, merchant_name, search_price,
 // delivery_cost, delivery_time, ean, merchant_image_url, currency, in_stock.
+// No seller location: the standard Awin feed has no "ships from" column, so Awin offers carry no
+// lieu_vendeur (never guessed from the merchant name).
 
 import { parseCsv } from "@/lib/csv";
 import { parseEur } from "@/lib/money";

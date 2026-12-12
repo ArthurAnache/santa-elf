@@ -185,3 +185,51 @@ describe("persona: « Où le trouver » web results", () => {
     expect(ELF_INSTRUCTIONS).toContain("Interdits absolus");
   });
 });
+
+import { distanceKm } from "@/geo/distance";
+import type { LieuUtilisateur, LieuVendeur } from "@/geo/types";
+
+describe("comparer_prix brief: where the seller ships from", () => {
+  const lyon: LieuVendeur = {
+    libelle: "Lyon, France",
+    pays: "FR",
+    ville: "Lyon",
+    precision: "ville",
+    point: { lat: 45.764, lon: 4.8357 },
+    source_nom: "eBay",
+    date_releve_iso: "2026-12-12T10:00:00.000Z",
+  };
+  const paris: LieuUtilisateur = {
+    libelle: "Paris",
+    precision: "ville",
+    point: { lat: 48.8566, lon: 2.3522 },
+    source_nom: "OpenStreetMap Nominatim",
+    date_releve_iso: "2026-12-12T10:00:00.000Z",
+  };
+  type Brief = { offre: Record<string, unknown> };
+  const brief = (o: Offre, user: LieuUtilisateur | null) => (priceBriefForModel("plaid", products(), [tried("a", o)], user) as Brief).offre;
+
+  it("gives the published location and the straight-line distance when both points exist", () => {
+    const o = brief(offre({ lieu_vendeur: lyon }), paris);
+    expect(o.expedie_depuis).toEqual({ libelle: "Lyon, France", precision: "ville", source_nom: "eBay" });
+    expect(o.distance_km).toBe(distanceKm(paris.point, lyon.point!));
+    expect(o.distance_km).toBeGreaterThan(380);
+    expect(o.distance_km).toBeLessThan(400);
+  });
+
+  it("gives the location without a distance when the user has no place, or the seller no point", () => {
+    const noUser = brief(offre({ lieu_vendeur: lyon }), null);
+    expect(noUser.expedie_depuis).toMatchObject({ libelle: "Lyon, France" });
+    expect("distance_km" in noUser).toBe(false);
+    const noPoint = brief(offre({ lieu_vendeur: { ...lyon, point: undefined } }), paris);
+    expect(noPoint.expedie_depuis).toBeDefined();
+    expect("distance_km" in noPoint).toBe(false);
+  });
+
+  it("says nothing about location when the source publishes none (never 0, never null)", () => {
+    const o = brief(offre(), paris);
+    expect("expedie_depuis" in o).toBe(false);
+    expect("distance_km" in o).toBe(false);
+    expect(JSON.stringify(o)).not.toMatch(/expedie_depuis|distance_km/);
+  });
+});

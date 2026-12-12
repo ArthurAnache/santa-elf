@@ -1,4 +1,5 @@
 import type { PriceQuote } from "@/contracts";
+import type { LieuVendeur } from "@/geo/types";
 
 /** A product found by a search, before any price comparison. */
 export type ProductHit = {
@@ -18,12 +19,15 @@ export type ProductHit = {
 };
 
 /**
- * A quote plus the link to the offer on the merchant's site. Not in contracts.ts yet:
- * `url_offre` is an extra, optional field, so PriceQuote consumers keep working.
- * It is set only when the source gives a link. A source with no merchant page (the demonstration
- * sources) leaves it out: we never build or guess a link.
+ * A quote as the catalogue carries it: the contract's PriceQuote plus two extra, optional fields
+ * (not in contracts.ts yet), so PriceQuote consumers keep working.
+ * - `url_offre`: the link to the offer on the merchant's site. Set only when the source gives a
+ *   link. A source with no merchant page (the demonstration sources) leaves it out: we never
+ *   build or guess a link.
+ * - `lieu_vendeur`: where the seller ships from, when the source publishes it. ABSENT (not null)
+ *   when the source publishes no location: never invented (rule 6).
  */
-export type SourcedQuote = PriceQuote & { url_offre?: string };
+export type SourcedQuote = PriceQuote & { url_offre?: string; lieu_vendeur?: LieuVendeur };
 
 /** The link as given by the source, kept only if it is a plain http(s) URL. */
 export function offerUrl(raw: string | null | undefined): string | undefined {

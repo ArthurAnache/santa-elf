@@ -4,6 +4,7 @@
 
 import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
 import type { RecommendEvent } from "@/recommendation/types";
+import { getUserPlace } from "@/geo/userPlace";
 import { MOCK_REASONING, mockRecipient, mockRecommendation, mockSnowglobeUrl } from "./mocks";
 import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, priceEffectData, retainedOffer } from "./priceBrief";
 
@@ -125,7 +126,7 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
     }
     const best = pickBest(tried);
     if (best) emit({ type: "prix", data: priceEffectData(best, products) });
-    return { forModel: priceBriefForModel(cadeau, products, tried), mock: false };
+    return { forModel: priceBriefForModel(cadeau, products, tried, getUserPlace()), mock: false };
   },
 
   async generer_boule_a_neige(a, emit) {
