@@ -20,3 +20,6 @@ id_rsa*
 id_ed25519*
 credentials.json
 service-account*.json
+
+# Références visuelles (inspiration uniquement, jamais versionnées)
+references/moodboard/
