@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lutin Vocal du Pôle — design system</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./components.css">
+  <style>
+    /* Mise en page propre à la démo, hors design system. */
+    .demo { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: var(--space-8) var(--space-5) var(--space-9); }
+    .demo-hero { display: grid; gap: var(--space-4); max-width: 40rem; margin-bottom: var(--space-8); }
+    .demo-hero p { font-size: var(--text-lg); color: var(--color-text-soft); }
+    .demo-section { display: grid; gap: var(--space-5); margin-top: var(--space-8); }
+    .demo-section > header { display: grid; gap: var(--space-2); }
+    .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+    .demo-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .demo-cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+    .swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--glass-border); background: var(--night-950); }
+    .swatch__chip { height: 64px; }
+    .swatch__meta { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); line-height: 1.4; }
+    .swatch__meta code { display: block; color: var(--color-text-muted); font-family: var(--font-mono); }
+
+    .type-row { display: grid; grid-template-columns: 9rem 1fr; align-items: baseline; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--glass-border); }
+    .type-row code, .scale-label { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); }
+
+    .space-bar { height: 12px; border-radius: 3px; background: var(--gold-500); }
+    .space-row { display: grid; grid-template-columns: 6rem 1fr; align-items: center; gap: var(--space-4); }
+
+    .shape { display: grid; place-items: center; width: 96px; height: 96px; background: var(--night-800); border: 1px solid var(--glass-border); }
+
+    .snow-controls { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); border: 1px solid var(--glass-border); background: var(--glass-bg); }
+    .snow-controls label { position: relative; }
+    .snow-controls input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .snow-controls span { display: block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); font-size: var(--text-sm); color: var(--color-text-soft); transition: background-color var(--duration-base) var(--ease-soft), color var(--duration-base) var(--ease-soft); }
+    .snow-controls input:checked + span { background: var(--gold-500); color: var(--color-on-accent); font-weight: var(--weight-semibold); }
+    .snow-controls input:focus-visible + span { box-shadow: var(--focus-ring); }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <header class="demo-hero ui-rise">
+      <span class="eyebrow">Design system · v0</span>
+      <h1>Lutin Vocal du Pôle</h1>
+      <p>Une nuit d'hiver calme, des lueurs dorées et de la neige qui tombe lentement. Cette page montre tous les tokens et les composants de base.</p>
+    </header>
+
+    <!-- Neige -->
+    <section class="demo-section" aria-labelledby="t-snow">
+      <header><span class="eyebrow">Ambiance</span><h2 id="t-snow">Neige</h2></header>
+      <p class="text-muted">Canvas plafonné à 30 images par seconde, en pause quand l'onglet est masqué. Avec « Auto », une image fixe s'affiche si le système demande de réduire les animations.</p>
+      <div class="demo-row">
+        <div class="snow-controls" role="radiogroup" aria-label="Mode de neige">
+          <label><input type="radio" name="snow" value="auto" checked><span>Auto</span></label>
+          <label><input type="radio" name="snow" value="on"><span>Toujours</span></label>
+          <label><input type="radio" name="snow" value="off"><span>Désactivée</span></label>
+        </div>
+        <span id="snow-status" class="text-muted" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- Boutons -->
+    <section class="demo-section" aria-labelledby="t-btn">
+      <header><span class="eyebrow">Composant</span><h2 id="t-btn">Boutons</h2></header>
+      <div class="demo-row">
+        <button class="btn btn--primary" type="button">Écouter la réponse</button>
+        <button class="btn btn--secondary" type="button">Reformuler</button>
+        <button class="btn btn--primary" type="button" disabled>Indisponible</button>
+      </div>
+      <div class="demo-row">
+        <button class="btn btn--validate" type="button">Valider</button>
+      </div>
+    </section>
+
+    <!-- Badges et étiquettes -->
+    <section class="demo-section" aria-labelledby="t-badge">
+      <header><span class="eyebrow">Composant</span><h2 id="t-badge">Badges de confiance et sources</h2></header>
+      <div class="demo-row">
+        <span class="badge badge--high"><span class="badge__dot" aria-hidden="true"></span>Confiance élevée</span>
+        <span class="badge badge--medium"><span class="badge__dot" aria-hidden="true"></span>Confiance moyenne</span>
+        <span class="badge badge--low"><span class="badge__dot" aria-hidden="true"></span>Confiance faible</span>
+      </div>
+      <div class="demo-row" id="source-tags">
+        <span class="source-tag">
+          <span class="source-tag__label">Source</span>
+          <span class="source-tag__name">Observatoire du Pôle</span>
+          <span class="source-tag__sep" aria-hidden="true">·</span>
+          <time class="source-tag__date" datetime="2026-12-12T06:30">relevé le 12 déc. 2026, 06:30</time>
+        </span>
+      </div>
+    </section>
+
+    <!-- Cartes -->
+    <section class="demo-section" aria-labelledby="t-card">
+      <header><span class="eyebrow">Composant</span><h2 id="t-card">Cartes en verre dépoli</h2></header>
+      <div class="demo-cards">
+        <article class="glass-card ui-rise">
+          <h3 class="glass-card__title">Température au Pôle</h3>
+          <p class="glass-card__body">Il fait −27 °C près de l'atelier, avec un vent faible venu du nord. Le traîneau peut sortir.</p>
+          <footer class="glass-card__footer">
+            <span class="badge badge--high"><span class="badge__dot" aria-hidden="true"></span>Confiance élevée</span>
+            <span class="source-tag"><span class="source-tag__label">Source</span><span class="source-tag__name">Station météo</span><span class="source-tag__sep" aria-hidden="true">·</span><time class="source-tag__date" datetime="2026-12-12T07:00">relevé le 12 déc. 2026, 07:00</time></span>
+          </footer>
+        </article>
+        <article class="glass-card glass-card--interactive ui-rise" tabindex="0">
+          <h3 class="glass-card__title">Carte interactive</h3>
+          <p class="glass-card__body">Elle se soulève légèrement au survol. Avec le mouvement réduit, seule la bordure change.</p>
+          <footer class="glass-card__footer">
+            <span class="badge badge--medium"><span class="badge__dot" aria-hidden="true"></span>Confiance moyenne</span>
+            <button class="btn btn--secondary" type="button">Détails</button>
+          </footer>
+        </article>
+        <article class="glass-card ui-rise" id="js-card">
+          <h3 class="glass-card__title">Créée en JavaScript</h3>
+          <p class="glass-card__body">Badge, étiquette et bouton viennent des fabriques de <code>components.js</code>.</p>
+          <footer class="glass-card__footer"></footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tokens : couleurs -->
+    <section class="demo-section" aria-labelledby="t-color">
+      <header><span class="eyebrow">Tokens</span><h2 id="t-color">Couleurs</h2></header>
+      <div class="demo-grid" id="swatches"></div>
+    </section>
+
+    <!-- Tokens : typographie -->
+    <section class="demo-section" aria-labelledby="t-type">
+      <header><span class="eyebrow">Tokens</span><h2 id="t-type">Typographie</h2></header>
+      <div id="type-scale"></div>
+    </section>
+
+    <!-- Tokens : espacements -->
+    <section class="demo-section" aria-labelledby="t-space">
+      <header><span class="eyebrow">Tokens</span><h2 id="t-space">Espacements</h2></header>
+      <div class="demo-section" style="margin:0; gap: var(--space-2)" id="spaces"></div>
+    </section>
+
+    <!-- Tokens : rayons et ombres -->
+    <section class="demo-section" aria-labelledby="t-shape">
+      <header><span class="eyebrow">Tokens</span><h2 id="t-shape">Rayons et ombres</h2></header>
+      <div class="demo-row" id="radii"></div>
+      <div class="demo-row" id="shadows"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createSnow } from "./snow.js";
+    import { createButton, createConfidenceBadge, createSourceTag } from "./components.js";
+
+    // Neige
+    const snow = createSnow();
+    const status = document.getElementById("snow-status");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const describe = () => {
+      status.textContent =
+        snow.mode === "off" ? "Neige désactivée."
+        : snow.running ? "Neige animée."
+        : reduced.matches && snow.mode === "auto" ? "Mouvement réduit : image fixe."
+        : "En pause.";
+    };
+    document.querySelectorAll('input[name="snow"]').forEach((input) =>
+      input.addEventListener("change", () => { snow.setMode(input.value); describe(); })
+    );
+    reduced.addEventListener("change", () => setTimeout(describe));
+    describe();
+
+    // Composants créés en JS
+    const footer = document.querySelector("#js-card .glass-card__footer");
+    footer.append(createConfidenceBadge("low"), createButton({ label: "Vérifier", variant: "secondary" }));
+    document.getElementById("source-tags").append(
+      createSourceTag({ source: "Registre des cadeaux", date: new Date(2026, 11, 11, 18, 45) })
+    );
+
+    // Tokens lus depuis tokens.css : rien n'est dupliqué ici.
+    const css = getComputedStyle(document.documentElement);
+    const v = (name) => css.getPropertyValue(name).trim();
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+
+    const colors = ["night-950","night-900","night-800","night-700","snow-50","snow-200","snow-400","gold-300","gold-500","gold-700","berry-400","berry-500","berry-700","fir-300","fir-500","fir-700","cream"];
+    const swatches = document.getElementById("swatches");
+    for (const c of colors) {
+      const s = el("div", "swatch");
+      const chip = el("div", "swatch__chip"); chip.style.background = `var(--${c})`;
+      const meta = el("div", "swatch__meta", `--${c}`);
+      meta.append(el("code", "", v(`--${c}`)));
+      s.append(chip, meta);
+      swatches.append(s);
+    }
+
+    const scale = [["5xl","serif"],["4xl","serif"],["3xl","serif"],["2xl","serif"],["xl","serif"],["lg","sans"],["md","sans"],["sm","sans"],["xs","sans"]];
+    const typeScale = document.getElementById("type-scale");
+    for (const [size, family] of scale) {
+      const row = el("div", "type-row");
+      row.append(el("code", "", `--text-${size}`));
+      const sample = el("span", "", family === "serif" ? "Nuit claire au Pôle" : "Interface nette et lisible");
+      sample.style.fontSize = `var(--text-${size})`;
+      sample.style.fontFamily = `var(--font-${family})`;
+      sample.style.lineHeight = "var(--leading-tight)";
+      row.append(sample);
+      typeScale.append(row);
+    }
+
+    const spaces = document.getElementById("spaces");
+    for (let i = 1; i <= 9; i++) {
+      const row = el("div", "space-row");
+      row.append(el("span", "scale-label", `--space-${i} · ${v(`--space-${i}`)}`));
+      const bar = el("div", "space-bar"); bar.style.width = `var(--space-${i})`;
+      row.append(bar);
+      spaces.append(row);
+    }
+
+    const radii = document.getElementById("radii");
+    for (const r of ["sm","md","lg","xl","pill"]) {
+      const s = el("div", "shape"); s.style.borderRadius = `var(--radius-${r})`;
+      s.append(el("span", "scale-label", r));
+      radii.append(s);
+    }
+    const shadows = document.getElementById("shadows");
+    for (const sh of ["shadow-sm","shadow-md","shadow-lg","glow-gold"]) {
+      const s = el("div", "shape"); s.style.borderRadius = "var(--radius-md)"; s.style.boxShadow = `var(--${sh})`;
+      s.append(el("span", "scale-label", sh));
+      shadows.append(s);
+    }
+  </script>
+</body>
+</html>
