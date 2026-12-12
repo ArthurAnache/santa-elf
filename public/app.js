@@ -87,7 +87,20 @@ $("#mic").addEventListener("click", async () => {
   speakOn = true;
   try {
     const s = await call("/api/realtime/session");
-    if (!s.simule && window.LutinVoix?.start) return window.LutinVoix.start(s, { onUser: handleUtterance, onLutin: lutinSays });
+    if (!s.simule) {
+      if (!window.LutinVoix) await import("/voice/voix.js").catch(() => {});
+      if (window.LutinVoix?.start) {
+        if (btn.getAttribute("aria-pressed") === "true") { window.LutinVoix.stop?.(); btn.setAttribute("aria-pressed", "false"); return; }
+        btn.setAttribute("aria-pressed", "true");
+        speakOn = false; // Grok Voice parle lui-même : pas de synthèse du navigateur en double
+        return window.LutinVoix.start(s, {
+          onUser: (t) => bubble("moi", t),
+          onLutin: (t) => bubble("lutin", t),
+          onTool: onVoiceTool,
+          onState: (st) => { if (st === "closed" || st === "error") btn.setAttribute("aria-pressed", "false"); },
+        });
+      }
+    }
   } catch {}
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return lutinSays("Ce navigateur ne reconnaît pas la voix. Écrivez-moi plutôt, ou ouvrez Chrome.");
@@ -97,6 +110,37 @@ $("#mic").addEventListener("click", async () => {
   rec.onend = () => btn.setAttribute("aria-pressed", "false");
   rec.start();
 });
+
+// Résultats des outils vocaux (Membre A) → mise à jour de l'interface.
+// Aucun outil vocal ne valide : la validation reste sur le bouton.
+async function onVoiceTool(name, args, result) {
+  if (!result || result.erreur) return;
+  if (name === "ajouter_destinataire") {
+    state.recipient = result;
+    f.prenom.value = result.prenom ?? f.prenom.value;
+    if (result.budget_max_usd) f.budget_max_usd.value = result.budget_max_usd;
+    if (result.centres_interet) f.centres_interet.value = result.centres_interet.join(", ");
+    if (result.a_eviter) f.a_eviter.value = result.a_eviter.join(", ");
+    $("#destLabel").textContent = `Chez ${result.prenom}`;
+  } else if (name === "recommander_cadeaux" && result.propositions) {
+    state.reco = result; $("#thinking").textContent = "Raisonnement lu à voix haute par le lutin."; renderProps(result);
+  } else if (name === "comparer_prix") {
+    const quotes = Array.isArray(result) ? result : result.quotes;
+    if (quotes?.length && state.recipient) {
+      state.produit_id = quotes[0].produit_id;
+      state.choix ??= { cadeau: result.title || args.keywords || quotes[0].produit_id, prix_estime_usd: quotes[0].prix_usd };
+      renderQuotes(quotes);
+      call(`/api/prices/history?produit_id=${encodeURIComponent(state.produit_id)}`).then(renderChart).catch(() => {});
+    }
+  } else if (name === "generer_boule_a_neige" && result.url) {
+    const glass = $(".globe-glass"), img = new Image(); img.src = result.url; img.alt = "Boule à neige";
+    await img.decode().catch(() => {}); glass.innerHTML = ""; glass.append(img);
+    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("shown")));
+  } else if (name === "preparer_panier" && result.id) {
+    state.cart = result; state.choix ??= { cadeau: result.produit_id };
+    renderCart(); flySleigh();
+  }
+}
 
 // ---------- Destinataire → recommandations en flux ----------
 const f = $("#recipient");

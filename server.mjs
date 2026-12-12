@@ -13,6 +13,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 
 const PORT = Number(process.env.PORT || 5173);
 const PUBLIC = join(import.meta.dirname, "public");
+const VOICE_PUBLIC = join(import.meta.dirname, "voice", "public");
 const UP = {
   voix: process.env.UPSTREAM_VOIX,          // Membre A
   reco: process.env.UPSTREAM_RECO,          // Membre B
@@ -169,7 +170,7 @@ async function api(req, res) {
   }
 
   // Membre C : catalogue, prix, panier
-  if (p.startsWith("/api/prices") || p.startsWith("/api/carts")) {
+  if (p.startsWith("/api/prices") || p.startsWith("/api/carts") || p.startsWith("/api/catalog")) {
     // La validation ne passe JAMAIS par la voix : nonce délivré uniquement à l'interface.
     const v = p.match(/^\/api\/carts\/([^/]+)\/validate$/);
     if (v) {
@@ -222,8 +223,11 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 http.createServer(async (req, res) => {
   try {
     if (req.url.startsWith("/api/")) return await api(req, res);
-    const path = normalize(join(PUBLIC, req.url.split("?")[0] === "/" ? "index.html" : req.url.split("?")[0]));
-    if (!path.startsWith(PUBLIC)) return json(res, 403, {});
+    const u = req.url.split("?")[0];
+    // /voice/* = client vocal du Membre A (voice/public)
+    const root = u.startsWith("/voice/") ? VOICE_PUBLIC : PUBLIC;
+    const path = normalize(join(root, u === "/" ? "index.html" : u.replace(/^\/voice\//, "/")));
+    if (!path.startsWith(root)) return json(res, 403, {});
     const data = await readFile(path);
     res.writeHead(200, { "content-type": TYPES[extname(path)] || "application/octet-stream" });
     res.end(data);
