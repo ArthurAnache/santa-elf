@@ -1,5 +1,6 @@
 // Search words and the "fewer words" retry. One place for both, used by every adapter and by
-// searchProducts. Queries are French or English gift ideas ("plaid en laine", "wooden chess set").
+// searchProducts. Queries are French or English gift ideas ("plaid en laine", "wooden chess set"),
+// and a French query must find English titles and the reverse (see SYNONYM_GROUPS).
 
 // Words that never identify a product. Checked before accents are removed, so "thé" (tea) stays
 // and the English "the" goes.
@@ -32,11 +33,102 @@ export function stem(w: string): string {
     .replace(/([^s])s$/, "$1");
 }
 
-/** True when every search word appears in the text (plural-insensitive). An empty list matches nothing. */
+// French <-> English gift words. A query word matches a product text that holds any word of its
+// group, so "montre" finds "Rolex Watch" and "candle" finds "Bougie parfumée". Single words only,
+// written without accents; plurals are handled by stem(). "lunette" maps to "sunglass" but not to
+// "glass", which is also a material (verre). Keep groups to true translations:
+// a loose synonym would let a search match the wrong product.
+const SYNONYM_GROUPS: string[][] = [
+  ["montre", "watch"],
+  ["bougie", "candle"],
+  ["parfum", "perfume", "fragrance"],
+  ["casque", "headphone", "headset"],
+  ["ecouteur", "earphone", "earbud"],
+  ["sac", "bag", "handbag"],
+  ["chocolat", "chocolate"],
+  ["jouet", "toy"],
+  ["lego", "brique", "brick"],
+  ["peluche", "plush", "teddy"],
+  ["livre", "book"],
+  ["roman", "novel"],
+  ["bijou", "jewelry", "jewellery"],
+  ["collier", "necklace"],
+  ["bague", "ring"],
+  ["bracelet"],
+  ["lunette", "sunglass"],
+  ["telephone", "smartphone", "phone"],
+  ["ordinateur", "laptop", "computer"],
+  ["tablette", "tablet"],
+  ["chaussure", "shoe", "sneaker"],
+  ["chemise", "shirt"],
+  ["robe", "dress"],
+  ["veste", "jacket"],
+  ["echarpe", "scarf"],
+  ["portefeuille", "wallet"],
+  ["ceinture", "belt"],
+  ["cuisine", "kitchen"],
+  ["couteau", "knife"],
+  ["tasse", "mug", "cup"],
+  ["the", "tea"],
+  ["cafe", "coffee"],
+  ["plante", "plant"],
+  ["fleur", "flower"],
+  ["lampe", "lamp"],
+  ["horloge", "clock"],
+  ["enceinte", "speaker"],
+  ["jeu", "game"],
+  ["puzzle", "jigsaw"],
+  ["carnet", "notebook", "journal"],
+  ["peinture", "paint", "painting"],
+  ["maquillage", "makeup"],
+  ["beaute", "beauty"],
+  ["soin", "skincare"],
+  ["velo", "bike", "bicycle"],
+  ["ballon", "ball"],
+  ["sport", "sports"],
+  ["meuble", "furniture"],
+  ["decoration", "decor"],
+  ["plaid", "blanket"],
+  ["telescope"],
+  ["drone"],
+  ["jardin", "garden"],
+  // Qualifiers: they matter on the first try ("montre femme" -> "Women's Wrist Watch").
+  ["femme", "women", "woman", "womens"],
+  ["homme", "men", "man", "mens"],
+  ["enfant", "kid", "kids", "child", "children"],
+  ["dore", "doree", "gold", "golden"],
+  ["argente", "silver"],
+  ["noir", "noire", "black"],
+  ["blanc", "blanche", "white"],
+  ["rouge", "red"],
+  ["bleu", "bleue", "blue"],
+  ["vert", "verte", "green"],
+  ["rose", "pink"],
+  ["cuir", "leather"],
+  ["bois", "wood", "wooden"],
+  ["laine", "wool"],
+];
+
+const EQUIVALENTS = new Map<string, string[]>();
+for (const group of SYNONYM_GROUPS) {
+  const stems = group.map(stem);
+  for (const st of stems) EQUIVALENTS.set(st, [...new Set([...(EQUIVALENTS.get(st) ?? [st]), ...stems])]);
+}
+
+/** The word's stem and the stems of its translations ("montres" -> ["montre", "watch"]). */
+export function equivalents(word: string): string[] {
+  const st = stem(word);
+  return EQUIVALENTS.get(st) ?? [st];
+}
+
+/**
+ * True when every search word, or one of its French/English equivalents, appears in the text
+ * (plural-insensitive). An empty list matches nothing.
+ */
 export function matchesAll(text: string, words: string[]): boolean {
   if (words.length === 0) return false;
   const hay = new Set(searchWords(text).map(stem));
-  return words.every((w) => hay.has(stem(w)));
+  return words.every((w) => equivalents(w).some((e) => hay.has(e)));
 }
 
 // Words that most likely qualify the product rather than name it: dropped first on a retry.

@@ -12,7 +12,8 @@ not a legal review.
 | Awin merchants (ex. Fnac, Darty, Rakuten FR, if their programme accepts us) | Product feed (CSV) | `flux_partenaire` | Adapter done | Publisher account + accepted programme per merchant | Awin publisher terms + each programme's terms (deep links, price display) |
 | Amazon.fr | Product Advertising API / Creators API | `api_officielle` | Not done | Needs an Associates account with qualifying sales | Check that a new account can call the API before the demo |
 | Cdiscount, Leroy Merlin, Decathlon… | Through an affiliate network feed only | `flux_partenaire` | Not done | Via Awin / Effinity / Kwanko if the programme accepts us | Same as Awin |
-| Demonstration | Local fixed data | `flux_partenaire` | Done | None (`CATALOG_DEMO=1`) | Shown as "Démonstration (données fictives)" everywhere |
+| Demonstration | Local fixed data (about 20 gift ideas, French and English keywords) | `flux_partenaire` | Done | None (`CATALOG_DEMO=1`) | Shown as "Démonstration (données fictives)" everywhere |
+| Demonstration feed | Public DummyJSON test feed (`dummyjson.com/products`, ~190 English products), fetched as a feed, cached 1 h | `flux_partenaire` | Done | None (`CATALOG_DEMO=1`, same switch) | Shown as "Démonstration (données fictives) · flux DummyJSON". Prices are fictional, read as EUR. Delay from `shippingInformation` (business days, worst case; unreadable = offer skipped). The feed publishes no shipping cost: this fictional source uses its own fictional flat fee of 4.99 € (never shown as free) |
 
 ## Rules every adapter follows
 
@@ -22,7 +23,8 @@ not a legal review.
 - Converts amounts with `src/lib/money.ts` (exact cents).
 - Records every reading in the price store, so history and fallback work.
 - `search()` returns only products whose title matches **every** search word (`matchesAll` in
-  `src/catalog/query.ts`). `searchProducts` then retries with fewer words when nothing matches, and returns
+  `src/catalog/query.ts`). A word also matches its French/English translation (`SYNONYM_GROUPS`: montre/watch,
+  bougie/candle…), so a query in either language reaches every source. `searchProducts` then retries with fewer words when nothing matches, and returns
   the cheapest products marked `hors_budget` when nothing fits the budget.
 
 ## Real prices today: which sources need no multi-day approval? (research, 2026-12-12)
