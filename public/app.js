@@ -199,7 +199,7 @@ async function choose(i) {
   state.produit_id = produit_id;
   lutinSays(`Bon choix. Je compare les prix pour « ${state.choix.cadeau} » et je prépare la boule à neige.`);
   revealGlobe(state.choix.cadeau);
-  const q = `produit_id=${encodeURIComponent(produit_id)}&recipient_id=${state.recipient.id}&prix_base=${state.choix.prix_estime_usd}`;
+  const q = `produit_id=${encodeURIComponent(produit_id)}&recipient_id=${state.recipient.id}&prix_base=${state.choix.prix_estime_usd}&max_price_usd=${state.recipient.budget_max_usd}&deadline_iso=${encodeURIComponent(state.recipient.date_limite_livraison)}`;
   const [quotes, hist] = await Promise.all([call(`/api/prices?${q}`), call(`/api/prices/history?${q}`).catch(() => [])]);
   state.quotes = quotes;
   renderQuotes(quotes);
@@ -297,6 +297,7 @@ async function prepareCart(q) {
   state.cart = await call("/api/carts", { method: "POST", body: JSON.stringify({
     recipient_id: state.recipient.id, produit_id: state.produit_id,
     total_usd: q.prix_usd + q.frais_livraison_usd, delai_jours: q.delai_jours, vendeur: q.vendeur,
+    budget_max_usd: state.recipient.budget_max_usd, deadline_iso: state.recipient.date_limite_livraison,
   }) });
   state.cart.vendeur = q.vendeur;
   renderCart();

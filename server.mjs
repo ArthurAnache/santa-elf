@@ -44,7 +44,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function relay(base, req, res, body) {
   const r = await fetch(base + req.url, {
     method: req.method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(req.headers["x-lutin-origine"] ? { "x-lutin-origine": req.headers["x-lutin-origine"] } : {}) },
     body: req.method === "GET" ? undefined : JSON.stringify(body ?? {}),
   });
   res.writeHead(r.status, { "content-type": r.headers.get("content-type") || "application/json" });
