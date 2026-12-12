@@ -85,28 +85,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .lutin .etat { font-family: var(--font-serif), serif; font-size: 1.3rem; }
 .lutin .aide { color: var(--texte-doux); font-size: 0.85rem; margin: 0; }
 
-.orbe { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
-.orbe .coeur {
-  width: 120px; height: 120px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff8e6 0%, var(--or) 35%, #b9822a 75%, #5c3c10 100%);
-  box-shadow: 0 0 40px rgba(245, 194, 91, 0.45), inset -8px -12px 30px rgba(0, 0, 0, 0.35);
-  transition: transform 0.5s var(--ease), filter 0.5s var(--ease), box-shadow 0.5s var(--ease);
-  display: grid; place-items: center; font-size: 2.6rem;
-}
-.orbe .anneau { position: absolute; inset: 14px; border-radius: 50%; border: 1.5px solid rgba(245, 194, 91, 0.0); transition: border-color 0.4s; }
-.orbe[data-etat="inactif"] .coeur, .orbe[data-etat="erreur"] .coeur { filter: grayscale(0.6) brightness(0.7); box-shadow: 0 0 20px rgba(245, 194, 91, 0.15); }
-.orbe[data-etat="connexion"] .anneau { border-color: rgba(244, 248, 255, 0.35); border-top-color: var(--neige); animation: tourne 1s linear infinite; }
-.orbe[data-etat="ecoute"] .coeur { background: radial-gradient(circle at 35% 30%, #e9fff3 0%, var(--sapin-clair) 40%, var(--sapin) 85%); box-shadow: 0 0 50px rgba(63, 143, 107, 0.55); animation: respire 2.4s ease-in-out infinite; }
-.orbe[data-etat="reflexion"] .anneau { border-color: rgba(245, 194, 91, 0.2); border-top-color: var(--or); border-right-color: var(--or); animation: tourne 1.4s var(--ease) infinite; }
-.orbe[data-etat="parle"] .coeur { background: radial-gradient(circle at 35% 30%, #ffe9e6 0%, #e0574a 40%, var(--baie) 85%); box-shadow: 0 0 60px rgba(192, 57, 43, 0.6); }
-.orbe .onde { position: absolute; inset: 35px; border-radius: 50%; border: 2px solid rgba(192, 57, 43, 0.5); opacity: 0; }
-.orbe[data-etat="parle"] .onde { animation: onde 1.6s var(--ease) infinite; }
-.orbe[data-etat="parle"] .onde:nth-child(3) { animation-delay: 0.53s; }
-.orbe[data-etat="parle"] .onde:nth-child(4) { animation-delay: 1.06s; }
+/* The elf character is member D's (src/ui/Elf.tsx, poses in src/ui/screens.css). Here: its frame only. */
+.lutin-perso { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
+.lutin-perso .elf { transition: filter 0.5s var(--ease), opacity 0.5s var(--ease); }
+.lutin-perso[data-etat="inactif"] .elf, .lutin-perso[data-etat="erreur"] .elf { filter: grayscale(0.45) brightness(0.8); }
+.lutin-perso[data-etat="connexion"] .elf { opacity: 0.8; }
+.lutin-perso .anneau { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid transparent; transition: border-color 0.4s; }
+.lutin-perso[data-etat="connexion"] .anneau { border-color: rgba(244, 248, 255, 0.25); border-top-color: var(--neige); animation: tourne 1s linear infinite; }
 
 @keyframes tourne { to { transform: rotate(360deg); } }
-@keyframes respire { 50% { transform: scale(1.07); } }
-@keyframes onde { from { transform: scale(0.8); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
 
 .bouton {
   border: 0; border-radius: 999px; padding: 14px 28px; font-weight: 600; letter-spacing: 0.01em;

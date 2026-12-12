@@ -97,7 +97,10 @@ src/recommendation/           Grok engine (member B): generation + verification 
                               Self-contained (imports end in .ts, own tests on node:test: npm run test:reco)
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   page shell; renders the tool effects
-src/components/elf/           snow canvas, elf orb + transcript, cards, snow globe, price chart, sleigh cart
+src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart
+src/ui/                       member D's design system: tokens.css, base/components/screens css, Elf character
+                              (used by the elf panel), cards, chart, cart panel, snow, page transitions
+src/mocks/, src/assets/       D's mock data for her screens, and the interface images (webp)
 src/app/globals.css           design tokens (palette, glass, motion; prefers-reduced-motion honoured)
 ```
 
