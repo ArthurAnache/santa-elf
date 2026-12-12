@@ -5,6 +5,9 @@
 // Until C ships offre_retenue / mots_retires, they are derived from fields that already exist
 // (choix.meilleur_compromis, offres[0], dans_budget, a_temps; requete_utilisee vs the query sent).
 
+import { distanceKm } from "@/geo/distance";
+import type { LieuUtilisateur, LieuVendeur } from "@/geo/types";
+
 export type Offre = {
   produit_id: string;
   vendeur: string;
@@ -16,6 +19,8 @@ export type Offre = {
   jours_de_marge: number; // business days left before date_limite_commande; negative = too late
   dans_budget: boolean;
   a_temps: boolean;
+  /** Where the seller ships from, as published by the source. Absent when the source publishes none (demo). */
+  lieu_vendeur?: LieuVendeur;
 };
 export type OffreRetenue = Offre & { hors_budget: boolean; trop_tard: boolean };
 
@@ -76,7 +81,21 @@ export function droppedWords(sent: string, res: ProductsResponse): string[] {
   return norm(sent).filter((w) => !used.has(w));
 }
 
-const brief = (o: OffreRetenue) => ({
+/**
+ * Where the offer ships from, and the straight-line distance to the user's place when both points exist.
+ * Absent fields stay absent: no location means no expedie_depuis, no point or no user place means no
+ * distance_km (never 0 or null). The distance says nothing about delivery time.
+ */
+export function shippingFrom(o: Offre, lieuUtilisateur: LieuUtilisateur | null | undefined) {
+  const lv = o.lieu_vendeur;
+  if (!lv) return {};
+  return {
+    expedie_depuis: { libelle: lv.libelle, precision: lv.precision, source_nom: lv.source_nom },
+    ...(lv.point && lieuUtilisateur ? { distance_km: distanceKm(lieuUtilisateur.point, lv.point) } : {}),
+  };
+}
+
+const brief = (o: OffreRetenue, lieuUtilisateur?: LieuUtilisateur | null) => ({
   produit_id: o.produit_id,
   vendeur: o.vendeur,
   total_eur: o.total_eur,
@@ -87,10 +106,11 @@ const brief = (o: OffreRetenue) => ({
   jours_de_marge: o.jours_de_marge,
   hors_budget: o.hors_budget,
   trop_tard: o.trop_tard,
+  ...shippingFrom(o, lieuUtilisateur),
 });
 
-/** Compact tool output for the model. */
-export function priceBriefForModel(sent: string, products: ProductsResponse, tried: Tried[]) {
+/** Compact tool output for the model. `lieuUtilisateur`: the place typed in the map card (getUserPlace()). */
+export function priceBriefForModel(sent: string, products: ProductsResponse, tried: Tried[], lieuUtilisateur?: LieuUtilisateur | null) {
   const mots = droppedWords(sent, products);
   const recherche = {
     requete_originale: products.requete_originale ?? sent,
@@ -120,8 +140,8 @@ export function priceBriefForModel(sent: string, products: ProductsResponse, tri
     titre: best.produit.titre,
     tous_hors_budget_catalogue: products.produits.length > 0 && products.produits.every((p) => p.hors_budget),
     date_arrivee_cible: best.prix.date_arrivee_cible ?? null,
-    offre: brief(best.offre),
-    alternative: alt && differs ? { titre: alt.produit.titre, ...brief(alt.offre) } : null,
+    offre: brief(best.offre, lieuUtilisateur),
+    alternative: alt && differs ? { titre: alt.produit.titre, ...brief(alt.offre, lieuUtilisateur) } : null,
     nb_offres: best.prix.offres.length,
   };
 }
