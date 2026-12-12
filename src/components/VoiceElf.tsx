@@ -2,7 +2,7 @@
 // Page shell: elf panel on the left, the story of the gift on the right.
 // Data flow (module A) stays in useRealtimeElf + toolRunner; this file only renders it.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Recipient, Recommendation } from "@/contracts";
 import { type UiEffect, runTool } from "@/voice/toolRunner";
 import { useRealtimeElf } from "@/voice/useRealtimeElf";
@@ -14,9 +14,12 @@ import { Lettres } from "./elf/Lettres";
 import { PriceCard } from "./elf/PriceCard";
 import { Snow } from "./elf/Snow";
 import { SnowGlobe } from "./elf/SnowGlobe";
+import { type Etape, TrajetTraineau } from "./elf/TrajetTraineau";
 import type { CartData, PrixData } from "./elf/types";
 
 const STEPS = ["Profil", "Idées", "Boule à neige", "Prix", "Panier"] as const;
+// Anchor of the card for each step: the sleigh map scrolls to it.
+const ANCRES = ["etape-profil", "etape-idees", "etape-boule", "etape-prix", "etape-panier"] as const;
 
 export function VoiceElf() {
   const [recipient, setRecipient] = useState<Recipient | null>(null);
@@ -67,7 +70,20 @@ export function VoiceElf() {
 
   const is = (t: string) => running.has(t);
   const done = [!!recipient, !!reco, !!globe.url, !!prix, cart?.cart.statut === "valide"];
-  const active = done.indexOf(false);
+  const shown = [
+    !!recipient,
+    !!(reasoning || reco || is("recommander_cadeaux")),
+    !!(globe.url || is("generer_boule_a_neige")),
+    !!(prix || is("comparer_prix")),
+    !!cart,
+  ];
+  // Rebuilt only when a step appears or is done, not on every streamed word.
+  const cle = `${shown.join()}|${done.join()}`;
+  const etapes: Etape[] = useMemo(
+    () => STEPS.map((label, i) => ({ label, ancre: ANCRES[i], disponible: shown[i], faite: done[i] })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cle sums up shown and done
+    [cle],
+  );
   const nothingYet = !recipient && !reco && !globe.url && !prix && !cart && running.size === 0;
 
   return (
@@ -94,11 +110,7 @@ export function VoiceElf() {
           <ElfPanel state={elf.state} lines={elf.lines} error={elf.error} mockTools={elf.mockTools} onStart={elf.start} onStop={elf.stop} />
 
           <div className="colonne">
-            <nav className="etapes" aria-label="Étapes">
-              {STEPS.map((s, i) => (
-                <span key={s} className={`etape ${done[i] ? "faite" : i === active ? "active" : ""}`} style={{ ["--i" as string]: i }}>{s}</span>
-              ))}
-            </nav>
+            <TrajetTraineau etapes={etapes} />
 
             {nothingYet && (
               <section className="carte accueil">
@@ -106,12 +118,16 @@ export function VoiceElf() {
                 <p>Le prénom, le budget, la date limite et ce que la personne aime. Le lutin s'occupe du reste, et vous gardez le dernier mot.</p>
               </section>
             )}
-            {recipient && <RecipientCard r={recipient} />}
-            {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}
-            {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} />}
-            {(globe.url || is("generer_boule_a_neige")) && <SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} />}
-            {(prix || is("comparer_prix")) && <PriceCard data={prix} loading={is("comparer_prix")} />}
-            {cart && <CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} onValidated={setCart} />}
+            {recipient && <div id={ANCRES[0]} className="ancre"><RecipientCard r={recipient} /></div>}
+            {shown[1] && (
+              <div id={ANCRES[1]} className="ancre">
+                {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}
+                {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} />}
+              </div>
+            )}
+            {shown[2] && <div id={ANCRES[2]} className="ancre"><SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} /></div>}
+            {shown[3] && <div id={ANCRES[3]} className="ancre"><PriceCard data={prix} loading={is("comparer_prix")} /></div>}
+            {cart && <div id={ANCRES[4]} className="ancre"><CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} onValidated={setCart} /></div>}
           </div>
         </div>
       </div>

@@ -135,14 +135,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .bulle .qui { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--texte-doux); margin-bottom: 2px; }
 .bulle em { color: var(--texte-doux); font-size: 0.8rem; }
 
-/* Stepper */
-.etapes { display: flex; gap: 6px; flex-wrap: wrap; }
-.etape { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--texte-doux); border: 1px solid var(--verre-bord); animation: apparition var(--dur-2) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
-.etape.active { animation: etape-pop var(--dur-2) var(--ease) both; }
-@keyframes etape-pop { from { transform: scale(0.92); opacity: 0.6; } to { transform: none; opacity: 1; } }
-.etape.faite { color: var(--neige); border-color: rgba(63, 143, 107, 0.6); background: rgba(31, 77, 58, 0.45); }
-.etape.active { color: #2a1a02; background: var(--or); border-color: var(--or); }
-
 /* Empty state */
 .accueil { text-align: center; padding: 48px 24px; }
 .accueil h2 { font-size: 2rem; }
@@ -384,6 +376,61 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .eclat-valide span { background: var(--neige); width: 5px; height: 5px; }
 .eclat-valide span.or { background: radial-gradient(circle, #fff6dc 0 35%, var(--or) 70%); }
 
+/* Journey map: the steps are stops on a snowy route; the sleigh carries the user from card to card
+   (TrajetTraineau.tsx). Sticky above the cards, compact, and the cards keep clear of it when scrolled to. */
+.trajet {
+  position: sticky; top: 10px; z-index: 5;
+  padding: 6px 10px 26px; border-radius: 18px;
+  background: rgba(11, 29, 51, 0.96); border: 1px solid var(--verre-bord);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+/* Covers the gap above the sticky map, so text scrolling by does not peek out over it. */
+.trajet::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 14px; background: linear-gradient(#0a1a2e, rgba(10, 26, 46, 0)); pointer-events: none; }
+.trajet-carte { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 120; overflow: visible; }
+.trajet-colline { fill: rgba(244, 248, 255, 0.07); }
+.trajet-sapin { fill: rgba(63, 143, 107, 0.55); }
+.trajet-route { fill: none; stroke: rgba(244, 248, 255, 0.28); stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.trajet-route-faite { fill: none; stroke: var(--or); stroke-width: 2.5; stroke-linecap: round; opacity: 0.85; }
+.trajet-etincelle { fill: var(--or); }
+.trajet-traineau { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+.trajet-arrets { list-style: none; margin: 0; padding: 0; position: absolute; inset: 6px 10px 26px; pointer-events: none; }
+.trajet-arrets li { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; }
+.trajet-arret {
+  display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--texte-doux);
+  font-size: 0.74rem; line-height: 1.15; text-align: center; transition: transform var(--dur-1) var(--ease);
+}
+/* A larger invisible hit area (about 44 px) around each small stop, for fingers. */
+.trajet-arret { position: relative; }
+.trajet-arret::before { content: ""; position: absolute; left: -16px; right: -16px; top: -14px; bottom: -30px; }
+.trajet-arret .trajet-point {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--nuit); border: 2px solid rgba(244, 248, 255, 0.4);
+  position: relative;
+}
+/* Glow on its own layer, so only opacity changes. */
+.trajet-arret .trajet-point::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 14px 3px rgba(245, 194, 91, 0.65);
+  opacity: 0; transition: opacity var(--dur-2) var(--ease);
+}
+.trajet-arret .trajet-nom { position: absolute; top: 18px; width: max-content; max-width: 7.5em; }
+.trajet-arret.faite .trajet-point { background: var(--or); border-color: var(--or); }
+.trajet-arret.faite { color: var(--neige); }
+.trajet-arret.ici { color: var(--neige); transform: scale(1.08); }
+.trajet-arret.ici .trajet-point { border-color: var(--or); }
+.trajet-arret.ici .trajet-point::after { opacity: 1; }
+.trajet-arret.ici .trajet-nom { font-weight: 600; }
+.trajet-arret:disabled { opacity: 0.45; cursor: default; }
+.trajet-arret:not(:disabled):hover { transform: translateY(-2px); }
+.trajet-arret:not(:disabled):hover.ici { transform: translateY(-2px) scale(1.08); }
+.ancre { display: grid; gap: 20px; scroll-margin-top: 150px; }
+@media (max-width: 640px) {
+  .trajet { padding: 4px 6px 24px; top: 6px; }
+  .trajet-arret { font-size: 0.64rem; }
+  .trajet-arret .trajet-nom { max-width: 5.2em; top: 15px; }
+  .trajet-arret .trajet-point { width: 11px; height: 11px; }
+  .ancre { scroll-margin-top: 110px; }
+}
+
 /* Hidden tab: pause every CSS loop (Ambiance.tsx sets the attribute). */
 html[data-onglet-cache] *, html[data-onglet-cache] *::before, html[data-onglet-cache] *::after { animation-play-state: paused !important; }
 
@@ -391,7 +438,7 @@ html[data-onglet-cache] *, html[data-onglet-cache] *::before, html[data-onglet-c
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   /* Decorative loops stop; one-shot effects are skipped. State changes still show (opacity). */
   .aurore-voile, .etoiles span, .guirlande, .guirlande::after, .idee.favorite::after, .carte-traineau .traine { animation: none !important; }
-  .eclat, .carte-traineau .traine, .etincelles-curseur { display: none; }
+  .eclat, .carte-traineau .traine, .etincelles-curseur, .trajet-etincelle { display: none; }
   .lutin-perso:hover .lutin-bouge { animation: none !important; }
   .bokeh { transition: none; }
 }
