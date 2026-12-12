@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CartData } from "./types";
+import { OfferLink } from "./OfferLink";
 import { eur, jour, releve } from "./types";
 
 const PROGRESS: Record<CartData["cart"]["statut"], number> = { brouillon: 0.15, en_attente_validation: 0.62, valide: 1 };
@@ -105,6 +106,7 @@ export function CartCard({ data, prenom, onValidated }: { data: CartData; prenom
         <div><span>Vendeur</span><b>{offre.vendeur}</b></div>
       </div>
       <p className="sous-titre">Source : {offre.source_nom} · relevé le {releve(offre.date_releve_iso)}</p>
+      {cart.statut !== "valide" && <p className="lien-ligne"><OfferLink url={offre.url_offre} vendeur={offre.vendeur} /></p>}
 
       {cart.statut === "en_attente_validation" && (
         <button className="bouton valider" onClick={() => dialog.current?.showModal()}>Valider</button>
@@ -112,6 +114,7 @@ export function CartCard({ data, prenom, onValidated }: { data: CartData; prenom
       {cart.statut === "valide" && (
         <div className="valide-ok">
           ✓ Panier validé. Aucun paiement n'a été fait : terminez l'achat chez {offre.vendeur}.
+          <div className="lien-ligne"><OfferLink url={offre.url_offre} vendeur={offre.vendeur} big /></div>
         </div>
       )}
 

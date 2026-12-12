@@ -4,23 +4,23 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { PriceQuote } from "@/contracts";
+import type { SourcedQuote } from "./adapters/types";
 import { singleton } from "@/lib/singleton";
 
 const FILE = process.env.PRICE_STORE_FILE ?? path.join(process.cwd(), "data", "price-readings.json");
 
 class PriceStore {
-  private readings: PriceQuote[] = [];
+  private readings: SourcedQuote[] = [];
 
   constructor() {
     try {
-      this.readings = JSON.parse(fs.readFileSync(FILE, "utf8")) as PriceQuote[];
+      this.readings = JSON.parse(fs.readFileSync(FILE, "utf8")) as SourcedQuote[];
     } catch {
       this.readings = [];
     }
   }
 
-  record(quotes: PriceQuote[]) {
+  record(quotes: SourcedQuote[]) {
     if (quotes.length === 0) return;
     this.readings.push(...quotes);
     try {
@@ -31,13 +31,13 @@ class PriceStore {
     }
   }
 
-  all(produitId: string): PriceQuote[] {
+  all(produitId: string): SourcedQuote[] {
     return this.readings.filter((q) => q.produit_id === produitId);
   }
 
   /** Most recent reading for each (source_nom, vendeur) of a product. */
-  latest(produitId: string, sourceNomPrefix?: string): PriceQuote[] {
-    const byKey = new Map<string, PriceQuote>();
+  latest(produitId: string, sourceNomPrefix?: string): SourcedQuote[] {
+    const byKey = new Map<string, SourcedQuote>();
     for (const q of this.all(produitId)) {
       if (sourceNomPrefix && !q.source_nom.startsWith(sourceNomPrefix)) continue;
       const key = `${q.source_nom}|${q.vendeur}`;
