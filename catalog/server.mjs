@@ -33,24 +33,31 @@ function deadlineMs(iso) {
   return Number.isFinite(t) ? t : undefined;
 }
 
-// Adds total, arrival date and flags. Items that fit budget and deadline come first, then cheapest total.
+// Adds total, arrival date and flags, then ranks:
+// - with a budget: only in-budget items; if none fits, the cheapest ones (flagged over_budget);
+// - items that arrive in time before late ones; then relevance (_score), then cheapest total.
 function enrich(items, { maxPrice, deadline }) {
   const dl = deadlineMs(deadline);
-  return items
-    .map((it, rank) => {
-      const total = round2(it.prix_usd + it.frais_livraison_usd);
-      const arrival = new Date(Date.parse(it.date_releve_iso) + it.delai_jours * DAY);
-      return {
-        ...it,
-        total_usd: total,
-        date_arrivee_estimee: arrival.toISOString(),
-        over_budget: maxPrice !== undefined ? total > maxPrice : false,
-        too_late: dl !== undefined ? arrival.getTime() > dl : false,
-        _rank: rank,
-      };
-    })
-    .sort((a, b) => (a.over_budget + a.too_late) - (b.over_budget + b.too_late) || a._rank - b._rank)
-    .map(({ _rank, ...it }) => it);
+  let out = items.map((it, rank) => {
+    const total = round2(it.prix_usd + it.frais_livraison_usd);
+    const arrival = new Date(Date.parse(it.date_releve_iso) + it.delai_jours * DAY);
+    return {
+      ...it,
+      _score: it._score ?? items.length - rank,
+      total_usd: total,
+      date_arrivee_estimee: arrival.toISOString(),
+      over_budget: maxPrice !== undefined ? total > maxPrice : false,
+      too_late: dl !== undefined ? arrival.getTime() > dl : false,
+    };
+  });
+  if (maxPrice !== undefined) {
+    const fits = out.filter((it) => !it.over_budget);
+    if (fits.length) out = fits;
+    else out = out.sort((a, b) => a.total_usd - b.total_usd).map((it) => ({ ...it, _score: 0 }));
+  }
+  return out
+    .sort((a, b) => a.too_late - b.too_late || b._score - a._score || a.total_usd - b.total_usd)
+    .map(({ _score, ...it }) => it);
 }
 
 function readFilters(sp) {
@@ -76,10 +83,10 @@ async function api(req, res) {
     const q = (sp.get("q") || "").trim();
     if (!q) return json(res, 400, { erreur: "q (keywords) is required" });
     const f = readFilters(sp);
-    const { mode, items } = await src.search(q, { maxPrice: f.maxPrice, limit: f.limit });
+    const { mode, items, query_used } = await src.search(q, { maxPrice: f.maxPrice, limit: f.limit });
     const quotes = enrich(items, f).slice(0, f.limit);
     await store.logQuotes(quotes);
-    return json(res, 200, { query: q, title: quotes[0]?.title || q, mode, count: quotes.length, quotes });
+    return json(res, 200, { query: q, query_used, title: quotes[0]?.title || q, mode, count: quotes.length, quotes });
   }
 
   // GET /api/prices?produit_id=&recipient_id=&prix_base=[&max_price_usd=&deadline_iso=] -> PriceQuote[]
@@ -96,9 +103,9 @@ async function api(req, res) {
       // produit_id so history and cart match; item_id is the real product id at the source.
       const q = produit_id.replace(/^p-/, "").replace(/[-_]+/g, " ");
       const { items } = await src.search(q, { maxPrice: f.maxPrice, limit: 3 });
-      quotes = items.slice(0, 3).map((it) => ({ ...it, item_id: it.produit_id, produit_id }));
+      quotes = enrich(items, f).slice(0, 3).map((it) => ({ ...it, item_id: it.produit_id, produit_id }));
     }
-    quotes = enrich(quotes, f);
+    if (/^(ebay|demo):/.test(produit_id)) quotes = enrich(quotes, f);
     await store.logQuotes(quotes);
     return json(res, 200, quotes);
   }
@@ -141,12 +148,12 @@ async function api(req, res) {
     return json(res, 201, cart);
   }
 
-  // POST /api/carts/:id/validate {nonce}. The bench checks the UI-only nonce (x-lutin-origine: interface)
-  // before relaying; we refuse any call without a nonce and only listen on 127.0.0.1.
+  // POST /api/carts/:id/validate {nonce}. The bench checks the UI-only nonce before relaying and forwards
+  // x-lutin-origine; we also require that header and a nonce, and only listen on 127.0.0.1.
   const v = p.match(/^\/api\/carts\/([^/]+)\/validate$/);
   if (v && req.method === "POST") {
     const b = await readBody(req);
-    if (typeof b.nonce !== "string" || b.nonce.length < 16)
+    if (req.headers["x-lutin-origine"] !== "interface" || typeof b.nonce !== "string" || b.nonce.length < 16)
       return json(res, 403, { erreur: "Validation only through the « Valider » button of the interface." });
     const cart = store.getCart(v[1]);
     if (!cart) return json(res, 404, { erreur: "unknown cart" });

@@ -10,8 +10,11 @@ const now = () => new Date().toISOString();
 const STOP = new Set(("a an and the of for with to in on by gift gifts set kit box pour de du des la le les un une et " +
   "en au aux avec coffret cadeau p").split(" "));
 export function keywords(q) {
-  return String(q || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w));
+  // Stop words are checked before accents are removed, so "thé" (tea) is kept and "the" is dropped.
+  return String(q || "").toLowerCase().split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length > 1 && !STOP.has(w))
+    .map((w) => w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
+    .filter((w) => w.length > 1);
 }
 const stem = (w) => w.replace(/ies$/, "y").replace(/(ch|sh|x|ss)es$/, "$1").replace(/([^s])s$/, "$1");
 
@@ -72,13 +75,14 @@ function ebayItem(it, checked) {
 }
 
 async function ebaySearch(q, { maxPrice, limit }) {
-  const params = new URLSearchParams({ q, limit: String(limit) });
+  const params = new URLSearchParams({ q, limit: String(Math.min(50, limit * 3)) });
   const filters = ["buyingOptions:{FIXED_PRICE}", "priceCurrency:USD", "deliveryCountry:US"];
   if (maxPrice) filters.push(`price:[..${maxPrice}]`);
   params.set("filter", filters.join(","));
   const d = await ebayGet(`/buy/browse/v1/item_summary/search?${params}`);
   const checked = now();
-  return (d.itemSummaries || []).map((it) => ebayItem(it, checked)).filter(Boolean);
+  const items = (d.itemSummaries || []).map((it) => ebayItem(it, checked)).filter(Boolean);
+  return items.map((it, k) => ({ ...it, _score: items.length - k })); // eBay best-match order
 }
 
 async function ebayById(itemId) {
@@ -137,9 +141,9 @@ function score(p, words) {
   const desc = keywords(p.description).map(stem);
   let s = 0;
   for (const w of words.map(stem)) {
-    if (title.includes(w)) s += 3;
-    if (tags.includes(w)) s += 2;
-    if (desc.includes(w)) s += 1;
+    const ws = (title.includes(w) ? 3 : 0) + (tags.includes(w) ? 2 : 0) + (desc.includes(w) ? 1 : 0);
+    if (!ws) return 0; // every word must match; the search retries with fewer words if nothing does
+    s += ws;
   }
   return s;
 }
@@ -151,10 +155,10 @@ async function demoSearch(q, { limit }) {
   const scored = products.map((p) => ({ p, s: score(p, words) })).filter((x) => x.s > 0);
   const best = Math.max(0, ...scored.map((x) => x.s));
   return scored
-    .filter((x) => x.s >= 0.75 * best) // keep only the most relevant tier
+    .filter((x) => x.s >= 0.5 * best) // drop weak matches; the server narrows further after the budget filter
     .sort((a, b) => b.s - a.s)
-    .slice(0, limit * 3) // keep some headroom for budget sorting
-    .map((x) => demoItem(x.p, checked));
+    .slice(0, limit * 4) // headroom for budget filtering
+    .map((x) => ({ ...demoItem(x.p, checked), _score: x.s }));
 }
 
 async function demoById(id) {
@@ -166,14 +170,55 @@ async function demoById(id) {
 // ---------- public API ----------
 export const mode = () => (ebayEnabled() ? "ebay" : "demo");
 
-// Returns { mode, items }. Falls back to the demo feed if eBay fails (mode says so).
+// Words most likely to be modifiers (adjectives, colors, materials, sizes, numbers) are dropped first.
+const MODIFIERS = new Set(("small large big mini little tiny new cute cool best cheap premium luxury vintage custom " +
+  "personalized personalised handmade classic modern elegant mens womens kids black white red blue green yellow pink " +
+  "purple orange brown grey gray gold silver wooden wood leather cotton wool glass metal petit petite grand grande " +
+  "beau belle joli jolie noir noire blanc blanche rouge bleu vert verte bois cuir laine decouverte").split(" "));
+const MOD_SUFFIX = /(ed|ful|ish|ic|al|ive|ous|able|ible|less|en|eux|euse|ique|ee|ais|aise|ien|ienne)$/;
+function modifierScore(w) {
+  if (/^\d+$/.test(w)) return 3;
+  if (MODIFIERS.has(w)) return 2;
+  if (w.length > 4 && MOD_SUFFIX.test(w)) return 1;
+  return 0;
+}
+// Candidate queries with one word fewer, most modifier-like word dropped first.
+// A candidate keeps at least one non-modifier word (a likely noun) if the query had one.
+function relaxations(words) {
+  const hasNoun = words.some((w) => modifierScore(w) === 0);
+  return words
+    .map((w, i) => ({ i, m: modifierScore(w) }))
+    .sort((a, b) => b.m - a.m || a.i - b.i)
+    .map(({ i }) => words.filter((_, k) => k !== i))
+    .filter((c) => !hasNoun || c.some((w) => modifierScore(w) === 0));
+}
+
+// Returns { mode, items, query_used }. If nothing matches, retries with one word fewer at a time
+// (modifiers first) before giving up. Falls back to the demo feed if eBay fails (mode says so).
 export async function search(q, { maxPrice, limit = 5 } = {}) {
-  if (ebayEnabled()) {
-    try { return { mode: "ebay", items: await ebaySearch(q, { maxPrice, limit }) }; }
-    catch (e) { console.error("eBay search failed, using demo feed:", e.message); }
-    return { mode: "demo (eBay unavailable)", items: await demoSearch(q, { limit }) };
+  let mode = ebayEnabled() ? "ebay" : "demo";
+  const run = async (query) => {
+    if (mode === "ebay") {
+      try { return await ebaySearch(query, { maxPrice, limit }); }
+      catch (e) { console.error("eBay search failed, using demo feed:", e.message); mode = "demo (eBay unavailable)"; }
+    }
+    return demoSearch(query, { limit });
+  };
+  let words = keywords(q);
+  let items = await run(words.join(" ") || q);
+  let used = words.join(" ");
+  let budget = mode === "ebay" ? 4 : 30; // max extra searches (eBay calls cost quota)
+  while (!items.length && words.length > 1 && budget > 0) {
+    let next = null;
+    for (const cand of relaxations(words)) {
+      if (budget-- <= 0) break;
+      const found = await run(cand.join(" "));
+      if (found.length) { items = found; used = cand.join(" "); next = cand; break; }
+      if (!next) next = cand; // keep dropping from the most modifier-like word
+    }
+    if (!items.length) words = next || [];
   }
-  return { mode: "demo", items: await demoSearch(q, { limit }) };
+  return { mode, items, query_used: used };
 }
 
 export async function byId(produit_id) {
