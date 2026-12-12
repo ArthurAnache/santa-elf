@@ -1,8 +1,10 @@
 "use client";
 // Cart panel: total, estimated arrival, status, and the large "Valider" button with a
 // confirmation step. Validation goes through validateCart() only: it never pays.
+// Motion: the button glows softly at rest, a ripple answers the click, a check draws on success.
+// All of it is CSS (screens.css, "Cart") and stops under reduced motion.
 
-import { useRef, useState } from "react";
+import { type PointerEvent, useRef, useState } from "react";
 import type { Cart } from "@/contracts";
 import type { CartRecord } from "@/cart/service";
 import { formatEur } from "@/lib/money";
@@ -23,6 +25,12 @@ export function CartPanel({ initial, titre, fetchImpl }: { initial: CartRecord; 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [ripple, setRipple] = useState<{ x: number; y: number; id: number } | null>(null);
+
+  function startRipple(e: PointerEvent<HTMLButtonElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    setRipple({ x: e.clientX - box.left, y: e.clientY - box.top, id: e.timeStamp });
+  }
   const { cart, offre } = record;
 
   async function confirm() {
@@ -49,7 +57,10 @@ export function CartPanel({ initial, titre, fetchImpl }: { initial: CartRecord; 
       <dl className="cart__facts">
         <div>
           <dt>Total, port compris</dt>
-          <dd className="cart__total">{formatEur(cart.total_eur)}</dd>
+          <dd className="cart__total">
+            <span className="cart__accent" aria-hidden="true" />
+            {formatEur(cart.total_eur)}
+          </dd>
         </div>
         <div>
           <dt>Arrivée estimée</dt>
@@ -71,8 +82,15 @@ export function CartPanel({ initial, titre, fetchImpl }: { initial: CartRecord; 
       </ol>
 
       {cart.statut === "en_attente_validation" && (
-        <Button variant="validate" block onClick={() => { setError(null); dialog.current?.showModal(); }}>
+        <Button
+          variant="validate"
+          block
+          className="btn--glow"
+          onPointerDown={startRipple}
+          onClick={() => { setError(null); dialog.current?.showModal(); }}
+        >
           Valider
+          {ripple && <span key={ripple.id} className="btn__ripple" style={{ left: ripple.x, top: ripple.y }} aria-hidden="true" onAnimationEnd={() => setRipple(null)} />}
         </Button>
       )}
       {cart.statut === "brouillon" && (
@@ -80,6 +98,10 @@ export function CartPanel({ initial, titre, fetchImpl }: { initial: CartRecord; 
       )}
       {cart.statut === "valide" && (
         <p className="cart__done" role="status">
+          <svg className="cart__check" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" />
+            <path d="M6.5 12.5l3.6 3.6 7.4-8" pathLength={1} />
+          </svg>
           Panier validé. Il te reste à finaliser l'achat sur le site de {offre.vendeur} : aucun paiement n'a été fait ici.
         </p>
       )}

@@ -1,13 +1,26 @@
-// The elf: an original SVG character. Its pose follows the voice state.
-// Animations live in screens.css (.elf) and stop under prefers-reduced-motion.
+// The elf: an original SVG character. Its pose follows the voice state:
+// repos (resting), ecoute (listening pulse), reflexion (slow shimmer), parle (bob and mouth).
+// States cross-fade into each other (screens.css, section "Elf"). With `driven`, the speaking pose
+// follows the CSS variable --level (0..1) set by the parent from the audio level, instead of a loop.
+// Every animation stops under prefers-reduced-motion; the state stays readable through opacity.
 
 import type { ElfState } from "@/voice/useRealtimeElf";
 
 export type ElfPose = ElfState | "repos";
 
-export function Elf({ pose = "repos", size = 220, title = "Le lutin" }: { pose?: ElfPose; size?: number; title?: string }) {
+export function Elf({
+  pose = "repos",
+  size = 220,
+  title = "Le lutin",
+  driven = false,
+}: {
+  pose?: ElfPose;
+  size?: number;
+  title?: string;
+  driven?: boolean;
+}) {
   return (
-    <svg className={`elf elf--${pose}`} viewBox="0 0 240 260" width={size} height={(size * 260) / 240} role="img" aria-label={title}>
+    <svg className={`elf elf--${pose}${driven ? " elf--driven" : ""}`} viewBox="0 0 240 260" width={size} height={(size * 260) / 240} role="img" aria-label={title}>
       <defs>
         <radialGradient id="elf-glow" cx="50%" cy="55%" r="50%">
           <stop offset="0" stopColor="#f5c25b" stopOpacity=".35" />
@@ -17,6 +30,15 @@ export function Elf({ pose = "repos", size = 220, title = "Le lutin" }: { pose?:
           <stop offset="0" stopColor="#d9584a" />
           <stop offset="1" stopColor="#8e2a20" />
         </linearGradient>
+        <linearGradient id="elf-shimmer" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#f9d98f" stopOpacity="0" />
+          <stop offset=".5" stopColor="#f9d98f" stopOpacity=".38" />
+          <stop offset="1" stopColor="#f9d98f" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="elf-head">
+          <ellipse cx="120" cy="150" rx="52" ry="50" />
+          <path d="M64 124c4-44 30-82 78-96 18 18 28 34 34 52l-22 6c-6-10-12-18-20-24-14 20-22 42-22 62z" />
+        </clipPath>
       </defs>
 
       <circle className="elf__halo" cx="120" cy="150" r="110" fill="url(#elf-glow)" />
@@ -54,6 +76,11 @@ export function Elf({ pose = "repos", size = 220, title = "Le lutin" }: { pose?:
         <path d="M64 124c4-44 30-82 78-96 18 18 28 34 34 52l-22 6c-6-10-12-18-20-24-14 20-22 42-22 62z" fill="url(#elf-hat)" />
         <path d="M60 118c20-12 100-14 124 0 4 8 2 16-4 18-28-10-90-10-116 0-6-2-8-10-4-18z" fill="#f4f8ff" />
         <circle className="elf__pompom" cx="180" cy="84" r="12" fill="#f5c25b" />
+
+        {/* Thinking shimmer: a slow band of light across the head */}
+        <g clipPath="url(#elf-head)">
+          <rect className="elf__shimmer" x="40" y="20" width="70" height="240" fill="url(#elf-shimmer)"/>
+        </g>
       </g>
 
       {/* Thinking dots */}

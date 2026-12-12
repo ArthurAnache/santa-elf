@@ -91,35 +91,58 @@
 .ds-shape { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--radius-md); background: var(--night-800); border: 1px solid var(--glass-border); }
 
 /* ============ Elf ============ */
+/* Four states, cross-faded: every part changes through opacity and transform transitions, so a
+   state change morphs instead of jumping. Reduced motion keeps the opacity changes only. */
 .elf { overflow: visible; }
 .elf__body { transform-origin: 120px 250px; animation: elf-bob 3.6s var(--ease-soft) infinite; }
 .elf__eyes { transform-origin: 120px 146px; animation: elf-blink 5s infinite; }
-.elf__halo { opacity: 0.6; transition: opacity var(--duration-slow) var(--ease-soft); }
-.elf__rings, .elf__dots, .elf__mouth--open { opacity: 0; transition: opacity var(--duration-base) var(--ease-soft); }
+.elf__halo { opacity: 0.55; transform-origin: 120px 150px; transition: opacity var(--duration-slow) var(--ease-soft), transform var(--duration-slow) var(--ease-soft); }
+.elf__rings, .elf__dots, .elf__mouth--open, .elf__shimmer { opacity: 0; transition: opacity var(--duration-slow) var(--ease-soft); }
+.elf__mouth--closed { transition: opacity var(--duration-base) var(--ease-soft); }
 .elf__ear { transition: transform var(--duration-slow) var(--ease-soft); }
 .elf__ear--l { transform-origin: 70px 140px; }
 .elf__ear--r { transform-origin: 170px 140px; }
+.elf__pompom { transform-origin: 180px 84px; transition: transform var(--duration-slow) var(--ease-soft); }
 
-.elf--ecoute .elf__rings { opacity: 0.8; animation: elf-rings 1.6s ease-out infinite; }
+/* Listening: ears up, rings and halo pulse. */
+.elf--ecoute .elf__rings { opacity: 0.85; animation: elf-rings 1.6s ease-out infinite; }
+.elf--ecoute .elf__halo { opacity: 0.9; animation: elf-pulse 1.6s var(--ease-soft) infinite; }
 .elf--ecoute .elf__ear--l { transform: rotate(-8deg); }
 .elf--ecoute .elf__ear--r { transform: rotate(8deg); }
+
+/* Thinking: dots, warm halo, slow shimmer across the head. */
 .elf--reflexion .elf__dots { opacity: 1; }
 .elf--reflexion .elf__dots circle { animation: elf-dot 1.2s ease-in-out infinite; }
 .elf--reflexion .elf__dots circle:nth-child(2) { animation-delay: 0.15s; }
 .elf--reflexion .elf__dots circle:nth-child(3) { animation-delay: 0.3s; }
 .elf--reflexion .elf__halo { opacity: 1; }
+.elf--reflexion .elf__shimmer { opacity: 1; animation: elf-shimmer 2.8s var(--ease-soft) infinite; }
+.elf--reflexion .elf__pompom { transform: translate(-3px, 2px); }
+
+/* Speaking: open mouth and a gentle bob. Driven by --level when the parent provides it. */
 .elf--parle .elf__mouth--closed { opacity: 0; }
 .elf--parle .elf__mouth--open { opacity: 1; transform-origin: 120px 174px; animation: elf-talk 0.32s ease-in-out infinite alternate; }
+.elf--parle .elf__halo { opacity: 0.8; }
+.elf--parle.elf--driven .elf__body { animation: none; transform: translateY(calc(var(--level, 0) * -7px)); transition: transform 90ms linear; }
+.elf--parle.elf--driven .elf__mouth--open { animation: none; transform: scaleY(calc(0.3 + var(--level, 0.5) * 0.7)); transition: transform 70ms linear, opacity var(--duration-base) var(--ease-soft); }
 
 @keyframes elf-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes elf-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 @keyframes elf-rings { from { opacity: 0.9; } to { opacity: 0.2; } }
+@keyframes elf-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes elf-dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes elf-talk { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+@keyframes elf-shimmer { from { transform: translateX(-90px) skewX(-18deg); } to { transform: translateX(170px) skewX(-18deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .elf__body, .elf__eyes, .elf--ecoute .elf__rings, .elf--reflexion .elf__dots circle, .elf--parle .elf__mouth--open {
-    animation: none;
+  .elf__body, .elf__eyes, .elf__halo, .elf__rings, .elf__dots circle, .elf__mouth--open, .elf__shimmer {
+    animation: none !important;
+  }
+  .elf--parle.elf--driven .elf__body { transform: none; }
+  .elf--parle.elf--driven .elf__mouth--open { transform: none; }
+  .elf--reflexion .elf__shimmer { opacity: 0.6; transform: translateX(40px) skewX(-18deg); }
+}
+
 /* ============ Scenes (full-bleed page backgrounds) ============ */
 .scene { position: fixed; inset: 0; z-index: -1; background: var(--bg-home-blur) center / cover no-repeat, var(--night-900); }
 .scene__photo {
@@ -191,6 +214,7 @@
   font-weight: var(--weight-semibold);
   font-size: var(--text-sm);
   white-space: nowrap;
+  width: 12.5rem; /* fits the longest label, "Connexion au Pôle…": no shift between states */
 }
 .state-pill__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--snow-400); }
 .state-pill--ecoute .state-pill__dot { background: var(--fir-300); box-shadow: 0 0 0 0 rgba(124, 196, 160, 0.6); animation: pulse 1.4s ease-out infinite; }
@@ -200,7 +224,7 @@
 @keyframes pulse { to { box-shadow: 0 0 0 10px rgba(124, 196, 160, 0); } }
 @keyframes pulse-gold { from { box-shadow: 0 0 0 0 rgba(245, 194, 91, 0.6); } to { box-shadow: 0 0 0 10px rgba(245, 194, 91, 0); } }
 
-.transcript { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.transcript { list-style: none; margin: 0; padding: 0 var(--space-1) 0 0; display: grid; gap: var(--space-3); align-content: start; height: 22rem; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-md); }
 .transcript__line { display: grid; gap: var(--space-1); max-width: 92%; animation: ui-rise var(--duration-base) var(--ease-out) both; }
 .transcript__line p { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); line-height: var(--leading-snug); }
 .transcript__line--lutin p { background: rgba(31, 77, 58, 0.55); border: 1px solid rgba(124, 196, 160, 0.25); border-top-left-radius: var(--radius-sm); }
@@ -214,13 +238,27 @@
 .typing span:nth-child(2) { animation-delay: 0.15s; }
 .typing span:nth-child(3) { animation-delay: 0.3s; }
 
-.reasoning { font-family: var(--font-serif); font-style: italic; font-size: var(--text-lg); line-height: var(--leading-normal); color: var(--snow-200); min-height: 8rem; }
+.reasoning { font-family: var(--font-serif); font-style: italic; font-size: var(--text-lg); line-height: var(--leading-normal); color: var(--snow-200); height: 18rem; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-md); }
+.reasoning__line { margin: 0 0 var(--space-2); }
+.reasoning__word { animation: word-in 320ms var(--ease-soft) both; }
+@keyframes word-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Transcript panel: the home scene, pre-blurred, behind the glass. */
+.convo__transcript { isolation: isolate; overflow: hidden; }
+.convo__transcript::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(11, 29, 51, 0.7), rgba(11, 29, 51, 0.86)), var(--bg-home-blur) center 70% / cover no-repeat;
+}
+.convo__elf-figure { display: grid; place-items: center; }
 .reasoning__caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--gold-500); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-500); animation: pulse-gold 1.4s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .state-pill__dot, .typing span, .reasoning__caret, .live-dot { animation: none !important; }
+  .state-pill__dot, .typing span, .reasoning__caret, .live-dot, .reasoning__word { animation: none !important; }
 }
 @media (max-width: 960px) {
   .convo__grid { grid-template-columns: 1fr; }
@@ -461,9 +499,45 @@
 .cart__facts { margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .cart__facts dt { font-size: var(--text-xs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-muted); }
 .cart__facts dd { margin: var(--space-1) 0 0; font-weight: var(--weight-semibold); }
-.cart__facts .cart__total { font-family: var(--font-serif); font-weight: var(--weight-regular); font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.cart__facts .cart__total { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-serif); font-weight: var(--weight-regular); font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+/* Small accent next to the total only: 40 px, never larger than the figure it decorates. */
+.cart__accent { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(245, 194, 91, 0.45); background: var(--accent-cart) center / cover no-repeat; box-shadow: var(--shadow-sm); }
 .cart__history { margin: 0; padding-left: var(--space-5); font-size: var(--text-sm); color: var(--color-text-muted); }
-.cart__done { padding: var(--space-4); border-radius: var(--radius-md); background: rgba(31, 77, 58, 0.5); border: 1px solid rgba(124, 196, 160, 0.4); color: var(--snow-50); animation: ui-rise var(--duration-slow) var(--ease-out) both; }
+.cart__done { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: rgba(31, 77, 58, 0.5); border: 1px solid rgba(124, 196, 160, 0.4); color: var(--snow-50); animation: ui-rise var(--duration-slow) var(--ease-out) both; }
+.cart__check { flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cart__check circle { stroke: var(--fir-300); stroke-width: 1.5; opacity: 0.6; }
+.cart__check path { stroke: var(--snow-50); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: check-draw 420ms var(--ease-out) 120ms forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+
+/* Validate button: soft glow pulse at rest (opacity of a pseudo-element), ripple on click. */
+.btn--glow { position: relative; overflow: hidden; isolation: isolate; }
+.btn--glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(245, 194, 91, 0.7), inset 0 0 28px rgba(245, 194, 91, 0.35);
+  opacity: 0.3;
+  animation: glow-pulse 2.4s var(--ease-soft) infinite;
+}
+@keyframes glow-pulse { 50% { opacity: 1; } }
+.btn__ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: rgba(249, 217, 143, 0.45);
+  pointer-events: none;
+  animation: ripple 520ms var(--ease-out) forwards;
+}
+@keyframes ripple { from { transform: scale(0); opacity: 1; } to { transform: scale(22); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn--glow::after { animation: none; opacity: 0.7; }
+  .btn__ripple { display: none; }
+  .cart__check path { animation: none; stroke-dashoffset: 0; }
+}
 
 .confirm { width: min(92vw, 480px); color: var(--color-text); padding: var(--space-6); background: rgba(13, 32, 58, 0.94); }
 .confirm[open] { animation: ui-rise var(--duration-base) var(--ease-out) both; }
@@ -546,3 +620,8 @@ html[data-enter="slide"] main.screen { animation: page-enter 340ms var(--ease-ou
 html[data-enter="fade"] main.screen { animation: ui-fade 200ms var(--ease-soft) both; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(14px); } }
 
+/* Reduced motion: entrances that move (ui-rise) become plain fades; page transitions are skipped
+   (transitions.tsx) and the fallback entrance is a fade. */
+@media (prefers-reduced-motion: reduce) {
+  .cart__done, .transcript__line, .confirm[open] { animation-name: ui-fade !important; }
+}

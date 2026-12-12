@@ -6,6 +6,8 @@
 // - Pauses while the tab is hidden (visibilitychange).
 // - prefers-reduced-motion: in "auto" mode, one still frame with fewer flakes, no animation loop.
 // - Color comes from the --snow-color CSS variable (tokens.css).
+// - Flakes near a mouse cursor fall faster and drift away from it (not on touch, not when reduced).
+// - The flake count is capped by device capability (deviceFlakeCap).
 
 export type SnowMode = "auto" | "on" | "off";
 // auto: animated, unless the user prefers reduced motion (still frame)
@@ -40,6 +42,36 @@ const LAYERS = [
   { share: 0.18, radius: [1.8, 2.8], speed: [30, 46], alpha: 0.85 },
 ] as const;
 
+/** Device facts used to cap the flake count; read from navigator in the browser. */
+export type DeviceHints = { cores?: number; memoryGb?: number; coarsePointer?: boolean };
+
+/**
+ * Most flakes this device should draw. Low-end (≤ 4 cores or ≤ 4 GB) and phones get fewer;
+ * unknown values count as mid-range.
+ */
+export function deviceFlakeCap({ cores = 8, memoryGb = 8, coarsePointer = false }: DeviceHints): number {
+  let cap = cores <= 4 || memoryGb <= 4 ? 90 : cores <= 8 ? 160 : 220;
+  if (coarsePointer) cap = Math.min(cap, 80);
+  return cap;
+}
+
+function readDeviceHints(): DeviceHints {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return {
+    cores: nav.hardwareConcurrency || undefined,
+    memoryGb: nav.deviceMemory,
+    coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+  };
+}
+
+/** Radius around the cursor where flakes speed up, in CSS pixels. */
+const CURSOR_RADIUS = 160;
+/** Extra fall speed at the cursor itself (× the flake's speed) and sideways push (px/s). */
+const CURSOR_BOOST = 2.2;
+const CURSOR_PUSH = 60;
+/** The cursor stops counting after this long without moving. */
+const CURSOR_IDLE_MS = 1500;
+
 /** CSS pixels per flake at density 1. */
 const AREA_PER_FLAKE = 12000;
 const REDUCED_SHARE = 0.3;
@@ -48,7 +80,7 @@ const MAX_DPR = 1.5;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export function createSnow(options: SnowOptions = {}): SnowController {
-  const { target = document.body, density = 1, maxFlakes = 160, fps = 30, zIndex = 0 } = options;
+  const { target = document.body, density = 1, maxFlakes = deviceFlakeCap(readDeviceHints()), fps = 30, zIndex = 0 } = options;
   let mode: SnowMode = options.mode ?? "auto";
 
   const canvas = document.createElement("canvas");
@@ -75,6 +107,7 @@ export function createSnow(options: SnowOptions = {}): SnowController {
   let lastTime = 0;
   let lastDraw = 0;
   let destroyed = false;
+  const cursor = { x: 0, y: 0, at: -Infinity };
   const frameInterval = 1000 / Math.max(1, fps);
   const color = getComputedStyle(document.documentElement).getPropertyValue("--snow-color").trim() || "#f4f8ff";
 
@@ -112,11 +145,21 @@ export function createSnow(options: SnowOptions = {}): SnowController {
     });
   }
 
-  function update(dt: number) {
+  function update(dt: number, now: number) {
+    const near = now - cursor.at < CURSOR_IDLE_MS;
+    const r2 = CURSOR_RADIUS * CURSOR_RADIUS;
     for (const f of flakes) {
       f.phase += f.freq * dt;
-      f.y += f.speed * dt;
-      f.x += Math.sin(f.phase) * f.drift * dt;
+      let boost = 0;
+      let dx = 0;
+      if (near) {
+        dx = f.x - cursor.x;
+        const dy = f.y - cursor.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r2) boost = 1 - Math.sqrt(d2) / CURSOR_RADIUS;
+      }
+      f.y += f.speed * dt * (1 + boost * CURSOR_BOOST);
+      f.x += Math.sin(f.phase) * f.drift * dt + Math.sign(dx) * boost * CURSOR_PUSH * dt;
       if (f.y - f.r > height) {
         f.y = -f.r;
         f.x = Math.random() * width;
@@ -150,7 +193,7 @@ export function createSnow(options: SnowOptions = {}): SnowController {
     const dt = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
     lastDraw = now;
-    update(dt);
+    update(dt, now);
     draw();
   }
 
@@ -197,7 +240,15 @@ export function createSnow(options: SnowOptions = {}): SnowController {
     });
   }
 
+  function onPointer(e: PointerEvent) {
+    if (e.pointerType !== "mouse") return;
+    cursor.x = e.clientX;
+    cursor.y = e.clientY;
+    cursor.at = performance.now();
+  }
+
   document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pointermove", onPointer, { passive: true });
   reducedQuery.addEventListener("change", onMotionChange);
   window.addEventListener("resize", onResize, { passive: true });
 
@@ -225,6 +276,7 @@ export function createSnow(options: SnowOptions = {}): SnowController {
       document.removeEventListener("visibilitychange", onVisibility);
       reducedQuery.removeEventListener("change", onMotionChange);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onPointer);
       canvas.remove();
     },
   };
