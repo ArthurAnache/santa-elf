@@ -3,6 +3,7 @@
 // There is no validation tool here on purpose: only the UI button validates a cart.
 
 import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
+import type { RecommendEvent } from "@/recommendation/types";
 import { MOCK_REASONING, mockRecipient, mockRecommendation, mockSnowglobeUrl } from "./mocks";
 import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, retainedOffer } from "./priceBrief";
 
@@ -34,18 +35,28 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Member B's SSE stream: `event: reasoning` (text chunks) then `event: result` (Recommendation JSON). */
+// The engine stops by itself after 90 s (TOTAL_TIMEOUT_MS in src/recommendation); this is a safety net.
+const RECOMMENDATION_STREAM_TIMEOUT_MS = 95_000;
+
+/**
+ * Member B's SSE stream. Each frame's data is the JSON of a RecommendEvent:
+ * `progress` (text for the shopper, shown live), `explication` (one reason per gift, already in the
+ * result, so not repeated here), `resultat` (the Recommendation), `erreur` (the engine's message).
+ */
 function readRecommendationStream(id: string, emit: Emit): Promise<Recommendation> {
   return new Promise((resolve, reject) => {
     const es = new EventSource(`/api/recommendations/${encodeURIComponent(id)}/stream`);
-    const timer = setTimeout(() => (es.close(), reject(new Error("Recommandation trop longue"))), 30_000);
-    es.addEventListener("reasoning", (e) => emit({ type: "raisonnement", texte: (e as MessageEvent).data }));
-    es.addEventListener("result", (e) => {
+    const done = (finish: () => void) => {
       clearTimeout(timer);
-      es.close();
-      resolve(JSON.parse((e as MessageEvent).data) as Recommendation);
-    });
-    es.onerror = () => (clearTimeout(timer), es.close(), reject(new Error("Flux de recommandation interrompu")));
+      es.close(); // also stops EventSource's automatic reconnection
+      finish();
+    };
+    const timer = setTimeout(() => done(() => reject(new Error("Recommandation trop longue"))), RECOMMENDATION_STREAM_TIMEOUT_MS);
+    const read = <T extends RecommendEvent["type"]>(e: Event) => JSON.parse((e as MessageEvent).data) as Extract<RecommendEvent, { type: T }>;
+    es.addEventListener("progress", (e) => emit({ type: "raisonnement", texte: `${read<"progress">(e).message} ` }));
+    es.addEventListener("resultat", (e) => done(() => resolve(read<"resultat">(e).recommendation)));
+    es.addEventListener("erreur", (e) => done(() => reject(new Error(read<"erreur">(e).message))));
+    es.onerror = () => done(() => reject(new Error("Flux de recommandation interrompu")));
   });
 }
 

@@ -49,9 +49,10 @@ Change files you do not own only after telling their owner. Small fixes are fine
 - Changing it needs the whole team's agreement, in one dedicated commit (`contracts: ...`).
 - Routes added beyond the contract are marked in their file header ("Not in contracts.ts yet"):
   `GET /api/products?q=&max_eur=`, `POST /api/carts/:id/prepare`, `GET /api/carts/:id`, `GET|POST /api/alerts`.
-- **Contract with B to confirm:** `POST /api/recommendations` returns either a `Recommendation` directly, or
-  `{ id }`; then `GET /api/recommendations/:id/stream` sends SSE `event: reasoning` (text chunks) and a final
-  `event: result` (the `Recommendation` JSON). `src/voice/toolRunner.ts` reads both shapes.
+- **Contract with B (built):** `POST /api/recommendations` with a `Recipient` or `{ recipient_id }` returns
+  `{ id, stream }`; `GET /api/recommendations/:id/stream` (id = recipient id) sends SSE events defined by
+  the engine in `src/recommendation/types.ts`: `progress`, `explication`, `resultat`, `erreur`. Each frame's
+  data is the JSON of the event. `src/voice/toolRunner.ts` shows `progress` live and reads `resultat`.
 - **Contract with D:** `POST /api/images/snowglobe` body `{ cadeau }`, returns `{ url }`.
 
 Voice tools (none validates a purchase): `ajouter_destinataire`, `recommander_cadeaux`, `comparer_prix`,
@@ -90,6 +91,8 @@ src/catalog/optimize.ts       cheapest on time + best compromise
 src/catalog/alerts.ts         scheduler: price under threshold, order soon, too late
 src/cart/machine.ts           pure state machine brouillon -> en_attente_validation -> valide
 src/cart/service.ts           cart store, built from a stored quote
+src/recommendation/           Grok engine (member B): generation + verification pass, cache, mock mode.
+                              Self-contained (imports end in .ts, own tests on node:test: npm run test:reco)
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   page shell; renders the tool effects
 src/components/elf/           snow canvas, elf orb + transcript, cards, snow globe, price chart, sleigh cart
