@@ -9,3 +9,14 @@ next-env.d.ts
 data/*.json
 !data/.gitkeep
 .DS_Store
+
+# Fichiers de clés et certificats
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
