@@ -1,9 +1,8 @@
 // Price service: asks every enabled source, stores the readings, and falls back to the
 // last stored readings (with their original date) when a source is down.
 
-import type { PriceQuote } from "@/contracts";
 import { enabledAdapters } from "./adapters";
-import type { ProductHit, SourceAdapter } from "./adapters/types";
+import type { CatalogQuote, ProductHit, SourceAdapter } from "./adapters/types";
 import { overBudgetFallback } from "./optimize";
 import { relaxedQueries, searchWords } from "./query";
 import { priceStore } from "./store";
@@ -77,7 +76,7 @@ async function searchWithRetry(query: string, maxEur: number | undefined, adapte
 export async function fetchQuotes(produitId: string) {
   const store = priceStore();
   const statuses: SourceStatus[] = [];
-  const quotes: PriceQuote[] = [];
+  const quotes: CatalogQuote[] = [];
   await Promise.all(
     enabledAdapters().map(async (a) => {
       try {

@@ -69,3 +69,16 @@ developer.etsy.com/documentation, walmart.io/apidocs/affiliates/quickstart, deve
 developers.cj.com, affiliate-program.amazon.com/help/operating/policies, partners.target.com/faqs,
 developers.google.com/shopping-content/guides/sunset, api.bol.com/marketing/docs/catalog-api,
 viglink-developer-center.readme.io.
+
+## Seller location (map)
+
+- An offer may carry `lieu_vendeur` (`LieuVendeur`, `src/geo/types.ts`), only when its source publishes
+  where the item ships from. Not in `contracts.ts` yet (`CatalogQuote` in `adapters/types.ts`).
+- eBay: `itemLocation` of getItem (city, postalCode, country; postal codes are often partial, ex. `690**`).
+  Located with `src/geo/geocode.ts` (OpenStreetMap Nominatim, cached, 1 request/s, 2.5 s budget per offer);
+  on failure the place stays without a point, never guessed.
+- Awin: the standard feed has no "ships from" column: no `lieu_vendeur`.
+- Demo sources: publish none, so the map shows an empty state for them.
+- Nominatim usage policy (https://operations.osmfoundation.org/policies/nominatim/): max 1 request/s for the
+  whole app, an identifying User-Agent, results cached, no autocomplete, the endpoint switchable with
+  `GEOCODER_URL`, and the UI shows "© OpenStreetMap contributors".

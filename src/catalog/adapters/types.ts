@@ -1,4 +1,12 @@
 import type { PriceQuote } from "@/contracts";
+import type { LieuVendeur } from "@/geo/types";
+
+/**
+ * A price quote as the catalogue carries it: the contract's PriceQuote plus, when the source
+ * publishes it, where the seller ships from. Not in contracts.ts yet. lieu_vendeur is ABSENT
+ * (not null) when the source publishes no location: never invented (rule 6).
+ */
+export type CatalogQuote = PriceQuote & { lieu_vendeur?: LieuVendeur };
 
 /** A product found by a search, before any price comparison. */
 export type ProductHit = {
@@ -22,7 +30,7 @@ export interface SourceAdapter {
   enabled(): boolean;
   search(query: string, maxEur?: number): Promise<ProductHit[]>;
   /** Quotes for a product id. Returns [] when the product is not sold by this source. */
-  quotes(produitId: string): Promise<PriceQuote[]>;
+  quotes(produitId: string): Promise<CatalogQuote[]>;
 }
 
 export function eanOf(produitId: string): string | null {
