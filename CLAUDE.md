@@ -95,6 +95,9 @@ src/cart/machine.ts           pure state machine brouillon -> en_attente_validat
 src/cart/service.ts           cart store, built from a stored quote
 src/recommendation/           Grok engine (member B): generation + verification pass, cache, mock mode.
                               Self-contained (imports end in .ts, own tests on node:test: npm run test:reco)
+src/session/                  one voice connection + one gift story for every screen (provider in the root layout):
+                              story.ts (state, reducer, mock -> field map), ElfSession.tsx (useElfSession, screen
+                              actions chooseIdea / prepareCart, cartFetch). Screens read from it, never from a tool
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   page shell; renders the tool effects
 src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart

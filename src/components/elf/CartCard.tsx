@@ -1,9 +1,11 @@
 "use client";
 // Cart: a sleigh glides along the map as the cart moves from draft to validated.
-// The "Valider" button is the ONLY place that calls POST /api/carts/:id/validate,
-// and only after the confirmation dialog.
+// The "Valider" button is the only caller of validateCart() (src/ui/cart-api.ts), the one client
+// call to POST /api/carts/:id/validate, and only after the confirmation dialog.
 
 import { useEffect, useRef, useState } from "react";
+import { useElfSession } from "@/session/ElfSession";
+import { validateCart } from "@/ui/cart-api";
 import type { CartData } from "./types";
 import { OfferLink } from "./OfferLink";
 import { eur, jour, releve } from "./types";
@@ -70,7 +72,8 @@ function SleighMap({ progress, prenom }: { progress: number; prenom: string }) {
   );
 }
 
-export function CartCard({ data, prenom, onValidated }: { data: CartData; prenom: string; onValidated: (d: CartData) => void }) {
+export function CartCard({ data, prenom }: { data: CartData; prenom: string }) {
+  const { cartFetch } = useElfSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -80,14 +83,8 @@ export function CartCard({ data, prenom, onValidated }: { data: CartData; prenom
     setBusy(true);
     setErr(null);
     try {
-      const res = await fetch(`/api/carts/${cart.id}/validate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirme: true, origine: "bouton_interface" }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.erreur ?? `HTTP ${res.status}`);
-      onValidated(json as CartData);
+      // cartFetch copies the validated cart into the session story, which re-renders this card.
+      await validateCart(cart.id, cartFetch);
       dialog.current?.close();
     } catch (e) {
       setErr((e as Error).message);

@@ -1,0 +1,114 @@
+// The gift story shown on screen: what the voice tools have produced so far.
+// Pure state and reducer, shared by every screen through ElfSession.tsx.
+// Shapes are the server's own types (type-only imports), the same ones member D's mocks use
+// (src/mocks): a screen swaps a mock for the matching field below without changing its props.
+//
+//   MOCK_RECIPIENT       -> story.recipient
+//   MOCK_TURNS           -> voice.state, voice.lines (ElfSession)     MOCK_REASONING_CHUNKS -> story.reasoning
+//   MOCK_RECOMMENDATION  -> story.recommendation
+//   mockGenerateSnowglobe-> story.globe
+//   MOCK_PRODUCT, MOCK_OFFERS, MOCK_CHOICE, MOCK_HISTORY, MOCK_TARGET_DATE -> story.prices
+//   MOCK_CART_RECORD     -> story.cart                                createMockCartFetch -> cartFetch (ElfSession)
+
+import type { CartRecord } from "@/cart/service";
+import type { PriceHistory } from "@/catalog/history";
+import type { Choice, QuoteAnalysis } from "@/catalog/optimize";
+import type { SourceStatus } from "@/catalog/prices";
+import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
+import type { UiEffect } from "@/voice/toolRunner";
+
+/** What comparer_prix shows: the GET /api/prices answer plus the product it is about. */
+export type PriceView = {
+  produit: { produit_id: string; titre: string; source_nom?: string };
+  date_arrivee_cible: string; // YYYY-MM-DD
+  offres: QuoteAnalysis[];
+  choix: Choice;
+  historique: PriceHistory;
+  /** One entry per source asked; a failed source stays listed with ok: false. */
+  sources: SourceStatus[];
+};
+
+export type Story = {
+  recipient: Recipient | null;
+  /** Progress sentences of the recommendation engine, appended as they arrive. */
+  reasoning: string;
+  recommendation: Recommendation | null;
+  /** url is null while the image is being generated; cadeau is the idea the user chose. */
+  globe: { url: string | null; cadeau: string | null };
+  prices: PriceView | null;
+  cart: CartRecord | null;
+  /** Tools running now, for loading states. */
+  running: VoiceToolName[];
+};
+
+export const EMPTY_STORY: Story = {
+  recipient: null,
+  reasoning: "",
+  recommendation: null,
+  globe: { url: null, cadeau: null },
+  prices: null,
+  cart: null,
+  running: [],
+};
+
+export type StoryAction =
+  | UiEffect
+  /** The answer of POST /api/carts/:id/validate, sent by the UI button only. */
+  | { type: "panier_valide"; record: CartRecord }
+  | { type: "recommencer" };
+
+export function applyEffect(story: Story, a: StoryAction): Story {
+  switch (a.type) {
+    case "outil": {
+      const running = a.etat === "debut" ? [...new Set([...story.running, a.nom])] : story.running.filter((n) => n !== a.nom);
+      if (a.etat === "fin") return { ...story, running };
+      // A tool that starts again clears what it is about to replace, so a stale result never
+      // sits under a loading state.
+      if (a.nom === "recommander_cadeaux") return { ...story, running, reasoning: "" };
+      if (a.nom === "generer_boule_a_neige") return { ...story, running, globe: { ...story.globe, url: null } };
+      if (a.nom === "comparer_prix") return { ...story, running, prices: null };
+      return { ...story, running };
+    }
+    case "destinataire":
+      // Another recipient starts another story: ideas, prices and cart of the previous one go.
+      return story.recipient && story.recipient.id !== a.recipient.id
+        ? { ...EMPTY_STORY, running: story.running, recipient: a.recipient }
+        : { ...story, recipient: a.recipient };
+    case "raisonnement":
+      return { ...story, reasoning: story.reasoning + a.texte };
+    case "recommandation":
+      return { ...story, recommendation: a.recommendation };
+    case "boule_a_neige":
+      return { ...story, globe: { url: a.url, cadeau: a.cadeau } };
+    // toolRunner types these two as unknown: they are the JSON of /api/prices and /api/carts.
+    case "prix":
+      return { ...story, prices: a.data as PriceView };
+    case "panier":
+      return { ...story, cart: a.data as CartRecord };
+    case "panier_valide":
+      return { ...story, cart: a.record };
+    case "recommencer":
+      return EMPTY_STORY;
+  }
+}
+
+export const isRunning = (story: Story, nom: VoiceToolName) => story.running.includes(nom);
+
+/** The offer a cart is prepared from when the user does not pick one: best compromise, else the first listed. */
+export function defaultOffer(prices: PriceView | null): QuoteAnalysis | null {
+  return prices?.choix.meilleur_compromis ?? prices?.offres[0] ?? null;
+}
+
+export const STEPS = ["profil", "idees", "boule", "prix", "panier"] as const;
+export type StepId = (typeof STEPS)[number];
+
+/** Which steps of the story are done. The cart step is done only once the user has validated it. */
+export function stepsDone(story: Story): Record<StepId, boolean> {
+  return {
+    profil: !!story.recipient,
+    idees: !!story.recommendation,
+    boule: !!story.globe.url,
+    prix: !!story.prices,
+    panier: story.cart?.cart.statut === "valide",
+  };
+}

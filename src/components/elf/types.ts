@@ -1,34 +1,9 @@
-// UI-side shapes of the data returned by /api/prices and /api/carts (module C).
+// UI-side names for the data held by the session (src/session/story.ts), and display helpers.
 
-export type Offre = {
-  vendeur: string;
-  prix_eur: number;
-  frais_livraison_eur: number;
-  total_eur: number;
-  date_arrivee_estimee: string;
-  date_limite_commande: string;
-  a_temps: boolean;
-  dans_budget: boolean;
-  source_nom: string;
-  date_releve_iso: string;
-  url_offre?: string; // link to the offer on the merchant's site; absent for demonstration offers
-};
-
-export type PointHistorique = { date: string; total_eur: number; source_nom: string; date_releve_iso: string };
-
-export type PrixData = {
-  produit: { produit_id: string; titre: string };
-  date_arrivee_cible: string;
-  offres: Offre[];
-  choix: { moins_cher_a_temps: Offre | null; meilleur_compromis: Offre | null; raison_compromis: string | null };
-  historique: { reel: PointHistorique[]; demonstration: PointHistorique[] | null; libelle_demonstration: string | null };
-  sources: { source: string; ok: boolean; erreur?: string; donnees_anciennes?: boolean }[];
-};
-
-export type CartData = {
-  cart: { id: string; total_eur: number; date_arrivee_estimee: string; statut: "brouillon" | "en_attente_validation" | "valide" };
-  offre: Offre;
-};
+export type { CartRecord as CartData } from "@/cart/service";
+export type { HistoryPoint as PointHistorique } from "@/catalog/history";
+export type { QuoteAnalysis as Offre } from "@/catalog/optimize";
+export type { PriceView as PrixData } from "@/session/story";
 
 export const eur = (n: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
 export const jour = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
