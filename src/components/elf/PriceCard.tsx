@@ -63,7 +63,7 @@ function Chart({ h }: { h: PrixData["historique"] }) {
  * Fixed size (CSS), so the card does not jump while an image loads. No referrer is sent to the
  * image host. When the image fails to load, onEchec lets the card show the neutral tile instead.
  */
-function Visuel({ p, petit, echec, onEchec }: { p: ProduitVu; petit?: boolean; echec: boolean; onEchec: (url: string) => void }) {
+export function Visuel({ p, petit, echec, onEchec }: { p: ProduitVu; petit?: boolean; echec: boolean; onEchec: (url: string) => void }) {
   const v = productVisual(p, echec);
   return (
     <span className={`visuel${petit ? " petit" : ""}`}>

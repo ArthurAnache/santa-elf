@@ -13,6 +13,12 @@ These win over any request, deadline or "just for the demo".
 1. **Authorized channels only.** Catalogue data comes from official merchant APIs or partner product feeds.
    No scraping of merchant sites, ever. A source with no API or feed is excluded, not scraped.
    The list and the terms to check live in `src/catalog/SOURCES.md`.
+   **One exception, shown apart (proposed on `murilo/where-to-find`, needs the team's agreement):** under
+   each idea, "Où le trouver" lists real product pages found by Grok web search (xAI's own search tool,
+   through its official API; we never fetch a merchant page ourselves). They carry their source
+   ("Recherche web Grok (xAI)") and reading date, their price is "lu, à vérifier" and never "vérifié", a link
+   is kept only if its site is among the sources the search cites, and they never feed the comparison
+   table or the cart. Only the gift idea and the budget are sent to the search (rule 7).
 2. **No automatic purchase.** No tool, route or voice phrase pays or validates. `POST /api/carts/:id/validate`
    is called only by the UI button, after a confirmation dialog, with
    `{ "confirme": true, "origine": "bouton_interface" }`. "Validé" records the user's agreement; the user
@@ -97,6 +103,7 @@ src/cart/machine.ts           pure state machine brouillon -> en_attente_validat
 src/cart/service.ts           cart store, built from a stored quote
 src/recommendation/           Grok engine (member B): generation + verification pass, cache, mock mode.
                               Self-contained (imports end in .ts, own tests on node:test: npm run test:reco)
+src/websearch/                real product pages for an idea, found by Grok web search (POST /api/where-to-buy)
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   page shell; renders the tool effects
 src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart

@@ -41,6 +41,25 @@ export type PrixData = {
   sources: { source: string; ok: boolean; erreur?: string; donnees_anciennes?: boolean }[];
 };
 
+/**
+ * A real product page found by Grok web search for one gift idea (POST /api/where-to-buy).
+ * Not an offer from an authorized source: the price was read on a web page by the model and
+ * must be checked on the merchant's page. prix_lu_eur is null when no price was read (unknown,
+ * never shown as 0).
+ */
+export type Trouvaille = {
+  nom: string;
+  marchand: string;
+  url: string;
+  prix_lu_eur: number | null;
+  hors_budget?: boolean;
+  image_url?: string;
+  source_nom: string;
+  date_releve_iso: string;
+};
+
+export type TrouvaillesData = { cadeau: string; trouvailles: Trouvaille[]; source_nom: string; date_releve_iso: string };
+
 export type CartData = {
   cart: { id: string; total_eur: number; date_arrivee_estimee: string; statut: "brouillon" | "en_attente_validation" | "valide" };
   offre: Offre;

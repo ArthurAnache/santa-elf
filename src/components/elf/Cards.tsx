@@ -2,6 +2,7 @@
 
 import type { Recipient, Recommendation } from "@/contracts";
 import { eur, jour } from "./types";
+import { WhereToFind } from "./WhereToFind";
 
 export function RecipientCard({ r }: { r: Recipient }) {
   return (
@@ -31,7 +32,13 @@ export function ReasoningCard({ text, live }: { text: string; live: boolean }) {
   );
 }
 
-export function IdeasCard({ reco, chosen, loading }: { reco: Recommendation | null; chosen?: string; loading: boolean }) {
+export function IdeasCard({ reco, chosen, loading, budgetMaxEur }: {
+  reco: Recommendation | null;
+  chosen?: string;
+  loading: boolean;
+  /** The recipient's budget, when known: lets the web search look under it. */
+  budgetMaxEur?: number;
+}) {
   return (
     <section className="carte" aria-label="Idées">
       <span className="etiquette">Trois idées</span>
@@ -48,6 +55,7 @@ export function IdeasCard({ reco, chosen, loading }: { reco: Recommendation | nu
                 <span className="prix">≈ {eur(p.prix_estime_eur)}</span>
                 <p>{p.raison}</p>
                 <p><b>À vérifier :</b> {p.a_verifier}</p>
+                <WhereToFind cadeau={p.cadeau} maxEur={budgetMaxEur} />
               </article>
             ))}
           </div>
