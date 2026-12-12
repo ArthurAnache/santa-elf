@@ -173,3 +173,15 @@ describe("comparer_prix UI effect: search hits with images", () => {
     expect(out).not.toMatch(/image_url|illustration|i\.example|🎁/);
   });
 });
+
+describe("persona: « Où le trouver » web results", () => {
+  it("presents web-search pages as unverified and keeps prices and cart on authorized sources", () => {
+    expect(ELF_INSTRUCTIONS).toContain("Où le trouver");
+    expect(ELF_INSTRUCTIONS).toMatch(/à vérifier sur la\s+page du marchand/);
+    expect(ELF_INSTRUCTIONS).toMatch(/jamais comme vérifiés/);
+    expect(ELF_INSTRUCTIONS).toMatch(/en stock ou arrivera à temps/);
+    expect(ELF_INSTRUCTIONS).toMatch(/ne lis jamais une adresse web/);
+    expect(ELF_INSTRUCTIONS).toMatch(/uniquement des sources autorisées/);
+    expect(ELF_INSTRUCTIONS).toContain("Interdits absolus");
+  });
+});
