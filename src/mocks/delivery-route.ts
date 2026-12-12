@@ -19,10 +19,10 @@ export type RouteStep = {
 const arrival = MOCK_CART_RECORD.cart.date_arrivee_estimee;
 
 export const MOCK_ROUTE: RouteStep[] = [
-  { id: "commande", label: "Commande chez le marchand", lieu: MOCK_CART_RECORD.offre.vendeur, date: MOCK_TODAY, x: 110, y: 120 },
-  { id: "preparation", label: "Préparation du colis", lieu: "Entrepôt du marchand", date: addBusinessDays(MOCK_TODAY, 1), x: 330, y: 210 },
-  { id: "transit", label: "En route", lieu: "Centre de tri", date: addBusinessDays(MOCK_TODAY, 2), x: 600, y: 170 },
-  { id: "arrivee", label: "Arrivée estimée", lieu: "Chez toi", date: arrival, x: 880, y: 420 },
+  { id: "commande", label: "Order placed with the merchant", lieu: MOCK_CART_RECORD.offre.vendeur, date: MOCK_TODAY, x: 110, y: 120 },
+  { id: "preparation", label: "Parcel being packed", lieu: "Merchant's warehouse", date: addBusinessDays(MOCK_TODAY, 1), x: 330, y: 210 },
+  { id: "transit", label: "On its way", lieu: "Sorting centre", date: addBusinessDays(MOCK_TODAY, 2), x: 600, y: 170 },
+  { id: "arrivee", label: "Estimated arrival", lieu: "Your home", date: arrival, x: 880, y: 420 },
 ];
 
 /** Index of the step the sled has reached in the mock (0-based). */

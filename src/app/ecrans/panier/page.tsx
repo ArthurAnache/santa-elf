@@ -13,14 +13,14 @@ export default function CartScreen() {
   return (
     <main className="screen">
       <header className="screen__head">
-        <span className="eyebrow">Panier</span>
-        <h1>Prêt pour le traîneau</h1>
-        <p className="screen__lead">Vérifie le panier. Rien n'est payé ici : « Valider » enregistre seulement ton accord.</p>
+        <span className="eyebrow">Cart</span>
+        <h1>Ready for the sleigh</h1>
+        <p className="screen__lead">Check the cart. Nothing is paid here: “Confirm” only records your agreement.</p>
       </header>
-      <p className="demo-banner" role="note">Panier de démonstration : prix fictifs, validation simulée.</p>
+      <p className="demo-banner" role="note">Demo cart: fictitious prices, simulated confirmation.</p>
       <div className="cart-wrap">
         <CartPanel key={run} initial={MOCK_CART_RECORD} titre={MOCK_PRODUCT.titre} fetchImpl={mockFetch} />
-        <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>Recommencer la démo</Button>
+        <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>Restart the demo</Button>
       </div>
     </main>
   );

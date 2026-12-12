@@ -67,12 +67,12 @@ export default function SnowglobeScreen() {
   return (
     <main className="screen">
       <header className="screen__head">
-        <span className="eyebrow">Boule à neige</span>
-        <h1>Le cadeau, sous la neige</h1>
-        <p className="screen__lead">Choisis une idée : le lutin la dessine dans une boule à neige.</p>
+        <span className="eyebrow">Snow globe</span>
+        <h1>The gift, under the snow</h1>
+        <p className="screen__lead">Pick an idea: the elf draws it inside a snow globe.</p>
       </header>
 
-      <div className="row" role="radiogroup" aria-label="Cadeau à dessiner">
+      <div className="row" role="radiogroup" aria-label="Gift to draw">
         {gifts.map((g) => (
           <Button key={g} variant={g === cadeau ? "primary" : "secondary"} role="radio" aria-checked={g === cadeau} onClick={() => setCadeau(g)}>
             {g}
@@ -80,7 +80,7 @@ export default function SnowglobeScreen() {
         ))}
       </div>
 
-      <section className="globe" aria-label="Révélation de la boule à neige">
+      <section className="globe" aria-label="Snow globe reveal">
         <div className={`globe__stage globe__stage--${phase.kind}`}>
           {phase.kind === "loading" ? (
             <div className="globe__loading" aria-busy="true">
@@ -98,7 +98,7 @@ export default function SnowglobeScreen() {
             <figure className="globe__result">
               <div className="globe__result-art">
                 {/* Data URL from the mock: next/image adds nothing here. */}
-                <img src={phase.url} alt={`Boule à neige : ${cadeau}`} width={340} height={374} />
+                <img src={phase.url} alt={`Snow globe: ${cadeau}`} width={340} height={374} />
                 <div className="globe__settle" aria-hidden="true">
                   {SETTLE.map((f, i) => (
                     <span key={i} className="globe__settle-flake" style={f} />
@@ -106,18 +106,18 @@ export default function SnowglobeScreen() {
                 </div>
               </div>
               <figcaption>
-                <span className="badge">Image de démonstration</span>
+                <span className="badge">Demo image</span>
               </figcaption>
             </figure>
           )}
         </div>
         <div className="row globe__actions">
           <Button variant="secondary" disabled={phase.kind === "loading"} onClick={() => setRun((r) => r + 1)}>
-            Refaire neiger
+            Make it snow again
           </Button>
           {phase.kind === "ready" && (
             <TransitionLink href="/ecrans/carte" className="btn btn--primary">
-              Suivre le traîneau
+              Follow the sleigh
             </TransitionLink>
           )}
         </div>

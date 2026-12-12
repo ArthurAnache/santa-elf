@@ -15,10 +15,10 @@ export function createMockCartFetch(initial: CartRecord = MOCK_CART_RECORD, dela
     await new Promise((r) => setTimeout(r, delayMs));
     const url = String(input);
     const match = url.match(/^\/api\/carts\/([^/]+)\/validate$/);
-    if (!match || init?.method !== "POST") return json({ erreur: "Route non simulée" }, 404);
-    if (decodeURIComponent(match[1]) !== record.cart.id) return json({ erreur: "Panier introuvable" }, 404);
+    if (!match || init?.method !== "POST") return json({ erreur: "Route not simulated" }, 404);
+    if (decodeURIComponent(match[1]) !== record.cart.id) return json({ erreur: "Cart not found" }, 404);
     const body = JSON.parse(String(init.body ?? "{}"));
-    if (body.confirme !== true || body.origine !== "bouton_interface") return json({ erreur: "Confirmation manquante" }, 400);
+    if (body.confirme !== true || body.origine !== "bouton_interface") return json({ erreur: "Confirmation missing" }, 400);
     try {
       const statut = nextStatus(record.cart.statut, "valider");
       record = {

@@ -12,7 +12,7 @@ const W = 760;
 const H = 300;
 const PAD = { l: 64, r: 104, t: 16, b: 36 };
 
-const READING = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+const READING = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 type Series = { key: "reel" | "demonstration"; name: string; points: HistoryPoint[] };
 
@@ -33,8 +33,8 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
   const series: Series[] = useMemo(
     () =>
       [
-        history.demonstration && { key: "demonstration" as const, name: "Démonstration", points: history.demonstration },
-        { key: "reel" as const, name: "Relevés", points: history.reel },
+        history.demonstration && { key: "demonstration" as const, name: "Demo", points: history.demonstration },
+        { key: "reel" as const, name: "Readings", points: history.reel },
       ].filter((s): s is Series => !!s && s.points.length > 0),
     [history],
   );
@@ -62,7 +62,7 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
   return (
     <figure className="chart">
       <div className="chart__head">
-        <ul className="chart__legend" aria-label="Légende">
+        <ul className="chart__legend" aria-label="Legend">
           {series.map((s) => (
             <li key={s.key}>
               <span className={`chart__swatch chart__swatch--${s.key}`} aria-hidden="true" />
@@ -71,16 +71,16 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
           ))}
         </ul>
         <button type="button" className="btn btn--secondary chart__toggle" aria-pressed={table} onClick={() => setTable((t) => !t)}>
-          {table ? "Voir le graphique" : "Voir le tableau"}
+          {table ? "Show the chart" : "Show the table"}
         </button>
       </div>
 
       {table ? (
         <div className="chart__table-wrap">
           <table className="chart__table">
-            <caption className="visually-hidden">Historique des prix, frais de port compris</caption>
+            <caption className="visually-hidden">Price history, shipping included</caption>
             <thead>
-              <tr><th scope="col">Jour</th><th scope="col">Série</th><th scope="col">Total</th><th scope="col">Source</th><th scope="col">Relevé le</th></tr>
+              <tr><th scope="col">Day</th><th scope="col">Series</th><th scope="col">Total</th><th scope="col">Source</th><th scope="col">Read on</th></tr>
             </thead>
             <tbody>
               {series.flatMap((s) =>
@@ -99,7 +99,7 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
         </div>
       ) : (
         <div className="chart__plot">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Historique des prix sur 30 jours, frais de port compris. Le tableau donne chaque valeur avec sa source.">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="30-day price history, shipping included. The table gives every value with its source.">
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="chart__grid" />
@@ -149,7 +149,7 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
                   <div>
                     <p><strong>{formatEur(p!.total_eur)}</strong> · {s.name}</p>
                     <p className="chart__tip-src">
-                      {p!.source_nom} · relevé le {READING.format(new Date(p!.date_releve_iso))}
+                      {p!.source_nom} · read on {READING.format(new Date(p!.date_releve_iso))}
                     </p>
                   </div>
                 </div>

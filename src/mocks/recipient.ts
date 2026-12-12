@@ -6,7 +6,7 @@ export const MOCK_RECIPIENT: Recipient = {
   prenom: "Léa",
   budget_max_eur: 100,
   date_limite_livraison: "2026-12-23",
-  centres_interet: ["astronomie", "dessin"],
-  a_eviter: ["parfum"],
-  deja_offert: ["jumelles"],
+  centres_interet: ["astronomy", "drawing"],
+  a_eviter: ["perfume"],
+  deja_offert: ["binoculars"],
 };

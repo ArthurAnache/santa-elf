@@ -16,7 +16,7 @@ export async function validateCart(cartId: string, fetchImpl: typeof fetch = fet
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const message = data && typeof data.erreur === "string" ? data.erreur : "La validation a échoué. Réessaie dans un instant.";
+    const message = data && typeof data.erreur === "string" ? data.erreur : "Validation failed. Try again in a moment.";
     throw new CartValidationError(message);
   }
   return data as CartRecord;

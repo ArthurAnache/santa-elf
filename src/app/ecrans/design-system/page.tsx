@@ -1,6 +1,7 @@
 "use client";
 // Design system showcase: every token and base component, read from tokens.css.
 
+import { DEMO_SOURCE_NOM } from "@/catalog/adapters/demo";
 import { Button, ConfidenceBadge, GlassCard, SourceTag } from "@/ui/components";
 import { useSnowMode } from "@/ui/snow-context";
 import type { SnowMode } from "@/ui/snow";
@@ -11,8 +12,8 @@ const RADII = ["sm", "md", "lg", "xl", "pill"];
 const SHADOWS = ["shadow-sm", "shadow-md", "shadow-lg", "glow-gold"];
 const SNOW_MODES: { value: SnowMode; label: string }[] = [
   { value: "auto", label: "Auto" },
-  { value: "on", label: "Toujours" },
-  { value: "off", label: "Désactivée" },
+  { value: "on", label: "Always" },
+  { value: "off", label: "Off" },
 ];
 
 export default function DesignSystemPage() {
@@ -21,47 +22,47 @@ export default function DesignSystemPage() {
     <main className="screen ds">
       <header className="screen__head ui-rise">
         <span className="eyebrow">Design system</span>
-        <h1>Tokens et composants</h1>
-        <p className="screen__lead">Tout vient de tokens.css. Voir DESIGN.md pour les choix.</p>
+        <h1>Tokens and components</h1>
+        <p className="screen__lead">Everything comes from tokens.css. See DESIGN.md for the choices.</p>
       </header>
 
       <section className="stack" aria-labelledby="ds-btn">
-        <h2 id="ds-btn">Boutons</h2>
+        <h2 id="ds-btn">Buttons</h2>
         <div className="row">
-          <Button>Écouter la réponse</Button>
-          <Button variant="secondary">Reformuler</Button>
-          <Button disabled>Indisponible</Button>
+          <Button>Listen to the answer</Button>
+          <Button variant="secondary">Rephrase</Button>
+          <Button disabled>Unavailable</Button>
         </div>
-        <div className="row"><Button variant="validate">Valider</Button></div>
+        <div className="row"><Button variant="validate">Confirm</Button></div>
       </section>
 
       <section className="stack" aria-labelledby="ds-badge">
-        <h2 id="ds-badge">Badges et sources</h2>
+        <h2 id="ds-badge">Badges and sources</h2>
         <div className="row">
           <ConfidenceBadge level="elevee" />
           <ConfidenceBadge level="moyenne" />
           <ConfidenceBadge level="faible" />
         </div>
         <div className="row">
-          <SourceTag sourceNom="Démonstration (données fictives)" dateReleveIso="2026-12-12T06:30:00+01:00" />
+          <SourceTag sourceNom={DEMO_SOURCE_NOM} dateReleveIso="2026-12-12T06:30:00+01:00" />
         </div>
       </section>
 
       <section className="stack" aria-labelledby="ds-card">
-        <h2 id="ds-card">Cartes en verre dépoli</h2>
+        <h2 id="ds-card">Frosted glass cards</h2>
         <div className="ds-cards">
-          <GlassCard title="Carte simple" footer={<ConfidenceBadge level="elevee" />}>
-            Texte secondaire sur verre dépoli.
+          <GlassCard title="Simple card" footer={<ConfidenceBadge level="elevee" />}>
+            Secondary text on frosted glass.
           </GlassCard>
-          <GlassCard title="Carte interactive" interactive tabIndex={0} footer={<Button variant="secondary">Détails</Button>}>
-            Se soulève au survol, sauf en mouvement réduit.
+          <GlassCard title="Interactive card" interactive tabIndex={0} footer={<Button variant="secondary">Details</Button>}>
+            Lifts on hover, except with reduced motion.
           </GlassCard>
         </div>
       </section>
 
       <section className="stack" aria-labelledby="ds-snow">
-        <h2 id="ds-snow">Neige</h2>
-        <div className="row" role="radiogroup" aria-label="Mode de neige">
+        <h2 id="ds-snow">Snow</h2>
+        <div className="row" role="radiogroup" aria-label="Snow mode">
           {SNOW_MODES.map((m) => (
             <Button key={m.value} variant={snow === m.value ? "primary" : "secondary"} role="radio" aria-checked={snow === m.value} onClick={() => setSnow(m.value)}>
               {m.label}
@@ -71,7 +72,7 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="stack" aria-labelledby="ds-color">
-        <h2 id="ds-color">Couleurs</h2>
+        <h2 id="ds-color">Colours</h2>
         <div className="ds-swatches">
           {COLORS.map((c) => (
             <div key={c} className="ds-swatch">
@@ -83,19 +84,19 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="stack" aria-labelledby="ds-type">
-        <h2 id="ds-type">Typographie</h2>
+        <h2 id="ds-type">Typography</h2>
         {TYPE_SCALE.map(([size, family]) => (
           <div key={size} className="ds-type">
             <code>--text-{size}</code>
             <span style={{ fontSize: `var(--text-${size})`, fontFamily: `var(--font-${family})`, lineHeight: "var(--leading-tight)" }}>
-              {family === "serif" ? "Nuit claire au Pôle" : "Interface nette et lisible"}
+              {family === "serif" ? "A clear night at the Pole" : "A crisp, readable interface"}
             </span>
           </div>
         ))}
       </section>
 
       <section className="stack" aria-labelledby="ds-space">
-        <h2 id="ds-space">Espacements, rayons, ombres</h2>
+        <h2 id="ds-space">Spacing, radii, shadows</h2>
         {Array.from({ length: 9 }, (_, i) => (
           <div key={i} className="ds-space">
             <code>--space-{i + 1}</code>

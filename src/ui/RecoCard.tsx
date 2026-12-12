@@ -69,7 +69,7 @@ export function RecoCard({
           className="btn btn--secondary btn--block"
           prepare={() => prepareExpand(card.current)}
         >
-          La voir en boule à neige
+          See it in a snow globe
         </TransitionLink>
       </div>
     </li>

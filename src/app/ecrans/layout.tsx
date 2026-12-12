@@ -8,13 +8,13 @@ import { SnowProvider } from "@/ui/snow-context";
 import { TransitionLink, TransitionProvider } from "@/ui/transitions";
 
 const SCREENS = [
-  { href: "/ecrans/accueil", label: "Accueil" },
+  { href: "/ecrans/accueil", label: "Home" },
   { href: "/ecrans/conversation", label: "Conversation" },
-  { href: "/ecrans/recommandations", label: "Idées" },
-  { href: "/ecrans/carte", label: "Trajet" },
-  { href: "/ecrans/boule-a-neige", label: "Boule à neige" },
-  { href: "/ecrans/prix", label: "Prix" },
-  { href: "/ecrans/panier", label: "Panier" },
+  { href: "/ecrans/recommandations", label: "Ideas" },
+  { href: "/ecrans/carte", label: "Journey" },
+  { href: "/ecrans/boule-a-neige", label: "Snow globe" },
+  { href: "/ecrans/prix", label: "Prices" },
+  { href: "/ecrans/panier", label: "Cart" },
   { href: "/ecrans/design-system", label: "Design system" },
 ];
 
@@ -23,12 +23,12 @@ export default function ScreensLayout({ children }: { children: ReactNode }) {
   return (
     <SnowProvider>
       <TransitionProvider>
-      <div className="shell">
+      <div className="shell" lang="en">
         <header className="shell__bar">
           <TransitionLink className="shell__brand" href="/ecrans/accueil">
-            Le Lutin Vocal du Pôle
+            The North Pole Voice Elf
           </TransitionLink>
-          <nav className="shell__nav" aria-label="Écrans">
+          <nav className="shell__nav" aria-label="Screens">
             {SCREENS.map((s) => (
               <TransitionLink key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined}>
                 {s.label}

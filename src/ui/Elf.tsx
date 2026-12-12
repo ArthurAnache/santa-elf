@@ -11,7 +11,7 @@ export type ElfPose = ElfState | "repos";
 export function Elf({
   pose = "repos",
   size = 220,
-  title = "Le lutin",
+  title = "The elf",
   driven = false,
 }: {
   pose?: ElfPose;

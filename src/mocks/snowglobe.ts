@@ -45,8 +45,8 @@ export function mockGenerateSnowglobe(cadeau: string, delayMs = 4200): Promise<{
 
 /** Poetic lines shown while the globe is being "generated". */
 export const SNOWGLOBE_LOADING_LINES = [
-  "Le lutin souffle sur le verre…",
-  "Les flocons choisissent leur place…",
-  "On noue le ruban d'or…",
-  "La neige retombe doucement…",
+  "The elf breathes on the glass…",
+  "The snowflakes find their places…",
+  "Tying the golden ribbon…",
+  "The snow drifts gently down…",
 ];

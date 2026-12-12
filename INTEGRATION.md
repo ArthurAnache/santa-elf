@@ -73,3 +73,11 @@ box (WCAG ratio, 4.5:1 for body text, 3:1 for large text):
 | Home | 390 px | 11.0:1 |
 | Map labels | 1440 px | 7.3:1 (labels also have a night outline) |
 | Price chart | 1440 px | axis labels 5.9:1, legend text 7.0:1 |
+
+## Interface language
+
+The `/ecrans` screens are in English, by the owner's decision (2026-12-12). This differs from CLAUDE.md
+("Language": user-facing text in French), which the team has not changed yet. Still in French on these screens,
+because the text comes from member C's catalogue code: the demo source name (`DEMO_SOURCE_NOM`), the demo
+history label (`libelle_demonstration`) and the compromise reason (`raison_compromis`). Prices keep the
+French euro format of `formatEur` (`src/lib/money.ts`). The voice persona and `VoiceElf.tsx` (member A) stay French.

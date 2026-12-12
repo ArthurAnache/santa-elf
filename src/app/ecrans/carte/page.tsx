@@ -1,7 +1,7 @@
 "use client";
 // Map screen: the sled glides toward the parcel along the delivery steps, over the --texture-map
 // base layer, leaving a short trail of sparkles; the remaining route is an animated dash.
-// "Voir le panier" first brings the sled to the parcel, then opens the cart (transition map-cart).
+// "See the cart" first brings the sled to the parcel, then opens the cart (transition map-cart).
 // Under reduced motion the sled is placed at its step with no glide, trail or dash movement.
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -115,16 +115,16 @@ export default function MapScreen() {
   return (
     <main className="screen">
       <header className="screen__head">
-        <span className="eyebrow">Le trajet</span>
-        <h1>Le traîneau est en route</h1>
+        <span className="eyebrow">The journey</span>
+        <h1>The sleigh is on its way</h1>
         <p className="screen__lead">
-          Arrivée estimée le <strong>{formatDayLong(arrival.date)}</strong>.
+          Estimated arrival: <strong>{formatDayLong(arrival.date)}</strong>.
         </p>
       </header>
 
       <div className="map">
         <figure className="map__figure glass-card">
-          <svg viewBox="0 0 1000 560" className="map__svg" role="img" aria-label={`Carte du trajet : étape ${current + 1} sur ${MOCK_ROUTE.length}, ${MOCK_ROUTE[current].label}`}>
+          <svg viewBox="0 0 1000 560" className="map__svg" role="img" aria-label={`Journey map: step ${current + 1} of ${MOCK_ROUTE.length}, ${MOCK_ROUTE[current].label}`}>
             <path ref={pathRef} d={d} className="map__route" />
             <path d={d} className="map__route-done" style={{ strokeDasharray: total, strokeDashoffset: total - (sled?.traveled ?? 0) }} />
 
@@ -166,10 +166,10 @@ export default function MapScreen() {
               </g>
             )}
           </svg>
-          <figcaption className="text-muted map__caption">Carte illustrative : les lieux ne sont pas à l'échelle.</figcaption>
+          <figcaption className="text-muted map__caption">Illustrative map: places are not to scale.</figcaption>
         </figure>
 
-        <aside className="glass-card map__steps" aria-label="Étapes du trajet">
+        <aside className="glass-card map__steps" aria-label="Journey steps">
           <ol className="steps">
             {MOCK_ROUTE.map((s, i) => {
               const status = i < current ? "done" : i === current ? "current" : "next";
@@ -181,7 +181,7 @@ export default function MapScreen() {
                     <p className="steps__meta">
                       {s.lieu} · {formatDay(s.date)}
                       <span className="visually-hidden">
-                        {status === "done" ? " (fait)" : status === "current" ? " (en cours)" : " (à venir)"}
+                        {status === "done" ? " (done)" : status === "current" ? " (in progress)" : " (coming up)"}
                       </span>
                     </p>
                   </div>
@@ -190,15 +190,15 @@ export default function MapScreen() {
             })}
           </ol>
           <p className="steps__note">
-            Date d'arrivée tirée du délai publié par le marchand. Les dates intermédiaires sont indicatives.
+            Arrival date from the merchant's published delivery time. Dates in between are indicative.
           </p>
           <SourceTag sourceNom={MOCK_CART_RECORD.offre.source_nom} dateReleveIso={MOCK_CART_RECORD.offre.date_releve_iso} />
           <TransitionLink href="/ecrans/panier" className="btn btn--primary btn--block" before={arriveAtParcel}>
-            Voir le panier
+            See the cart
           </TransitionLink>
           {!reduced && (
             <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>
-              Rejouer le trajet
+              Replay the journey
             </Button>
           )}
         </aside>

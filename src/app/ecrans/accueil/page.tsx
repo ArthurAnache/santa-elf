@@ -1,4 +1,4 @@
-// Home screen: full-bleed night scene, title, "Parle-moi" and the elf.
+// Home screen: full-bleed night scene, title, "Talk to me" and the elf.
 // The photo is preloaded (priority) with a srcset; a pre-blurred copy (--bg-home-blur) fills the
 // rest of the screen behind a night gradient that keeps the text readable.
 
@@ -18,24 +18,24 @@ export default function HomeScreen() {
       <main className="screen home">
         <div className="home__hero">
           <div className="home__text ui-rise">
-            <span className="eyebrow">Atelier du Pôle Nord</span>
-            <h1>Le Lutin Vocal du Pôle</h1>
+            <span className="eyebrow">North Pole Workshop</span>
+            <h1>The North Pole Voice Elf</h1>
             <p className="screen__lead">
-              Raconte-moi pour qui tu cherches un cadeau. Je pose quelques questions, je réfléchis à voix haute et je
-              prépare un panier.
+              Tell me who you're looking for a gift for. I ask a few questions, think out loud and get a cart
+              ready.
             </p>
             <div className="row">
               <TransitionLink href="/ecrans/conversation" className="btn btn--primary home__cta">
-                Parle-moi
+                Talk to me
               </TransitionLink>
             </div>
             <p className="home__note">
-              Le lutin est une intelligence artificielle. Il ne paie jamais : seul le bouton « Valider » confirme un
-              panier, et tu termines l'achat chez le marchand.
+              The elf is an artificial intelligence. It never pays: only the “Confirm” button confirms a cart, and
+              you finish the purchase on the merchant's site.
             </p>
           </div>
           <div className="home__elf">
-            <Elf pose="repos" size={260} title="Le lutin, qui t'attend" />
+            <Elf pose="repos" size={260} title="The elf, waiting for you" />
           </div>
         </div>
       </main>

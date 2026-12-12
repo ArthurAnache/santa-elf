@@ -20,6 +20,6 @@ describe("mocks", () => {
 
   it("starts with the elf saying it is an AI", () => {
     const first = MOCK_TURNS.find((t) => t.line?.role === "lutin");
-    expect(first?.line?.texte).toMatch(/intelligence artificielle/);
+    expect(first?.line?.texte).toMatch(/an artificial intelligence/);
   });
 });

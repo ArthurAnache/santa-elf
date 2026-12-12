@@ -8,9 +8,9 @@ import { type SnowController, type SnowMode, createSnow } from "./snow";
 type Confidence = Proposition["confiance"];
 
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
-  elevee: "Confiance élevée",
-  moyenne: "Confiance moyenne",
-  faible: "Confiance faible",
+  elevee: "High confidence",
+  moyenne: "Medium confidence",
+  faible: "Low confidence",
 };
 const CONFIDENCE_CLASS: Record<Confidence, string> = { elevee: "high", moyenne: "medium", faible: "low" };
 
@@ -52,7 +52,7 @@ export function ConfidenceBadge({ level }: { level: Confidence }) {
   );
 }
 
-const READING_DATE = new Intl.DateTimeFormat("fr-FR", {
+const READING_DATE = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
@@ -69,7 +69,7 @@ export function SourceTag({ sourceNom, dateReleveIso }: { sourceNom: string; dat
       <span className="source-tag__name">{sourceNom}</span>
       <span className="source-tag__sep" aria-hidden="true">·</span>
       <time className="source-tag__date" dateTime={dateReleveIso}>
-        relevé le {READING_DATE.format(new Date(dateReleveIso))}
+        read on {READING_DATE.format(new Date(dateReleveIso))}
       </time>
     </span>
   );
