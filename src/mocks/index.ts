@@ -8,3 +8,4 @@ export * from "./prices";
 export * from "./cart";
 export * from "./delivery-route";
 export * from "./snowglobe";
+export * from "./cart-transport";
