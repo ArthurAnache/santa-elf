@@ -6,9 +6,11 @@ import { useEffect, useState } from "react";
 import type { Recipient, Recommendation } from "@/contracts";
 import { type UiEffect, runTool } from "@/voice/toolRunner";
 import { useRealtimeElf } from "@/voice/useRealtimeElf";
+import { Ambiance } from "./elf/Ambiance";
 import { CartCard } from "./elf/CartCard";
 import { IdeasCard, ReasoningCard, RecipientCard } from "./elf/Cards";
 import { ElfPanel } from "./elf/ElfPanel";
+import { Lettres } from "./elf/Lettres";
 import { PriceCard } from "./elf/PriceCard";
 import { Snow } from "./elf/Snow";
 import { SnowGlobe } from "./elf/SnowGlobe";
@@ -70,11 +72,16 @@ export function VoiceElf() {
 
   return (
     <>
+      <Ambiance />
       <Snow />
       <div className="page">
         <header className="header">
           <div>
-            <h1>Le Lutin <em>Vocal</em> du Pôle</h1>
+            <h1>
+              <Lettres text="Le Lutin " total={22} />
+              <em><Lettres text="Vocal" from={9} total={22} /></em>
+              <Lettres text=" du Pôle" from={14} total={22} />
+            </h1>
             <p>Dites-lui pour qui est le cadeau. Il réfléchit à voix haute, compare les prix chez des sources autorisées et prépare le panier. Seul vous validez.</p>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -95,7 +102,7 @@ export function VoiceElf() {
 
             {nothingYet && (
               <section className="carte accueil">
-                <h2>Un cadeau, quatre questions.</h2>
+                <h2><Lettres text="Un cadeau, quatre questions." /></h2>
                 <p>Le prénom, le budget, la date limite et ce que la personne aime. Le lutin s'occupe du reste, et vous gardez le dernier mot.</p>
               </section>
             )}

@@ -258,9 +258,142 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ============ Ambiance and festive details (member D) ============
+   One festive detail per card, on top of the snow. Every effect is decorative (aria-hidden),
+   animates transform and opacity only, takes no pointer events, and never covers a price, a source,
+   a date or Valider. Loops pause in a hidden tab and stop under reduced motion (end of file). */
+
+/* Page background: aurora, stars, bokeh, cursor sparkles. Below the cards (z-index 0, before the snow). */
+.ambiance { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurore { position: absolute; inset: -20% -10% 40% -10%; opacity: 0.55; }
+.aurore-voile { position: absolute; border-radius: 50%; will-change: transform; animation: aurore 26s ease-in-out infinite alternate; }
+.aurore-voile--1 { left: 5%; top: 10%; width: 70%; height: 55%; background: radial-gradient(closest-side, rgba(63, 191, 143, 0.28), rgba(63, 143, 107, 0.1) 55%, transparent); }
+.aurore-voile--2 { left: 35%; top: 0; width: 65%; height: 50%; background: radial-gradient(closest-side, rgba(120, 160, 255, 0.2), rgba(245, 194, 91, 0.06) 60%, transparent); animation-duration: 34s; animation-direction: alternate-reverse; }
+@keyframes aurore {
+  from { transform: translate3d(-4%, 0, 0) rotate(-6deg) scale(1); }
+  to { transform: translate3d(6%, 4%, 0) rotate(5deg) scale(1.12); }
+}
+.etoiles span { position: absolute; border-radius: 50%; background: var(--neige); opacity: 0.25; animation: scintille 4s ease-in-out infinite; }
+@keyframes scintille { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 0.95; transform: scale(1.15); } }
+.bokeh { position: absolute; inset: -40px; transition: transform var(--dur-3) var(--ease); will-change: transform; }
+.bokeh span { position: absolute; border-radius: 50%; opacity: 0.16; }
+.bokeh-or { background: radial-gradient(closest-side, rgba(245, 194, 91, 0.9), transparent); }
+.bokeh-neige { background: radial-gradient(closest-side, rgba(244, 248, 255, 0.7), transparent); }
+.bokeh-baie { background: radial-gradient(closest-side, rgba(192, 57, 43, 0.8), transparent); }
+.bokeh-sapin { background: radial-gradient(closest-side, rgba(63, 143, 107, 0.9), transparent); }
+.etincelles-curseur { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Titles: letter-by-letter reveal on first display (Lettres.tsx), within 600 ms. */
+.lettres-mot { display: inline-block; white-space: nowrap; }
+.lettre { display: inline-block; animation: lettre var(--dur-1) var(--ease) both; }
+@keyframes lettre { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+
+/* Idea cards: fairy lights along the top edge, snow dusting the corners, gold glow on the favourite. */
+.idee {
+  position: relative;
+  background:
+    radial-gradient(30px 18px at 0 0, rgba(244, 248, 255, 0.5), transparent 70%),
+    radial-gradient(38px 20px at 100% 0, rgba(244, 248, 255, 0.45), transparent 70%),
+    radial-gradient(24px 14px at 100% 100%, rgba(244, 248, 255, 0.22), transparent 70%),
+    rgba(244, 248, 255, 0.05);
+}
+.guirlande {
+  position: absolute; left: 18px; right: 18px; top: -6px; height: 12px; pointer-events: none;
+  background-image:
+    radial-gradient(circle, #ffd889 0 2.4px, transparent 3.4px),
+    radial-gradient(circle, #e45b4b 0 2.4px, transparent 3.4px),
+    radial-gradient(circle, #7fd1a8 0 2.4px, transparent 3.4px),
+    linear-gradient(rgba(244, 248, 255, 0.35), rgba(244, 248, 255, 0.35));
+  background-size: 42px 12px, 42px 12px, 42px 12px, 100% 1px;
+  background-position: 0 50%, 14px 50%, 28px 50%, 0 50%;
+  background-repeat: repeat-x, repeat-x, repeat-x, no-repeat;
+  animation: guirlande 2.6s ease-in-out infinite alternate;
+}
+/* A glow copy of the bulbs, out of phase, so the lights seem to twinkle. */
+.guirlande::after {
+  content: ""; position: absolute; inset: -4px 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 216, 137, 0.7) 0, transparent 7px),
+    radial-gradient(circle, rgba(228, 91, 75, 0.6) 0, transparent 7px),
+    radial-gradient(circle, rgba(127, 209, 168, 0.6) 0, transparent 7px);
+  background-size: 42px 20px; background-position: 0 50%, 14px 50%, 28px 50%; background-repeat: repeat-x;
+  animation: guirlande 1.9s ease-in-out infinite alternate-reverse;
+}
+@keyframes guirlande { from { opacity: 0.55; } to { opacity: 1; } }
+.idee.favorite::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(245, 194, 91, 0.75), 0 0 32px rgba(245, 194, 91, 0.32);
+  animation: lueur 3.2s ease-in-out infinite alternate;
+}
+@keyframes lueur { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Elf: a gentle wiggle on hover, a burst of sparks when it finishes speaking. */
+.lutin-bouge { display: inline-block; transform-origin: 50% 90%; }
+@media (hover: hover) and (pointer: fine) {
+  .lutin-perso:hover .lutin-bouge { animation: fretille var(--dur-3) var(--ease); }
+}
+@keyframes fretille { 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
+.eclat { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.eclat span {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 35%, var(--or) 70%);
+  opacity: 0; animation: eclat var(--dur-3) var(--ease) forwards;
+}
+@keyframes eclat {
+  from { opacity: 1; transform: rotate(var(--angle)) translateY(0) scale(0.4); }
+  to { opacity: 0; transform: rotate(var(--angle)) translateY(calc(-1 * var(--dist))) scale(1); }
+}
+
+/* Snow globe: glitter falls once inside the glass after the image appears, and rests. */
+.paillettes { position: absolute; inset: 0; pointer-events: none; }
+.paillettes span {
+  position: absolute; top: 0; border-radius: 50%; background: var(--neige); opacity: 0;
+  animation: paillette var(--dur-3) var(--ease) forwards;
+}
+.paillettes span.or { background: var(--or); box-shadow: 0 0 4px rgba(245, 194, 91, 0.8); }
+@keyframes paillette {
+  from { opacity: 0; transform: translateY(-12px); }
+  30% { opacity: 1; }
+  to { opacity: 0.9; transform: translateY(calc(var(--repos) * 200px)); }
+}
+
+/* Map: sparkles behind the sleigh, a gift tag on the destination. */
+.carte-traineau .traine { fill: var(--or); animation: scintille var(--dur-3) ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.etiquette-cadeau { transform-box: fill-box; transform-origin: 0 0; }
+.etiquette-cadeau path:last-child { opacity: 0.9; }
+
+/* Cart: a ribbon on the total, a candy-cane stripe on the confirmation step. */
+.total-ruban { position: relative; padding-right: 40px; }
+.total-ruban b { padding-bottom: 6px; background: linear-gradient(var(--baie), var(--baie)) left bottom / 100% 3px no-repeat; }
+.total-ruban .ruban { position: absolute; right: 0; bottom: 0; }
+.dialogue { position: relative; padding-top: 38px; overflow: hidden; }
+.dialogue::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10px;
+  background: repeating-linear-gradient(-45deg, var(--baie) 0 9px, var(--neige) 9px 18px);
+}
+
+/* Valider: glitter and a check, only right after the confirmation dialog. */
+.valide-ok { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.valide-ok .lien-ligne { flex-basis: 100%; }
+.coche { flex: none; }
+.coche circle { fill: none; stroke: var(--sapin-clair); stroke-width: 1.6; }
+.coche path { fill: none; stroke: var(--neige); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.valide-ok.celebre .coche { animation: coche var(--dur-2) var(--ease) both; }
+@keyframes coche { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.eclat-valide { left: 50%; top: 50%; }
+.eclat-valide span { background: var(--neige); width: 5px; height: 5px; }
+.eclat-valide span.or { background: radial-gradient(circle, #fff6dc 0 35%, var(--or) 70%); }
+
+/* Hidden tab: pause every CSS loop (Ambiance.tsx sets the attribute). */
+html[data-onglet-cache] *, html[data-onglet-cache] *::before, html[data-onglet-cache] *::after { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  .graphique .ligne-reelle { stroke-dashoffset: 0; }
+  /* Decorative loops stop; one-shot effects are skipped. State changes still show (opacity). */
+  .aurore-voile, .etoiles span, .guirlande, .guirlande::after, .idee.favorite::after, .carte-traineau .traine { animation: none !important; }
+  .eclat, .carte-traineau .traine, .etincelles-curseur { display: none; }
+  .lutin-perso:hover .lutin-bouge { animation: none !important; }
+  .bokeh { transition: none; }
 }
 
 /* Idea visual (member D): merchant photo with its source and reading date, or the category artwork. */

@@ -3,6 +3,7 @@
 // reading date. Generated history is drawn dashed and labelled "démonstration".
 
 import type { PointHistorique, PrixData } from "./types";
+import { Lettres } from "./Lettres";
 import { OfferLink } from "./OfferLink";
 import { eur, jour, releve } from "./types";
 
@@ -83,7 +84,7 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
   return (
     <section className="carte" aria-label="Prix">
       <span className="etiquette">Comparaison des prix · livraison comprise</span>
-      <h2>{data.produit.titre}</h2>
+      <h2><Lettres key={data.produit.titre} text={data.produit.titre} /></h2>
       <p className="sous-titre">Arrivée visée : avant le {jour(data.date_arrivee_cible)}</p>
 
       <Chart h={data.historique} />
