@@ -3,6 +3,7 @@
 // Never present these values as real prices.
 
 import type { PriceQuote } from "@/contracts";
+import { matchesAll, searchWords } from "../query";
 import { type ProductHit, type SourceAdapter, ownedBy } from "./types";
 
 const ID = "demo";
@@ -32,11 +33,33 @@ const PRODUCTS: DemoProduct[] = [
     offres: [{ vendeur: "Boutique Démo Tech", prix: 59.9, port: 4.9, delai: 4 }] },
   { id: "kit-jardin", titre: "Kit potager d'intérieur", mots: ["jardin", "plantes", "potager", "jardinage"],
     offres: [{ vendeur: "Boutique Démo Vert", prix: 39.0, port: 6.5, delai: 3 }] },
+  // Common gift ideas missing from the DummyJSON feed (see demoFeed.ts). Keywords in French and
+  // English; query.ts also maps French <-> English words.
+  { id: "bougie", titre: "Bougie parfumée à la cannelle", mots: ["bougie", "candle", "parfumee", "scented", "maison", "home"],
+    offres: [{ vendeur: "Boutique Démo Maison", prix: 19.9, port: 4.5, delai: 3 }, { vendeur: "Boutique Démo Nord", prix: 17.5, port: 5.9, delai: 7 }] },
+  { id: "chocolat", titre: "Coffret de chocolats artisanaux", mots: ["chocolat", "chocolate", "gourmandise", "coffret", "box"],
+    offres: [{ vendeur: "Boutique Démo Gourmet", prix: 29.0, port: 5.9, delai: 2 }, { vendeur: "Boutique Démo Nord", prix: 26.5, port: 6.9, delai: 6 }] },
+  { id: "lego", titre: "Boîte de briques de construction LEGO® Creator", mots: ["lego", "briques", "bricks", "construction", "jouet", "toy"],
+    offres: [{ vendeur: "Boutique Démo Ludo", prix: 49.99, port: 0, delai: 3 }, { vendeur: "Boutique Démo Étoile", prix: 46.9, port: 5.99, delai: 8 }] },
+  { id: "peluche", titre: "Peluche ours polaire", mots: ["peluche", "plush", "teddy", "ours", "bear", "jouet", "toy", "enfant", "kids"],
+    offres: [{ vendeur: "Boutique Démo Ludo", prix: 24.9, port: 3.9, delai: 2 }] },
+  { id: "puzzle", titre: "Puzzle 1000 pièces paysage d'hiver", mots: ["puzzle", "jigsaw", "jeu", "game", "famille", "family"],
+    offres: [{ vendeur: "Boutique Démo Ludo", prix: 21.9, port: 4.9, delai: 3 }, { vendeur: "Boutique Démo Lettres", prix: 19.9, port: 4.9, delai: 9 }] },
+  { id: "roman", titre: "Roman illustré de Noël", mots: ["livre", "book", "roman", "novel", "lecture", "reading"],
+    offres: [{ vendeur: "Boutique Démo Lettres", prix: 18.5, port: 0, delai: 2 }] },
+  { id: "the", titre: "Coffret de thés du monde", mots: ["the", "tea", "infusion", "coffret", "box", "gourmandise"],
+    offres: [{ vendeur: "Boutique Démo Gourmet", prix: 27.9, port: 4.9, delai: 3 }] },
+  { id: "cafe", titre: "Coffret café en grains", mots: ["cafe", "coffee", "grains", "beans", "coffret"],
+    offres: [{ vendeur: "Boutique Démo Gourmet", prix: 32.0, port: 4.9, delai: 4 }] },
+  { id: "tasse", titre: "Tasse en céramique faite main", mots: ["tasse", "mug", "ceramique", "ceramic", "cafe", "the"],
+    offres: [{ vendeur: "Boutique Démo Atelier", prix: 16.0, port: 4.5, delai: 4 }] },
+  { id: "echarpe", titre: "Écharpe en laine mérinos", mots: ["echarpe", "scarf", "laine", "wool", "hiver", "winter"],
+    offres: [{ vendeur: "Boutique Démo Maison", prix: 39.0, port: 4.9, delai: 4 }, { vendeur: "Boutique Démo Nord", prix: 35.0, port: 6.9, delai: 10 }] },
+  { id: "carnet", titre: "Carnet de voyage en cuir", mots: ["carnet", "notebook", "journal", "voyage", "travel", "cuir", "leather"],
+    offres: [{ vendeur: "Boutique Démo Lettres", prix: 22.0, port: 3.5, delai: 3 }] },
+  { id: "portefeuille", titre: "Portefeuille en cuir", mots: ["portefeuille", "wallet", "cuir", "leather", "homme", "men"],
+    offres: [{ vendeur: "Boutique Démo Maison", prix: 35.0, port: 4.9, delai: 4 }] },
 ];
-
-function normalize(s: string) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
 
 export const demoAdapter: SourceAdapter = {
   id: ID,
@@ -45,11 +68,9 @@ export const demoAdapter: SourceAdapter = {
   enabled: () => process.env.CATALOG_DEMO !== "0",
 
   async search(query, maxEur) {
-    const words = normalize(query).split(/\s+/).filter((w) => w.length > 2);
-    return PRODUCTS.filter((p) => {
-      const hay = normalize(`${p.titre} ${p.mots.join(" ")}`);
-      return words.some((w) => hay.includes(w));
-    })
+    // Every word must match; searchProducts retries with fewer words when nothing does.
+    const words = searchWords(query);
+    return PRODUCTS.filter((p) => matchesAll(`${p.titre} ${p.mots.join(" ")}`, words))
       .filter((p) => !maxEur || Math.min(...p.offres.map((o) => o.prix)) <= maxEur)
       .map(
         (p): ProductHit => ({

@@ -7,6 +7,8 @@ export type ProductHit = {
   image_url?: string;
   prix_indicatif_eur?: number;
   source_nom: string;
+  /** Set by searchProducts when nothing fits the budget and the cheapest hits are shown anyway. */
+  hors_budget?: boolean;
 };
 
 /**

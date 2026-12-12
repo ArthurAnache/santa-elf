@@ -4,6 +4,7 @@
 
 import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
 import { MOCK_REASONING, mockRecipient, mockRecommendation, mockSnowglobeUrl } from "./mocks";
+import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, retainedOffer } from "./priceBrief";
 
 export type UiEffect =
   | { type: "destinataire"; recipient: Recipient }
@@ -97,29 +98,23 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
 
   async comparer_prix(a, emit) {
     const r = recipients.get(String(a.recipient_id));
-    const q = new URLSearchParams({ q: String(a.cadeau) });
+    const cadeau = String(a.cadeau ?? "").trim();
+    const q = new URLSearchParams({ q: cadeau });
     if (r) q.set("max_eur", String(r.budget_max_eur));
-    const { produits } = await api<{ produits: { produit_id: string; titre: string }[] }>(`/api/products?${q}`);
-    if (produits.length === 0) return { forModel: { trouve: false, message: "Aucun produit trouvé dans les sources autorisées." }, mock: false };
-    const produit = produits[0];
-    const p = new URLSearchParams({ produit_id: produit.produit_id });
-    if (r) p.set("recipient_id", r.id);
-    type Offre = { vendeur: string; total_eur: number; date_arrivee_estimee: string; a_temps: boolean; dans_budget: boolean; source_nom: string; date_releve_iso: string };
-    const data = await api<{ offres: Offre[]; choix: { moins_cher_a_temps: Offre | null; meilleur_compromis: Offre | null; raison_compromis: string | null } }>(`/api/prices?${p}`);
-    emit({ type: "prix", data: { produit, ...data } });
-    const brief = (o: Offre | null) =>
-      o && { vendeur: o.vendeur, total_eur: o.total_eur, arrivee: o.date_arrivee_estimee, source: o.source_nom, releve_le: o.date_releve_iso.slice(0, 10) };
-    return {
-      forModel: {
-        produit_id: produit.produit_id,
-        titre: produit.titre,
-        moins_cher_a_temps: brief(data.choix.moins_cher_a_temps),
-        meilleur_compromis: brief(data.choix.meilleur_compromis),
-        raison_compromis: data.choix.raison_compromis,
-        nb_offres: data.offres.length,
-      },
-      mock: false,
-    };
+    const products = await api<ProductsResponse>(`/api/products?${q}`);
+    // Price up to MAX_PRODUCTS_TRIED products; stop at the first offer in budget and on time.
+    const tried: Tried[] = [];
+    for (const produit of products.produits.slice(0, MAX_PRODUCTS_TRIED)) {
+      const p = new URLSearchParams({ produit_id: produit.produit_id });
+      if (r) p.set("recipient_id", r.id);
+      const prix = await api<PricesResponse>(`/api/prices?${p}`);
+      const offre = retainedOffer(prix);
+      tried.push({ produit, prix, offre });
+      if (isGood(offre)) break;
+    }
+    const best = pickBest(tried);
+    if (best) emit({ type: "prix", data: { produit: best.produit, ...best.prix } });
+    return { forModel: priceBriefForModel(cadeau, products, tried), mock: false };
   },
 
   async generer_boule_a_neige(a, emit) {

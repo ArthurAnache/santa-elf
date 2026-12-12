@@ -58,8 +58,9 @@ export function VoiceElf() {
     await runTool("recommander_cadeaux", JSON.stringify({ recipient_id: id }), onEffect);
     await runTool("generer_boule_a_neige", JSON.stringify({ cadeau: "Télescope d'initiation 70 mm" }), onEffect);
     const p = await runTool("comparer_prix", JSON.stringify({ recipient_id: id, cadeau: "télescope" }), onEffect);
-    const pm = p.forModel as { produit_id?: string; moins_cher_a_temps?: { vendeur: string } };
-    if (pm.produit_id) await runTool("preparer_panier", JSON.stringify({ recipient_id: id, produit_id: pm.produit_id, vendeur: pm.moins_cher_a_temps?.vendeur }), onEffect);
+    // Same shape the model reads (priceBriefForModel): the retained offer carries produit_id and vendeur.
+    const offre = (p.forModel as { offre?: { produit_id: string; vendeur: string } }).offre;
+    if (offre) await runTool("preparer_panier", JSON.stringify({ recipient_id: id, produit_id: offre.produit_id, vendeur: offre.vendeur }), onEffect);
   }
 
   const is = (t: string) => running.has(t);

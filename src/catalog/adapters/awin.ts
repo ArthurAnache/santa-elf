@@ -7,6 +7,7 @@
 import type { PriceQuote } from "@/contracts";
 import { parseCsv } from "@/lib/csv";
 import { parseEur } from "@/lib/money";
+import { matchesAll, searchWords } from "../query";
 import { type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
 
 const ID = "awin";
@@ -69,10 +70,10 @@ export const awinAdapter: SourceAdapter = {
   enabled: () => !!process.env.AWIN_FEED_URL,
 
   async search(query, maxEur) {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchWords(query);
     const rows = await feed();
     return rows
-      .filter((r) => words.every((w) => (r.product_name ?? "").toLowerCase().includes(w)))
+      .filter((r) => matchesAll(r.product_name ?? "", words))
       .filter((r) => !maxEur || (parseEur(r.search_price) ?? Infinity) <= maxEur)
       .slice(0, 10)
       .map(

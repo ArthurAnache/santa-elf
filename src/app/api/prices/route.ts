@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { targetArrivalDate } from "@/catalog/delivery";
 import { buildHistory } from "@/catalog/history";
-import { analyzeQuotes, choose } from "@/catalog/optimize";
+import { analyzeQuotes, choose, retainedOffer } from "@/catalog/optimize";
 import { fetchQuotes } from "@/catalog/prices";
 import { priceStore } from "@/catalog/store";
 import { getRecipient } from "@/recipients/store";
@@ -19,12 +19,16 @@ export async function GET(req: Request) {
     const { quotes, sources } = await fetchQuotes(produitId);
     const cible = targetArrivalDate(recipient?.date_limite_livraison);
     const offres = analyzeQuotes(quotes, cible, recipient?.budget_max_eur);
+    const choix = choose(offres);
     return NextResponse.json({
       produit_id: produitId,
       recipient_id: recipientId,
       date_arrivee_cible: cible,
       offres,
-      choix: choose(offres),
+      choix,
+      // Not in contracts.ts yet: the offer the voice talks about, with date_limite_commande
+      // (last day to order), jours_de_marge, hors_budget and trop_tard.
+      offre_retenue: retainedOffer(offres, choix),
       historique: buildHistory(produitId, priceStore().all(produitId)),
       sources,
     });
