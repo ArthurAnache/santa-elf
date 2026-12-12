@@ -87,3 +87,53 @@
 .ds-space { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: var(--space-4); }
 .ds-space div { height: 12px; border-radius: 3px; background: var(--gold-500); }
 .ds-shape { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--radius-md); background: var(--night-800); border: 1px solid var(--glass-border); }
+
+/* ============ Elf ============ */
+.elf { overflow: visible; }
+.elf__body { transform-origin: 120px 250px; animation: elf-bob 3.6s var(--ease-soft) infinite; }
+.elf__eyes { transform-origin: 120px 146px; animation: elf-blink 5s infinite; }
+.elf__halo { opacity: 0.6; transition: opacity var(--duration-slow) var(--ease-soft); }
+.elf__rings, .elf__dots, .elf__mouth--open { opacity: 0; transition: opacity var(--duration-base) var(--ease-soft); }
+.elf__ear { transition: transform var(--duration-slow) var(--ease-soft); }
+.elf__ear--l { transform-origin: 70px 140px; }
+.elf__ear--r { transform-origin: 170px 140px; }
+
+.elf--ecoute .elf__rings { opacity: 0.8; animation: elf-rings 1.6s ease-out infinite; }
+.elf--ecoute .elf__ear--l { transform: rotate(-8deg); }
+.elf--ecoute .elf__ear--r { transform: rotate(8deg); }
+.elf--reflexion .elf__dots { opacity: 1; }
+.elf--reflexion .elf__dots circle { animation: elf-dot 1.2s ease-in-out infinite; }
+.elf--reflexion .elf__dots circle:nth-child(2) { animation-delay: 0.15s; }
+.elf--reflexion .elf__dots circle:nth-child(3) { animation-delay: 0.3s; }
+.elf--reflexion .elf__halo { opacity: 1; }
+.elf--parle .elf__mouth--closed { opacity: 0; }
+.elf--parle .elf__mouth--open { opacity: 1; transform-origin: 120px 174px; animation: elf-talk 0.32s ease-in-out infinite alternate; }
+
+@keyframes elf-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes elf-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes elf-rings { from { opacity: 0.9; } to { opacity: 0.2; } }
+@keyframes elf-dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes elf-talk { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .elf__body, .elf__eyes, .elf--ecoute .elf__rings, .elf--reflexion .elf__dots circle, .elf--parle .elf__mouth--open {
+    animation: none;
+  }
+}
+
+/* ============ Home ============ */
+.home { min-height: calc(100vh - 64px); align-content: center; }
+.home__hero {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  align-items: center;
+}
+.home__elf { display: grid; place-items: center; filter: drop-shadow(0 24px 40px rgba(6, 17, 31, 0.6)); }
+.home__text { display: grid; gap: var(--space-4); max-width: 38rem; }
+.home__cta { min-height: 56px; padding: var(--space-3) var(--space-7); font-size: var(--text-lg); border-radius: var(--radius-pill); }
+.home__note { font-size: var(--text-sm); color: var(--color-text-muted); max-width: 32rem; }
+@media (max-width: 720px) {
+  .home__hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .home__text .row { justify-content: center; }
+}
