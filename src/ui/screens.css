@@ -404,3 +404,63 @@
 .price-card__header { position: relative; height: 72px; margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-4); }
 .price-card__header img { object-fit: cover; opacity: 0.7; }
 .price-card__header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(19, 41, 74, 0.9)); }
+/* ============ Page transitions ============ */
+/* Driven by transitions.tsx: <html data-vt="kind"> during a view transition, <html data-enter> for
+   the CSS fallback. Every choreography ends within 600 ms and uses transform and opacity only.
+   The overlay never takes input. */
+::view-transition { pointer-events: none; }
+.shell__bar { view-transition-name: shell-bar; }
+
+/* Default (menu, back): the old screen fades, the new one fades and slides up. */
+::view-transition-old(root) { animation: vt-out 180ms var(--ease-soft) both; }
+::view-transition-new(root) { animation: vt-in 300ms var(--ease-out) 60ms both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+
+/* Home -> conversation: the elf shrinks into its corner while the background cross-fades. */
+html[data-vt="home-convo"] .home__elf .elf,
+html[data-vt="home-convo"] .convo__elf .elf { view-transition-name: lutin; }
+html[data-vt="home-convo"]::view-transition-group(lutin) { animation-duration: 520ms; animation-timing-function: var(--ease-out); }
+html[data-vt="home-convo"]::view-transition-old(root) { animation: vt-out 420ms var(--ease-soft) both; }
+html[data-vt="home-convo"]::view-transition-new(root) { animation: vt-fade-in 420ms var(--ease-soft) both; }
+
+/* Conversation -> recommendations: the old screen fades; the cards' own staggered rise does the rest. */
+html[data-vt="convo-reco"]::view-transition-old(root) { animation: vt-out 200ms var(--ease-soft) both; }
+html[data-vt="convo-reco"]::view-transition-new(root) { animation: none; }
+
+/* Recommendations -> snow globe: the chosen card grows to cover the screen, then the globe appears.
+   RecoCard sets --card-dx, --card-dy and --card-scale on <html> from the card's position. */
+html[data-vt="reco-globe"]::view-transition-old(root) { animation: vt-out 200ms var(--ease-soft) both; }
+html[data-vt="reco-globe"]::view-transition-new(root) { animation: vt-fade-in 240ms var(--ease-soft) 160ms both; }
+html[data-vt="reco-globe"]::view-transition-old(chosen-card) { animation: card-fill 340ms var(--ease-out) both; }
+html[data-vt="reco-globe"] .globe__stage { view-transition-name: globe-stage; }
+html[data-vt="reco-globe"]::view-transition-new(globe-stage) { animation: globe-in 300ms var(--ease-out) 260ms both; }
+@keyframes card-fill {
+  70% { opacity: 1; }
+  to { transform: translate(var(--card-dx, 0), var(--card-dy, 0)) scale(var(--card-scale, 2)); opacity: 0; }
+}
+@keyframes globe-in { from { opacity: 0; transform: scale(0.7); } }
+
+/* Snow globe -> map: the globe slides out, the map unfolds from its left edge. */
+html[data-vt="globe-map"] .globe__stage { view-transition-name: globe-stage; }
+html[data-vt="globe-map"] .map__figure { view-transition-name: map-figure; }
+html[data-vt="globe-map"]::view-transition-old(root) { animation: vt-out 200ms var(--ease-soft) both; }
+html[data-vt="globe-map"]::view-transition-new(root) { animation: vt-fade-in 260ms var(--ease-soft) 80ms both; }
+html[data-vt="globe-map"]::view-transition-old(globe-stage) { animation: globe-out 300ms var(--ease-soft) both; }
+html[data-vt="globe-map"]::view-transition-new(map-figure) { animation: map-unfold 440ms var(--ease-out) 120ms both; transform-origin: left center; }
+@keyframes globe-out { to { transform: translateX(-45vw) rotate(-10deg); opacity: 0; } }
+@keyframes map-unfold { from { transform: perspective(1400px) rotateY(80deg); opacity: 0; } 40% { opacity: 1; } }
+
+/* Map -> cart: after the sleigh reaches the parcel (map screen), the cart panel slides up. */
+html[data-vt="map-cart"] .cart { view-transition-name: cart-panel; }
+html[data-vt="map-cart"]::view-transition-old(root) { animation: vt-out 180ms var(--ease-soft) both; }
+html[data-vt="map-cart"]::view-transition-new(root) { animation: vt-fade-in 200ms var(--ease-soft) both; }
+html[data-vt="map-cart"]::view-transition-new(cart-panel) { animation: panel-up 340ms var(--ease-out) 40ms both; }
+@keyframes panel-up { from { transform: translateY(80px); opacity: 0; } }
+
+/* Fallback without the View Transitions API: the new screen fades and slides in. */
+html[data-enter="slide"] main.screen { animation: page-enter 340ms var(--ease-out) both; }
+html[data-enter="fade"] main.screen { animation: ui-fade 200ms var(--ease-soft) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(14px); } }
+

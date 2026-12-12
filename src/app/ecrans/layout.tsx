@@ -2,10 +2,10 @@
 // Shell for the mock-driven screens (member D). Every screen under /ecrans runs on
 // src/mocks only: no API call except the "Valider" button on the cart screen.
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SnowProvider } from "@/ui/snow-context";
+import { TransitionLink, TransitionProvider } from "@/ui/transitions";
 
 const SCREENS = [
   { href: "/ecrans/accueil", label: "Accueil" },
@@ -22,21 +22,23 @@ export default function ScreensLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
     <SnowProvider>
+      <TransitionProvider>
       <div className="shell">
         <header className="shell__bar">
-          <Link className="shell__brand" href="/ecrans/accueil">
+          <TransitionLink className="shell__brand" href="/ecrans/accueil">
             Le Lutin Vocal du Pôle
-          </Link>
+          </TransitionLink>
           <nav className="shell__nav" aria-label="Écrans">
             {SCREENS.map((s) => (
-              <Link key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined}>
+              <TransitionLink key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined}>
                 {s.label}
-              </Link>
+              </TransitionLink>
             ))}
           </nav>
         </header>
         {children}
       </div>
+      </TransitionProvider>
     </SnowProvider>
   );
 }
