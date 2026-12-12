@@ -32,8 +32,6 @@ export type ElfSession = {
   prepareCart: (offre?: { produit_id: string; vendeur: string }) => Promise<void>;
   /** fetch for validateCart(cartId, cartFetch): same request, and the validated cart lands in the story. */
   cartFetch: typeof fetch;
-  /** True while chooseIdea or prepareCart runs: the screens then leave navigation to the user. */
-  isScreenAction: () => boolean;
   /** Last error of a screen action, in French, or null. */
   actionError: string | null;
   /** Rehearsal: plays the whole tool sequence without the microphone, against the same routes. */
@@ -46,6 +44,11 @@ const Context = createContext<ElfSession | null>(null);
 
 const VALIDATE_ROUTE = /^\/api\/carts\/[^/]+\/validate$/;
 
+// Rehearsal pace: in a conversation the elf speaks between two tools, which leaves each screen
+// the time to be seen. The rehearsal has no voice, so it waits instead.
+const REHEARSAL_PAUSE_MS = { ideas: 7000, globe: 8000, prices: 7000 };
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export function ElfSessionProvider({ children }: { children: ReactNode }) {
   const [story, dispatch] = useReducer(applyEffect, EMPTY_STORY);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -55,17 +58,16 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
   latest.current = story;
 
   /** Runs one tool from the UI; a tool failure comes back as { erreur } and is shown, not thrown. */
-  const run = useCallback(async (nom: VoiceToolName, args: Record<string, unknown>) => {
-    const out = await runTool(nom, JSON.stringify(args), dispatch);
+  const run = useCallback(async (nom: VoiceToolName, args: Record<string, unknown>, fromScreen = false) => {
+    const out = await runTool(nom, JSON.stringify(args), fromScreen ? (effect) => dispatch({ ...effect, fromScreen: true }) : dispatch);
     const erreur = (out.forModel as { erreur?: string } | null)?.erreur;
     if (erreur) setActionError(erreur);
     return erreur ? null : out.forModel;
   }, []);
 
-  // Number of screen actions in flight. A ref, not state: it must be true before the first
-  // effect is rendered, and it also stops a second start (React runs mount effects twice in dev).
+  // Number of screen actions in flight: stops a second start (React runs mount effects twice in
+  // dev). Their effects are marked fromScreen, which the story keeps (story.fromScreen).
   const screenActions = useRef(0);
-  const isScreenAction = useCallback(() => screenActions.current > 0, []);
   const asScreenAction = useCallback(async (action: () => Promise<void>) => {
     if (screenActions.current > 0) return;
     screenActions.current += 1;
@@ -85,8 +87,8 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
       await asScreenAction(async () => {
         setActionError(null);
         // Same order as the voice (persona, step 4): the globe first, then the prices.
-        await run("generer_boule_a_neige", { cadeau });
-        await run("comparer_prix", { recipient_id: recipientId, cadeau });
+        await run("generer_boule_a_neige", { cadeau }, true);
+        await run("comparer_prix", { recipient_id: recipientId, cadeau }, true);
       });
     },
     [run, asScreenAction],
@@ -101,7 +103,7 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
       const args = { recipient_id: s.recipient.id, produit_id: chosen.produit_id, vendeur: chosen.vendeur };
       await asScreenAction(async () => {
         setActionError(null);
-        await run("preparer_panier", args);
+        await run("preparer_panier", args, true);
       });
     },
     [run, asScreenAction],
@@ -119,7 +121,7 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
     return res;
   }, []);
 
-  const replay = useCallback(async () => {
+  const rehearse = useCallback(async () => {
     setActionError(null);
     const out = await run("ajouter_destinataire", {
       prenom: "Léa",
@@ -131,11 +133,26 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
     const id = (out as { recipient_id?: string } | null)?.recipient_id;
     if (!id) return;
     await run("recommander_cadeaux", { recipient_id: id });
+    await pause(REHEARSAL_PAUSE_MS.ideas);
     await run("generer_boule_a_neige", { cadeau: "Télescope d'initiation 70 mm" });
+    await pause(REHEARSAL_PAUSE_MS.globe);
     // Same shape the model reads (priceBriefForModel): the retained offer carries produit_id and vendeur.
     const prix = (await run("comparer_prix", { recipient_id: id, cadeau: "télescope" })) as { offre?: { produit_id: string; vendeur: string } } | null;
-    if (prix?.offre) await run("preparer_panier", { recipient_id: id, produit_id: prix.offre.produit_id, vendeur: prix.offre.vendeur });
+    if (!prix?.offre) return;
+    await pause(REHEARSAL_PAUSE_MS.prices);
+    await run("preparer_panier", { recipient_id: id, produit_id: prix.offre.produit_id, vendeur: prix.offre.vendeur });
   }, [run]);
+
+  const replaying = useRef(false);
+  const replay = useCallback(async () => {
+    if (replaying.current) return; // a second click must not start a second sequence
+    replaying.current = true;
+    try {
+      await rehearse();
+    } finally {
+      replaying.current = false;
+    }
+  }, [rehearse]);
 
   const restart = useCallback(() => {
     setActionError(null);
@@ -143,8 +160,8 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const session = useMemo<ElfSession>(
-    () => ({ voice, story, isRunning: (nom) => isRunning(story, nom), chooseIdea, prepareCart, isScreenAction, cartFetch, actionError, replay, restart }),
-    [voice, story, chooseIdea, prepareCart, isScreenAction, cartFetch, actionError, replay, restart],
+    () => ({ voice, story, isRunning: (nom) => isRunning(story, nom), chooseIdea, prepareCart, cartFetch, actionError, replay, restart }),
+    [voice, story, chooseIdea, prepareCart, cartFetch, actionError, replay, restart],
   );
   return <Context.Provider value={session}>{children}</Context.Provider>;
 }

@@ -99,7 +99,11 @@ src/session/                  one voice connection + one gift story for every sc
                               story.ts (state, reducer, mock -> field map), ElfSession.tsx (useElfSession, screen
                               actions chooseIdea / prepareCart, cartFetch). Screens read from it, never from a tool
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
-src/components/VoiceElf.tsx   page shell; renders the tool effects
+src/app/ecrans/**             the app: member D's tabbed screens (home, conversation, ideas, journey, snow globe,
+                              prices, cart, design system), in English by her decision (INTEGRATION.md). They read
+                              the session; wiring.tsx holds what connects them (follow the story, ?cadeau=, links)
+src/app/v1/                   the first interface (one page, French), kept as a demo fallback
+src/components/VoiceElf.tsx   shell of the first interface (/v1); renders the tool effects
 src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart
 src/ui/                       member D's design system: tokens.css, base/components/screens css, Elf character
                               (used by the elf panel), cards, chart, cart panel, snow, page transitions
@@ -169,8 +173,8 @@ micro-animations, respect `prefers-reduced-motion`. Large "Valider" button with 
 - The model only sees compact tool outputs (`forModel`); the UI gets the full data (`effect`).
 - The persona (`src/voice/persona.ts`) is the place for every voice rule. Keep the "interdits absolus" block.
 
-**Rehearsal mode:** open `/?apercu` and click "Rejouer sans micro": it plays the whole tool sequence
-without voice, against the same routes. Use it to check the UI, and as the demo fallback if the mic fails.
+**Rehearsal mode:** on the Conversation tab, click "Replay the demo" (on `/v1?apercu`: "Rejouer sans micro"):
+it plays the whole tool sequence without voice, against the same routes, and the screens follow. Use it to check the UI, and as the demo fallback if the mic fails.
 
 ## 8. Before each commit and before the demo
 

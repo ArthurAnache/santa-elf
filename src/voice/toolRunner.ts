@@ -124,7 +124,9 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
       if (isGood(offre)) break;
     }
     const best = pickBest(tried);
-    if (best) emit({ type: "prix", data: { produit: best.produit, ...best.prix } });
+    // recherche: the screen says when the product comes from a broadened search (the elf says it too).
+    const recherche = { demande: cadeau, elargie: products.requete_elargie ?? false, mots_retires: products.mots_retires ?? [] };
+    if (best) emit({ type: "prix", data: { produit: best.produit, ...best.prix, recherche } });
     return { forModel: priceBriefForModel(cadeau, products, tried), mock: false };
   },
 

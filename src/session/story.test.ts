@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Recipient, Recommendation } from "@/contracts";
 import { MOCK_CART_RECORD, MOCK_CHOICE, MOCK_HISTORY, MOCK_OFFERS, MOCK_PRODUCT, MOCK_RECIPIENT, MOCK_RECOMMENDATION, MOCK_TARGET_DATE } from "@/mocks";
-import { EMPTY_STORY, type PriceView, type Story, type StoryAction, applyEffect, defaultOffer, isRunning, stepsDone } from "./story";
+import { EMPTY_STORY, type PriceView, type Story, type StoryAction, applyEffect, cartOfShownProduct, defaultOffer, isRunning, stepsDone } from "./story";
 
 const play = (actions: StoryAction[], from: Story = EMPTY_STORY) => actions.reduce(applyEffect, from);
 
@@ -91,5 +91,20 @@ describe("story", () => {
     expect(defaultOffer(none)).toBe(MOCK_OFFERS[0]);
     expect(defaultOffer({ ...none, offres: [] })).toBeNull();
     expect(defaultOffer(null)).toBeNull();
+  });
+
+  it("remembers whether a screen or the voice made the last change", () => {
+    const byScreen = applyEffect(EMPTY_STORY, { type: "outil", nom: "comparer_prix", etat: "debut", fromScreen: true });
+    expect(byScreen.fromScreen).toBe(true);
+    const byVoice = applyEffect(byScreen, { type: "outil", nom: "comparer_prix", etat: "fin" });
+    expect(byVoice.fromScreen).toBe(false);
+  });
+
+  it("ties the cart to the product on the prices screen", () => {
+    expect(cartOfShownProduct(full)).toBe(MOCK_CART_RECORD);
+    expect(cartOfShownProduct({ cart: MOCK_CART_RECORD, prices: null })).toBe(MOCK_CART_RECORD);
+    const otherProduct = { ...prices, produit: { produit_id: "demo:autre", titre: "Autre" } };
+    expect(cartOfShownProduct({ cart: MOCK_CART_RECORD, prices: otherProduct })).toBeNull();
+    expect(cartOfShownProduct({ cart: null, prices })).toBeNull();
   });
 });

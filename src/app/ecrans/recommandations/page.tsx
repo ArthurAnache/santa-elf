@@ -1,28 +1,41 @@
+"use client";
 // Recommendations screen: the three ideas of a Recommendation, with reason, estimated price,
 // confidence and what to check. Each card shows a framed visual for its gift category (4:3).
 // Entrance: the cards rise one after the other, the most confident one last.
+// Reads the recipient and the recommendation of the live session. Each card's two links carry the
+// idea (?cadeau=): the screen they open chooses it (snow globe, then price comparison).
 
-import type { StaticImageData } from "next/image";
-import Link from "next/link";
-import recoArt from "@/assets/images/reco-art.webp";
-import recoAstronomy from "@/assets/images/reco-astronomie.webp";
-import recoDefault from "@/assets/images/reco-default.webp";
-import recoGames from "@/assets/images/reco-jeux.webp";
+import { artworkFor } from "@/components/elf/IdeaVisual";
 import type { Proposition } from "@/contracts";
 import { formatEur } from "@/lib/money";
-import { MOCK_RECIPIENT, MOCK_RECOMMENDATION } from "@/mocks";
+import { useElfSession } from "@/session/ElfSession";
 import { RecoCard } from "@/ui/RecoCard";
 import { ConfidenceBadge } from "@/ui/components";
 import { formatDay } from "@/ui/format";
+import { TransitionLink } from "@/ui/transitions";
+import { SCREEN, Waiting, withIdea } from "../wiring";
 
-// Decorative visuals by category. They set the mood; they do not show the product.
-const CATEGORY_IMAGES: Record<string, StaticImageData> = { astronomy: recoAstronomy, art: recoArt, games: recoGames };
 const CONFIDENCE_RANK: Record<Proposition["confiance"], number> = { faible: 0, moyenne: 1, elevee: 2 };
 const STAGGER_MS = 130;
 
 export default function RecommendationsScreen() {
-  const r = MOCK_RECIPIENT;
-  const reco = MOCK_RECOMMENDATION;
+  const { story, isRunning } = useElfSession();
+  const r = story.recipient;
+  const reco = story.recommendation;
+  if (!r) {
+    return (
+      <Waiting eyebrow="Three ideas" title="Who is the gift for?" href={SCREEN.conversation} cta="Talk to the elf">
+        Tell the elf a first name, a budget, a date and a few interests: its three ideas appear here.
+      </Waiting>
+    );
+  }
+  if (!reco) {
+    return (
+      <Waiting eyebrow="Three ideas" title={`For ${r.prenom}`} href={SCREEN.conversation} cta="Follow the reasoning">
+        {isRunning("recommander_cadeaux") ? "The elf is thinking out loud…" : "The elf has not suggested anything yet."}
+      </Waiting>
+    );
+  }
   // Entrance order: least confident first, strongest last (stable for equal confidence).
   const order = reco.propositions
     .map((p, i) => ({ i, rank: CONFIDENCE_RANK[p.confiance] }))
@@ -45,10 +58,11 @@ export default function RecommendationsScreen() {
         {reco.propositions.map((p, i) => (
           <RecoCard
             key={p.cadeau}
-            image={CATEGORY_IMAGES[p.categorie] ?? recoDefault}
+            // Decorative visual by category: it sets the mood, it does not show the product.
+            image={artworkFor(p.categorie, p.cadeau)}
             eager={i === 0}
             enterDelayMs={order.indexOf(i) * STAGGER_MS}
-            globeHref={`/ecrans/boule-a-neige?cadeau=${encodeURIComponent(p.cadeau)}`}
+            globeHref={withIdea(SCREEN.globe, p.cadeau)}
           >
             <div className="reco__top">
               <span className="eyebrow">{p.categorie}</span>
@@ -64,9 +78,9 @@ export default function RecommendationsScreen() {
               <span className="reco__check-label">To check</span>
               <p>{p.a_verifier}</p>
             </div>
-            <Link href="/ecrans/prix" className="btn btn--primary btn--block reco__compare">
+            <TransitionLink href={withIdea(SCREEN.prices, p.cadeau)} className="btn btn--primary btn--block reco__compare">
               Compare prices
-            </Link>
+            </TransitionLink>
           </RecoCard>
         ))}
       </ol>

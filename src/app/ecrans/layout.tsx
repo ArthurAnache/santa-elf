@@ -1,6 +1,6 @@
 "use client";
-// Shell for the mock-driven screens (member D). Every screen under /ecrans runs on
-// src/mocks only: no API call except the "Valider" button on the cart screen.
+// Shell for member D's screens. They read the live session (src/session): the voice, the ideas,
+// the prices and the cart are the real ones. Only the design-system page still shows src/mocks.
 
 // The design system styles load here, not in the root layout, so they apply to /ecrans only
 // and leave the main page's globals.css (member A's shell) untouched.
@@ -9,10 +9,12 @@ import "@/ui/images.css";
 import "@/ui/base.css";
 import "@/ui/components.css";
 import "@/ui/screens.css";
+import "./wiring.css";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SnowProvider } from "@/ui/snow-context";
 import { TransitionLink, TransitionProvider } from "@/ui/transitions";
+import { FollowStory } from "./wiring";
 
 const SCREENS = [
   { href: "/ecrans/accueil", label: "Home" },
@@ -43,6 +45,7 @@ export default function ScreensLayout({ children }: { children: ReactNode }) {
             ))}
           </nav>
         </header>
+        <FollowStory />
         {children}
       </div>
       </TransitionProvider>

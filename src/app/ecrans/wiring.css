@@ -1,0 +1,10 @@
+/* Styles the wired screens add to member D's design system (src/ui). Kept apart and small so her
+   files stay as she pushed them; a rule that fits the design system should move there. */
+
+/* Link to the offer on the merchant's site (CLAUDE.md rule 5). */
+.offer-link { color: var(--gold-300); font-size: var(--text-sm); text-underline-offset: 3px; }
+.offer-link__host { margin-left: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.offer-link--none { font-size: var(--text-xs); font-style: italic; color: var(--color-text-muted); }
+
+/* A screen that has nothing to show yet. */
+.waiting { display: grid; gap: var(--space-4); justify-items: start; max-width: 40rem; }

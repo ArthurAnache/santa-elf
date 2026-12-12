@@ -26,6 +26,11 @@ export type PriceView = {
   historique: PriceHistory;
   /** One entry per source asked; a failed source stays listed with ok: false. */
   sources: SourceStatus[];
+  /**
+   * How the product was found. When the catalogue had nothing for the whole idea, it searches again
+   * with fewer words (elargie): the product shown may then differ from the idea, and screens say so.
+   */
+  recherche?: { demande: string; elargie: boolean; mots_retires: string[] };
 };
 
 export type Story = {
@@ -39,6 +44,11 @@ export type Story = {
   /** True once comparer_prix has ended: prices still null then means "no offer found", not "not asked". */
   pricesSearched: boolean;
   cart: CartRecord | null;
+  /**
+   * True when the last change came from a button on a screen (chooseIdea, prepareCart), false when
+   * the voice or the rehearsal made it. Screens that follow the story move only in the second case.
+   */
+  fromScreen: boolean;
   /** Tools running now, for loading states. */
   running: VoiceToolName[];
 };
@@ -51,16 +61,24 @@ export const EMPTY_STORY: Story = {
   prices: null,
   pricesSearched: false,
   cart: null,
+  fromScreen: false,
   running: [],
 };
 
-export type StoryAction =
+export type StoryAction = (
   | UiEffect
   /** The answer of POST /api/carts/:id/validate, sent by the UI button only. */
   | { type: "panier_valide"; record: CartRecord }
-  | { type: "recommencer" };
+  | { type: "recommencer" }
+) & { /** Set by the session on effects of a screen action. */ fromScreen?: boolean };
 
 export function applyEffect(story: Story, a: StoryAction): Story {
+  const next = reduce(story, a);
+  const fromScreen = a.fromScreen === true;
+  return next.fromScreen === fromScreen ? next : { ...next, fromScreen };
+}
+
+function reduce(story: Story, a: StoryAction): Story {
   switch (a.type) {
     case "outil": {
       const running = a.etat === "debut" ? [...new Set([...story.running, a.nom])] : story.running.filter((n) => n !== a.nom);
@@ -100,6 +118,15 @@ export const isRunning = (story: Story, nom: VoiceToolName) => story.running.inc
 /** The offer a cart is prepared from when the user does not pick one: best compromise, else the first listed. */
 export function defaultOffer(prices: PriceView | null): QuoteAnalysis | null {
   return prices?.choix.meilleur_compromis ?? prices?.offres[0] ?? null;
+}
+
+/**
+ * The cart, when it holds the product now on the prices screen (or when no prices are shown).
+ * After the user looks at another idea, the cart of the previous one is not "the cart" of this one.
+ */
+export function cartOfShownProduct(story: Pick<Story, "cart" | "prices">): CartRecord | null {
+  const { cart, prices } = story;
+  return cart && (!prices || prices.produit.produit_id === cart.cart.produit_id) ? cart : null;
 }
 
 export const STEPS = ["profil", "idees", "boule", "prix", "panier"] as const;

@@ -3,13 +3,18 @@
 // base layer, leaving a short trail of sparkles; the remaining route is an animated dash.
 // "See the cart" first brings the sled to the parcel, then opens the cart (transition map-cart).
 // Under reduced motion the sled is placed at its step with no glide, trail or dash movement.
+// The steps come from the live session (journey.ts): the cart's real status and the two dates the
+// offer gives. The map illustrates them; it does not track a parcel.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MOCK_CART_RECORD, MOCK_ROUTE, MOCK_ROUTE_CURRENT } from "@/mocks";
+import { useElfSession } from "@/session/ElfSession";
+import { cartOfShownProduct } from "@/session/story";
 import { Button, SourceTag } from "@/ui/components";
 import { formatDay, formatDayLong } from "@/ui/format";
 import { TransitionLink } from "@/ui/transitions";
 import { useReducedMotion } from "@/ui/useReducedMotion";
+import { SCREEN, Waiting } from "../wiring";
+import { type Journey, journeyOf } from "./journey";
 
 const GLIDE_MS = 3200;
 /** Sled to the parcel before the cart opens; with the 380 ms cart entrance, under 600 ms. */
@@ -35,6 +40,21 @@ function smoothPath(p: Pt[]): string {
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export default function MapScreen() {
+  const { story, isRunning } = useElfSession();
+  const trip = journeyOf(story);
+  if (!trip) {
+    return (
+      <Waiting eyebrow="The journey" title="The sleigh is still at the North Pole" href={SCREEN.prices} cta="See the prices">
+        {isRunning("comparer_prix") ? "The elf is comparing prices: the journey follows." : "Once an offer is chosen, its journey is drawn here."}
+      </Waiting>
+    );
+  }
+  return <JourneyMap trip={trip} hasCart={!!cartOfShownProduct(story)} />;
+}
+
+function JourneyMap({ trip, hasCart }: { trip: Journey; hasCart: boolean }) {
+  const { prepareCart } = useElfSession();
+  const route = trip.steps;
   const reduced = useReducedMotion();
   const pathRef = useRef<SVGPathElement>(null);
   const [sled, setSled] = useState<{ x: number; y: number; angle: number; traveled: number } | null>(null);
@@ -43,9 +63,9 @@ export default function MapScreen() {
   const placeRef = useRef<((l: number) => void) | null>(null);
   const traveledRef = useRef(0);
   const [gliding, setGliding] = useState(false);
-  const d = useMemo(() => smoothPath(MOCK_ROUTE), []);
-  const current = MOCK_ROUTE_CURRENT;
-  const arrival = MOCK_ROUTE.at(-1)!;
+  const d = useMemo(() => smoothPath(route), [route]);
+  const current = trip.current;
+  const arrival = route.at(-1)!;
 
   useEffect(() => {
     const path = pathRef.current;
@@ -53,7 +73,7 @@ export default function MapScreen() {
     const len = path.getTotalLength();
     setTotal(len);
     // Length along the path of the current step: closest sample to its point.
-    const target = MOCK_ROUTE[current];
+    const target = route[current];
     let best = 0;
     let bestDist = Infinity;
     for (let s = 0; s <= 400; s++) {
@@ -87,7 +107,7 @@ export default function MapScreen() {
       cancelAnimationFrame(raf);
       setGliding(false);
     };
-  }, [reduced, run, current]);
+  }, [reduced, run, current, route]);
 
   /** Glide the sled to the parcel (end of the route). Resolves when it arrives. */
   function arriveAtParcel(): Promise<void> {
@@ -116,19 +136,20 @@ export default function MapScreen() {
     <main className="screen">
       <header className="screen__head">
         <span className="eyebrow">The journey</span>
-        <h1>The sleigh is on its way</h1>
+        <h1>The sleigh's road</h1>
         <p className="screen__lead">
-          Estimated arrival: <strong>{formatDayLong(arrival.date)}</strong>.
+          Estimated arrival: <strong>{formatDayLong(trip.arrival)}</strong> if you order today. Last day to order and
+          still arrive on time: {formatDay(trip.offre.date_limite_commande)}.
         </p>
       </header>
 
       <div className="map">
         <figure className="map__figure glass-card">
-          <svg viewBox="0 0 1000 560" className="map__svg" role="img" aria-label={`Journey map: step ${current + 1} of ${MOCK_ROUTE.length}, ${MOCK_ROUTE[current].label}`}>
+          <svg viewBox="0 0 1000 560" className="map__svg" role="img" aria-label={`Journey map: step ${current + 1} of ${route.length}, ${route[current].label}`}>
             <path ref={pathRef} d={d} className="map__route" />
             <path d={d} className="map__route-done" style={{ strokeDasharray: total, strokeDashoffset: total - (sled?.traveled ?? 0) }} />
 
-            {MOCK_ROUTE.map((s, i) => (
+            {route.map((s, i) => (
               <g key={s.id} className={`map__stop map__stop--${i < current ? "done" : i === current ? "current" : "next"}`}>
                 <circle cx={s.x} cy={s.y} r={i === current ? 11 : 8} />
                 <text x={s.x} y={s.y + 34} textAnchor="middle">{s.lieu}</text>
@@ -166,12 +187,12 @@ export default function MapScreen() {
               </g>
             )}
           </svg>
-          <figcaption className="text-muted map__caption">Illustrative map: places are not to scale.</figcaption>
+          <figcaption className="text-muted map__caption">Illustrative map: places are not to scale, and it is not parcel tracking.</figcaption>
         </figure>
 
         <aside className="glass-card map__steps" aria-label="Journey steps">
           <ol className="steps">
-            {MOCK_ROUTE.map((s, i) => {
+            {route.map((s, i) => {
               const status = i < current ? "done" : i === current ? "current" : "next";
               return (
                 <li key={s.id} className={`steps__item steps__item--${status}`} aria-current={status === "current" ? "step" : undefined}>
@@ -179,7 +200,8 @@ export default function MapScreen() {
                   <div>
                     <p className="steps__label">{s.label}</p>
                     <p className="steps__meta">
-                      {s.lieu} · {formatDay(s.date)}
+                      {s.lieu}
+                      {s.date && ` · ${formatDay(s.date)}${s.dateNote ? ` ${s.dateNote}` : ""}`}
                       <span className="visually-hidden">
                         {status === "done" ? " (done)" : status === "current" ? " (in progress)" : " (coming up)"}
                       </span>
@@ -190,10 +212,11 @@ export default function MapScreen() {
             })}
           </ol>
           <p className="steps__note">
-            Arrival date from the merchant's published delivery time. Dates in between are indicative.
+            Dates from the merchant's published delivery time. The elf prepares; you confirm, and you order on the merchant's site.
           </p>
-          <SourceTag sourceNom={MOCK_CART_RECORD.offre.source_nom} dateReleveIso={MOCK_CART_RECORD.offre.date_releve_iso} />
-          <TransitionLink href="/ecrans/panier" className="btn btn--primary btn--block" before={arriveAtParcel}>
+          <SourceTag sourceNom={trip.offre.source_nom} dateReleveIso={trip.offre.date_releve_iso} />
+          {/* Without a cart yet, the click prepares one from the retained offer (never a validation). */}
+          <TransitionLink href="/ecrans/panier" className="btn btn--primary btn--block" before={arriveAtParcel} onClick={() => { if (!hasCart) void prepareCart(); }}>
             See the cart
           </TransitionLink>
           {!reduced && (

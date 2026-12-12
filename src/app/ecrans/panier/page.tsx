@@ -1,15 +1,23 @@
 "use client";
-// Cart screen on mocks: the panel calls validateCart() as in production; only the network
-// is replaced by the mock transport, so no request leaves the browser.
+// Cart screen: the cart the elf prepared in the live session. The panel calls validateCart(), the
+// only client call that validates; cartFetch sends the same request and copies the confirmed cart
+// into the session, so it stays confirmed when you come back to this tab.
 
-import { useMemo, useState } from "react";
-import { MOCK_CART_RECORD, MOCK_PRODUCT, createMockCartFetch } from "@/mocks";
+import { useElfSession } from "@/session/ElfSession";
 import { CartPanel } from "@/ui/CartPanel";
-import { Button } from "@/ui/components";
+import { MerchantLink, SCREEN, Waiting, isDemoSource } from "../wiring";
 
 export default function CartScreen() {
-  const [run, setRun] = useState(0);
-  const mockFetch = useMemo(() => createMockCartFetch(MOCK_CART_RECORD), [run]);
+  const { story, isRunning, cartFetch } = useElfSession();
+  const record = story.cart;
+  if (!record) {
+    return (
+      <Waiting eyebrow="Cart" title="No cart yet" href={SCREEN.prices} cta="See the prices">
+        {isRunning("preparer_panier") ? "The elf is loading the sleigh…" : "The elf prepares a cart from an offer. It never confirms it: only you can."}
+      </Waiting>
+    );
+  }
+  const titre = story.prices?.produit.produit_id === record.cart.produit_id ? story.prices.produit.titre : (story.globe.cadeau ?? "Your gift");
   return (
     <main className="screen">
       <header className="screen__head">
@@ -17,10 +25,11 @@ export default function CartScreen() {
         <h1>Ready for the sleigh</h1>
         <p className="screen__lead">Check the cart. Nothing is paid here: “Confirm” only records your agreement.</p>
       </header>
-      <p className="demo-banner" role="note">Demo cart: fictitious prices, simulated confirmation.</p>
+      {isDemoSource(record.offre.source_nom) && <p className="demo-banner" role="note">Demo cart: fictitious prices.</p>}
       <div className="cart-wrap">
-        <CartPanel key={run} initial={MOCK_CART_RECORD} titre={MOCK_PRODUCT.titre} fetchImpl={mockFetch} />
-        <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>Restart the demo</Button>
+        <CartPanel key={record.cart.id} initial={record} titre={titre} fetchImpl={cartFetch} />
+        {/* You finish the purchase on the merchant's site: the link, when the source gives one. */}
+        <MerchantLink url={record.offre.url_offre} vendeur={record.offre.vendeur} button={record.cart.statut === "valide"} />
       </div>
     </main>
   );
