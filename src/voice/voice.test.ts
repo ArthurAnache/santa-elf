@@ -59,3 +59,86 @@ describe("PCM16 helpers", () => {
     expect(same(c)).toBe(c);
   });
 });
+
+import { type Offre, type PricesResponse, type ProductsResponse, type Tried, droppedWords, pickBest, priceBriefForModel, retainedOffer } from "./priceBrief";
+
+const offre = (o: Partial<Offre> = {}): Offre => ({
+  produit_id: "demo:1",
+  vendeur: "Boutique",
+  total_eur: 30,
+  source_nom: "eBay",
+  date_releve_iso: "2026-12-12T10:00:00.000Z",
+  date_arrivee_estimee: "2026-12-18",
+  date_limite_commande: "2026-12-19",
+  jours_de_marge: 4,
+  dans_budget: true,
+  a_temps: true,
+  ...o,
+});
+const prices = (offres: Offre[], extra: Partial<PricesResponse> = {}): PricesResponse => ({
+  offres,
+  choix: { meilleur_compromis: offres.find((o) => o.dans_budget && o.a_temps) ?? null },
+  date_arrivee_cible: "2026-12-24",
+  ...extra,
+});
+const tried = (id: string, o: Offre): Tried => {
+  const prix = prices([o]);
+  return { produit: { produit_id: id, titre: `Produit ${id}`, source_nom: "eBay" }, prix, offre: retainedOffer(prix) };
+};
+const products = (extra: Partial<ProductsResponse> = {}): ProductsResponse => ({
+  produits: [{ produit_id: "a", titre: "Produit a", source_nom: "eBay" }],
+  requete_utilisee: "echarpe laine",
+  ...extra,
+});
+
+describe("comparer_prix brief", () => {
+  it("uses C's offre_retenue when present, else derives the flags", () => {
+    const late = offre({ a_temps: false, jours_de_marge: -1 });
+    expect(retainedOffer(prices([late]))).toMatchObject({ trop_tard: true, hors_budget: false });
+    const given = { ...offre({ vendeur: "C" }), hors_budget: false, trop_tard: false };
+    expect(retainedOffer(prices([late], { offre_retenue: given }))?.vendeur).toBe("C");
+    expect(retainedOffer(prices([], { offre_retenue: null }))).toBeNull();
+  });
+
+  it("prefers an offer in budget and on time over the first product", () => {
+    const t = [tried("a", offre({ dans_budget: false, total_eur: 20 })), tried("b", offre({ total_eur: 45 }))];
+    expect(pickBest(t)?.produit.produit_id).toBe("b");
+  });
+
+  it("then prefers on time over in budget, then the cheapest", () => {
+    const t = [tried("late", offre({ a_temps: false, total_eur: 10 })), tried("over", offre({ dans_budget: false, total_eur: 60 }))];
+    expect(pickBest(t)?.produit.produit_id).toBe("over");
+    const cheap = [tried("x", offre({ total_eur: 40 })), tried("y", offre({ total_eur: 35 }))];
+    expect(pickBest(cheap)?.produit.produit_id).toBe("y");
+  });
+
+  it("finds the dropped words, preferring C's mots_retires", () => {
+    expect(droppedWords("Écharpe en laine bleue", products({ requete_utilisee: "echarpe laine" }))).toEqual(["en", "bleue"]);
+    expect(droppedWords("x", products({ mots_retires: ["bleue"] }))).toEqual(["bleue"]);
+    expect(droppedWords("x", products({ requete_utilisee: null }))).toEqual([]);
+  });
+
+  it("gives the model price, source, reading date, flags and order-by date", () => {
+    const out = priceBriefForModel("echarpe laine", products({ requete_originale: "echarpe laine" }), [tried("a", offre())]);
+    expect(out).toMatchObject({
+      trouve: true,
+      requete_elargie: false,
+      requete_originale: "echarpe laine",
+      requete_utilisee: "echarpe laine",
+      offre: { produit_id: "demo:1", vendeur: "Boutique", total_eur: 30, source: "eBay", releve_le: "2026-12-12", date_limite_commande: "2026-12-19", hors_budget: false, trop_tard: false },
+      alternative: null,
+    });
+  });
+
+  it("flags a broadened search and offers an alternative with a different problem", () => {
+    const t = [tried("late", offre({ produit_id: "late", a_temps: false, jours_de_marge: -2 })), tried("over", offre({ produit_id: "over", dans_budget: false }))];
+    const out = priceBriefForModel("echarpe laine bleue", products({ requete_elargie: true, mots_retires: ["bleue"] }), t);
+    expect(out).toMatchObject({ requete_elargie: true, mots_retires: ["bleue"], offre: { produit_id: "over", hors_budget: true } });
+    expect((out as { alternative: { produit_id: string; trop_tard: boolean } }).alternative).toMatchObject({ produit_id: "late", trop_tard: true });
+  });
+
+  it("says nothing was found instead of inventing an offer", () => {
+    expect(priceBriefForModel("licorne", products({ produits: [], requete_utilisee: null }), [])).toMatchObject({ trouve: false });
+    expect(priceBriefForModel("x", products(), [{ ...tried("a", offre()), offre: null }])).toMatchObject({ trouve: false });
+  });
+});
