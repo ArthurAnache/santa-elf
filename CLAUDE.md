@@ -90,7 +90,7 @@ src/catalog/optimize.ts       cheapest on time + best compromise
 src/catalog/alerts.ts         scheduler: price under threshold, order soon, too late
 src/cart/machine.ts           pure state machine brouillon -> en_attente_validation -> valide
 src/cart/service.ts           cart store, built from a stored quote
-src/voice/                    persona, tool schemas, tool runner, mocks, WebRTC hook
+src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/components/VoiceElf.tsx   functional panel; D restyles it
 ```
 
@@ -137,9 +137,20 @@ micro-animations, respect `prefers-reduced-motion`. Large "Valider" button with 
 
 ## 7. Voice (member A)
 
-- OpenAI Realtime API over WebRTC. The server creates an ephemeral key (`/v1/realtime/client_secrets`); the
-  browser sends its SDP offer to `/v1/realtime/calls`. The real API key never reaches the browser.
-- Server VAD with `interrupt_response: true` handles barge-in; the UI marks the interrupted line.
+- Two engines behind one hook (`src/voice/useRealtimeElf.ts`). `GET /api/realtime/session` picks one:
+  `VOICE_PROVIDER=grok|openai`; without it, Grok when `XAI_API_KEY` is set, else OpenAI.
+  The real API keys never reach the browser and are never logged.
+- **Grok Voice (default).** The server creates a 300 s client secret (`https://api.x.ai/v1/realtime/client_secrets`);
+  the browser opens `wss://api.x.ai/v1/realtime` with it (`src/voice/grokTransport.ts`), sends
+  `session.update` (persona, tools, server VAD, 24 kHz PCM16) and streams the mic. The greeting is a
+  `force_message`, so the AI disclosure is always the first sentence. Barge-in: playback stops on
+  `input_audio_buffer.speech_started`. After tool outputs, `response.create` waits until the elf's audio ends.
+  Model and voice: `XAI_VOICE_MODEL` (default `grok-voice-latest`), `XAI_VOICE` (default `eve`).
+- **OpenAI Realtime (fallback).** Ephemeral key from `/v1/realtime/client_secrets`; the browser sends its SDP
+  offer to `/v1/realtime/calls` (WebRTC). Server VAD with `interrupt_response: true` handles barge-in.
+- The UI marks the interrupted line in both engines.
+- The elf answers in the language the user speaks (French or English); the greeting follows the browser
+  language, French by default. Transcription auto-detects the language.
 - States shown: `ecoute`, `reflexion`, `parle` (plus `connexion`, `erreur`).
 - At most four questions: first name, budget, deadline, interests.
 - The model only sees compact tool outputs (`forModel`); the UI gets the full data (`effect`).
