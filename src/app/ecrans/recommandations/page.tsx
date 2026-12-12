@@ -1,11 +1,18 @@
 // Recommendations screen: the three ideas of a Recommendation, with reason, estimated price,
 // confidence and what to check.
 
+import Image from "next/image";
 import Link from "next/link";
+import cardHoStripes from "@/assets/images/reco-card-ho-stripes.webp";
+import cardHolidayTree from "@/assets/images/reco-card-holiday-tree.webp";
+import cardSantaHat from "@/assets/images/reco-card-santa-hat.webp";
 import { formatEur } from "@/lib/money";
 import { MOCK_RECIPIENT, MOCK_RECOMMENDATION } from "@/mocks";
 import { ConfidenceBadge } from "@/ui/components";
 import { formatDay } from "@/ui/format";
+
+// Decorative headers, one per card position. They illustrate the mood, not the product.
+const CARD_IMAGES = [cardHolidayTree, cardHoStripes, cardSantaHat];
 
 export default function RecommendationsScreen() {
   const r = MOCK_RECIPIENT;
@@ -26,6 +33,9 @@ export default function RecommendationsScreen() {
       <ol className="reco-grid">
         {reco.propositions.map((p, i) => (
           <li key={p.cadeau} className="glass-card glass-card--interactive reco ui-rise" style={{ animationDelay: `${i * 90}ms` }}>
+            <div className="reco__media">
+              <Image src={CARD_IMAGES[i % CARD_IMAGES.length]} alt="" fill sizes="(max-width: 640px) 90vw, 340px" />
+            </div>
             <div className="reco__top">
               <span className="eyebrow">{p.categorie}</span>
               <ConfidenceBadge level={p.confiance} />

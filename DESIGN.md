@@ -2,7 +2,8 @@
 
 Direction: a calm winter night, lit by warm golden glows, with slowly falling snow.
 The moodboard references (`references/moodboard/`, git-ignored) only set the mood.
-No layout, illustration, proprietary typeface or logo is taken from them.
+No layout, proprietary typeface or logo is taken from them. Seven of them, stated open source by the owner,
+are also used as decorative images: see INTEGRATION.md.
 
 ## What each reference brought
 

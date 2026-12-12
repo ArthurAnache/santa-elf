@@ -1,6 +1,8 @@
 // Price comparison screen: animated history, offers with source and reading date, and the choice.
 
+import Image from "next/image";
 import Link from "next/link";
+import priceHeaderBokeh from "@/assets/images/price-header-bokeh.webp";
 import { formatEur } from "@/lib/money";
 import { MOCK_CHOICE, MOCK_HISTORY, MOCK_OFFERS, MOCK_PRODUCT, MOCK_TARGET_DATE } from "@/mocks";
 import { SourceTag } from "@/ui/components";
@@ -21,7 +23,10 @@ export default function PricesScreen() {
         Données de démonstration : ces prix sont fictifs, ce ne sont pas des relevés réels.
       </p>
 
-      <section className="glass-card" aria-labelledby="hist-title">
+      <section className="glass-card price-card" aria-labelledby="hist-title">
+        <div className="price-card__header">
+          <Image src={priceHeaderBokeh} alt="" fill sizes="(max-width: 1080px) 100vw, 1040px" />
+        </div>
         <h2 id="hist-title" className="glass-card__title">Historique sur 30 jours</h2>
         <PriceHistoryChart history={MOCK_HISTORY} />
       </section>

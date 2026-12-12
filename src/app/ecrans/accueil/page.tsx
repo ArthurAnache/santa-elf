@@ -1,14 +1,19 @@
 // Home screen: title, "Parle-moi", animated elf on the snow.
 
+import Image from "next/image";
 import Link from "next/link";
+import heroNightCabin from "@/assets/images/hero-night-cabin.webp";
 import { Elf } from "@/ui/Elf";
 
 export default function HomeScreen() {
   return (
     <main className="screen home">
       <div className="home__hero">
-        <div className="home__elf ui-rise">
-          <Elf pose="repos" size={260} title="Le lutin, qui t'attend" />
+        <div className="home__art ui-rise">
+          <Image src={heroNightCabin} alt="" fill priority sizes="(max-width: 720px) 100vw, 320px" className="home__bg" />
+          <div className="home__elf">
+            <Elf pose="repos" size={200} title="Le lutin, qui t'attend" />
+          </div>
         </div>
         <div className="home__text ui-rise">
           <span className="eyebrow">Atelier du Pôle Nord</span>

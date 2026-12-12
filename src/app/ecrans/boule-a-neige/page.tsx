@@ -2,7 +2,9 @@
 // Snow globe screen: poetic loading while the image is generated, then the reveal.
 // Uses the mock generator; the real one is POST /api/images/snowglobe { cadeau } -> { url }.
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import snowglobeFrame from "@/assets/images/snowglobe-frame-photo.webp";
 import { MOCK_RECOMMENDATION, SNOWGLOBE_LOADING_LINES, mockGenerateSnowglobe } from "@/mocks";
 import { Button } from "@/ui/components";
 
@@ -63,6 +65,7 @@ export default function SnowglobeScreen() {
           {phase.kind === "loading" ? (
             <div className="globe__loading" aria-busy="true">
               <div className="globe__glass" aria-hidden="true">
+                <Image src={snowglobeFrame} alt="" fill sizes="330px" className="globe__photo" />
                 {FLAKES.map((f, i) => (
                   <span key={i} className="globe__flake" style={f} />
                 ))}

@@ -2,7 +2,9 @@
 // Map screen: the sled glides toward the parcel along the delivery steps.
 // Under reduced motion the sled is placed at its step with no glide.
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import mapSnowyHill from "@/assets/images/map-snowy-hill.webp";
 import { MOCK_CART_RECORD, MOCK_ROUTE, MOCK_ROUTE_CURRENT } from "@/mocks";
 import { Button, SourceTag } from "@/ui/components";
 import { formatDay, formatDayLong } from "@/ui/format";
@@ -131,6 +133,9 @@ export default function MapScreen() {
         </figure>
 
         <aside className="glass-card map__steps" aria-label="Étapes du trajet">
+          <div className="map__art">
+            <Image src={mapSnowyHill} alt="" sizes="(max-width: 900px) 90vw, 340px" />
+          </div>
           <ol className="steps">
             {MOCK_ROUTE.map((s, i) => {
               const status = i < current ? "done" : i === current ? "current" : "next";
