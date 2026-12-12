@@ -19,6 +19,8 @@ not a legal review.
 
 - Returns `PriceQuote` from `contracts.ts`, with `date_releve_iso` = time the data was read
   (feed download time for a feed, not request time).
+- Sets `url_offre` to the link the source gives for the offer (eBay `itemWebUrl`, Awin `aw_deep_link`),
+  through `offerUrl()` (http/https only). No link from the source means no `url_offre`: never build one.
 - Skips an offer with no published delivery delay: we cannot promise Christmas without it.
 - Converts amounts with `src/lib/money.ts` (exact cents).
 - Records every reading in the price store, so history and fallback work.

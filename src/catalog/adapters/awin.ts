@@ -1,14 +1,13 @@
 // Awin product feed (partner programme feed). The download URL holds the feed key:
 // keep it in 1Password (AWIN_FEED_URL). Merchants in the feed are the ones whose
 // programme accepted us; their feed terms apply (display, freshness, deep links).
-// Columns used: aw_product_id, product_name, merchant_name, search_price,
+// Columns used: aw_product_id, aw_deep_link, product_name, merchant_name, search_price,
 // delivery_cost, delivery_time, ean, merchant_image_url, currency, in_stock.
 
-import type { PriceQuote } from "@/contracts";
 import { parseCsv } from "@/lib/csv";
 import { parseEur } from "@/lib/money";
 import { matchesAll, searchWords } from "../query";
-import { type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
+import { type ProductHit, type SourceAdapter, type SourcedQuote, eanOf, offerUrl, ownedBy, productIdFor } from "./types";
 
 const ID = "awin";
 const FEED_TTL_MS = 6 * 3600_000;
@@ -43,7 +42,7 @@ function idOf(r: Row) {
   return productIdFor(ID, r.aw_product_id, r.ean);
 }
 
-function toQuote(r: Row, produitId: string, fetchedAt: number): PriceQuote | null {
+function toQuote(r: Row, produitId: string, fetchedAt: number): SourcedQuote | null {
   const price = parseEur(r.search_price);
   const days = parseDeliveryDays(r.delivery_time);
   const shipping = parseEur(r.delivery_cost);
@@ -60,6 +59,8 @@ function toQuote(r: Row, produitId: string, fetchedAt: number): PriceQuote | nul
     date_releve_iso: new Date(fetchedAt).toISOString(),
     source: "flux_partenaire",
     source_nom: `Awin – ${r.merchant_name || "partenaire"}`,
+    // aw_deep_link is Awin's own link to the product page; programme terms ask publishers to use it.
+    url_offre: offerUrl(r.aw_deep_link),
   };
 }
 
@@ -95,6 +96,6 @@ export const awinAdapter: SourceAdapter = {
     const matches = rows.filter((r) =>
       own ? r.aw_product_id === own : ean ? r.ean?.replace(/\D/g, "") === ean : false,
     );
-    return matches.map((r) => toQuote(r, produitId, fetchedAt)).filter((q): q is PriceQuote => q !== null);
+    return matches.map((r) => toQuote(r, produitId, fetchedAt)).filter((q): q is SourcedQuote => q !== null);
   },
 };

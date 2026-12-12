@@ -213,6 +213,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .tag.neutre { background: rgba(244, 248, 255, 0.1); }
 .compromis { font-size: 0.85rem; color: var(--texte-doux); margin: 12px 0 0; }
 
+/* Offer link to the merchant's site */
+.lien-offre { display: inline-block; margin-top: 6px; font-size: 0.82rem; color: var(--or); text-decoration: none; border-bottom: 1px solid rgba(245, 194, 91, 0.35); transition: border-color 0.25s var(--ease); }
+.lien-offre:hover { border-bottom-color: var(--or); }
+.lien-hote { color: var(--texte-doux); font-size: 0.72rem; margin-left: 6px; white-space: nowrap; }
+.lien-absent { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--texte-doux); font-style: italic; }
+.lien-ligne { margin: 10px 0 14px; }
+.lien-offre-grand { display: inline-flex; align-items: baseline; gap: 8px; text-decoration: none; }
+.lien-offre-grand .lien-hote { color: rgba(42, 26, 2, 0.65); }
+
 /* Cart + sleigh map */
 .carte-traineau { width: 100%; height: auto; display: block; border-radius: 16px; background: radial-gradient(ellipse at 50% 120%, rgba(31, 77, 58, 0.6), transparent 60%), #0a1a2e; border: 1px solid var(--verre-bord); }
 .carte-traineau .chemin { fill: none; stroke: rgba(244, 248, 255, 0.35); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
