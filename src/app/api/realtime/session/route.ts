@@ -1,6 +1,6 @@
 // Ephemeral token for the browser's realtime voice session.
 // Grok Voice (default when XAI_API_KEY is set): xAI client secret, the browser opens a WebSocket.
-// OpenAI Realtime (fallback): ephemeral key for the WebRTC session, unchanged.
+// OpenAI Realtime (fallback): ephemeral key for the WebRTC session.
 // VOICE_PROVIDER=grok|openai forces the engine. The real API keys never leave the server and are never logged.
 import { NextResponse } from "next/server";
 import { ELF_INSTRUCTIONS } from "@/voice/persona";
@@ -69,7 +69,8 @@ async function openaiSession() {
         tool_choice: "auto",
         audio: {
           input: {
-            transcription: { model: "gpt-4o-mini-transcribe", language: "fr" },
+            // No language: auto-detect, the elf speaks French or English.
+            transcription: { model: "gpt-4o-mini-transcribe" },
             // Server VAD: the model stops talking when the user starts (barge-in).
             turn_detection: { type: "server_vad", interrupt_response: true, create_response: true, silence_duration_ms: 500 },
           },
