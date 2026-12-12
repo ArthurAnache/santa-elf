@@ -30,6 +30,9 @@ function Chart({ h }: { h: PrixData["historique"] }) {
           <stop offset="0" stopColor="#f5c25b" stopOpacity="0.35" />
           <stop offset="1" stopColor="#f5c25b" stopOpacity="0" />
         </linearGradient>
+        <clipPath id="trace-ligne">
+          <rect className="trace-clip" x={0} y={0} width={W} height={H} />
+        </clipPath>
       </defs>
       {ticks.map((t) => (
         <g key={t}>
@@ -44,7 +47,7 @@ function Chart({ h }: { h: PrixData["historique"] }) {
       {h.reel.length > 1 && (
         <>
           <path className="aire" d={`${line(h.reel)} L${x(h.reel.at(-1)!.date)},${H - PAD.b} L${x(h.reel[0].date)},${H - PAD.b} Z`} />
-          <path className="ligne-reelle" d={line(h.reel)} pathLength={1} />
+          <path className="ligne-reelle" d={line(h.reel)} clipPath="url(#trace-ligne)" />
         </>
       )}
       {h.reel.map((p) => (
@@ -98,8 +101,8 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
             <tr><th>Vendeur</th><th>Total</th><th>Arrivée</th><th /></tr>
           </thead>
           <tbody>
-            {offres.map((o) => (
-              <tr key={`${o.source_nom}|${o.vendeur}`}>
+            {offres.map((o, i) => (
+              <tr key={`${o.source_nom}|${o.vendeur}`} style={{ ["--i" as string]: i }}>
                 <td>
                   {o.vendeur}
                   <span className="source">{o.source_nom} · relevé le {releve(o.date_releve_iso)}</span>

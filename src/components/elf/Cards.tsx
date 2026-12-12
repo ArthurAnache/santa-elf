@@ -13,8 +13,8 @@ export function RecipientCard({ r }: { r: Recipient }) {
         <span className="meta">Budget {eur(r.budget_max_eur)} · avant le {jour(r.date_limite_livraison)}</span>
       </div>
       <div className="puces">
-        {r.centres_interet.map((c) => <span key={c} className="puce">{c}</span>)}
-        {r.a_eviter.map((c) => <span key={c} className="puce eviter">sans {c}</span>)}
+        {r.centres_interet.map((c, i) => <span key={c} className="puce" style={{ ["--i" as string]: i }}>{c}</span>)}
+        {r.a_eviter.map((c, i) => <span key={c} className="puce eviter" style={{ ["--i" as string]: r.centres_interet.length + i }}>sans {c}</span>)}
       </div>
     </section>
   );
@@ -43,7 +43,7 @@ export function IdeasCard({ reco, chosen, loading }: { reco: Recommendation | nu
         <>
           <div className="idees">
             {reco.propositions.map((p, i) => (
-              <article key={p.cadeau} className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
+              <article key={p.cadeau} className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""}`} style={{ animationDelay: `calc(${i} * var(--stagger) * 2)` }}>
                 <IdeaVisual cadeau={p.cadeau} categorie={p.categorie} eager={i === 0} />
                 <span className={`confiance ${p.confiance}`}>confiance {p.confiance}</span>
                 <h3>{p.cadeau}</h3>

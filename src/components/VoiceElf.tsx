@@ -89,7 +89,7 @@ export function VoiceElf() {
           <div className="colonne">
             <nav className="etapes" aria-label="Étapes">
               {STEPS.map((s, i) => (
-                <span key={s} className={`etape ${done[i] ? "faite" : i === active ? "active" : ""}`}>{s}</span>
+                <span key={s} className={`etape ${done[i] ? "faite" : i === active ? "active" : ""}`} style={{ ["--i" as string]: i }}>{s}</span>
               ))}
             </nav>
 

@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CartData } from "./types";
+import { cssMs, prefersReducedMotion } from "@/ui/motion";
 import { OfferLink } from "./OfferLink";
 import { eur, jour, releve } from "./types";
 
@@ -25,16 +26,17 @@ function SleighMap({ progress, prenom }: { progress: number; prenom: string }) {
       const b = p.getPointAtLength(Math.min(len, t * len + 1));
       return { x: a.x, y: a.y, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       current.current = progress;
       setPos(at(progress));
       return;
     }
     const from = current.current;
     const start = performance.now();
+    const duration = cssMs("--dur-3", 600);
     let raf = 0;
     const step = (now: number) => {
-      const k = Math.min(1, (now - start) / 2200);
+      const k = Math.min(1, (now - start) / duration);
       const e = 1 - Math.pow(1 - k, 3);
       current.current = from + (progress - from) * e;
       setPos(at(current.current));

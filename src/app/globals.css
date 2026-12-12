@@ -12,7 +12,15 @@
   --texte-doux: rgba(244, 248, 255, 0.68);
   --rayon: 22px;
   --ombre: 0 20px 60px rgba(0, 0, 0, 0.35);
+  /* Motion (member D): one easing curve, three durations, used for every one-shot motion.
+     200 ms: feedback (hover, press). 400 ms: state changes. 600 ms: entrances and reveals.
+     Decorative loops (snow, twinkle, spinner) have their own period and stop under reduced motion.
+     Only transform and opacity are animated. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 200ms;
+  --dur-2: 400ms;
+  --dur-3: 600ms;
+  --stagger: 70ms;
 }
 
 * { box-sizing: border-box; }
@@ -63,7 +71,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; }
   /* One column: a sticky elf panel would cover the cards (prices, sources, Valider). */
-  .lutin { position: static; }
+  .layout > .lutin { position: static; }
 }
 .colonne { display: grid; gap: 20px; }
 
@@ -76,7 +84,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
   backdrop-filter: blur(16px) saturate(120%);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
   box-shadow: var(--ombre);
-  animation: apparition 0.6s var(--ease) both;
+  animation: apparition var(--dur-3) var(--ease) both;
 }
 .carte h2 { font-size: 1.45rem; margin-bottom: 4px; }
 .carte .sous-titre { color: var(--texte-doux); font-size: 0.9rem; margin: 0 0 16px; }
@@ -91,11 +99,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 /* The elf character is member D's (src/ui/Elf.tsx, poses in src/ui/screens.css). Here: its frame only. */
 .lutin-perso { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
-.lutin-perso .elf { transition: filter 0.5s var(--ease), opacity 0.5s var(--ease); }
+.lutin-perso .elf { transition: opacity var(--dur-2) var(--ease); }
 .lutin-perso[data-etat="inactif"] .elf, .lutin-perso[data-etat="erreur"] .elf { filter: grayscale(0.45) brightness(0.8); }
 .lutin-perso[data-etat="connexion"] .elf { opacity: 0.8; }
-.lutin-perso .anneau { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid transparent; transition: border-color 0.4s; }
-.lutin-perso[data-etat="connexion"] .anneau { border-color: rgba(244, 248, 255, 0.25); border-top-color: var(--neige); animation: tourne 1s linear infinite; }
+.lutin-perso .anneau { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(244, 248, 255, 0.25); border-top-color: var(--neige); opacity: 0; transition: opacity var(--dur-2) var(--ease); }
+.lutin-perso[data-etat="connexion"] .anneau { opacity: 1; animation: tourne 1s linear infinite; }
 
 @keyframes tourne { to { transform: rotate(360deg); } }
 
@@ -103,10 +111,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
   border: 0; border-radius: 999px; padding: 14px 28px; font-weight: 600; letter-spacing: 0.01em;
   background: linear-gradient(180deg, #ffd889, var(--or)); color: #2a1a02;
   box-shadow: 0 10px 30px rgba(245, 194, 91, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  position: relative;
+  transition: transform var(--dur-1) var(--ease);
 }
-.bouton:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(245, 194, 91, 0.42); }
+/* Hover glow on its own layer, so only opacity changes. */
+.bouton::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 14px 36px rgba(245, 194, 91, 0.42); opacity: 0; transition: opacity var(--dur-1) var(--ease); pointer-events: none; }
+.bouton:hover { transform: translateY(-2px); }
+.bouton:hover::after { opacity: 1; }
+.bouton:active { transform: translateY(0) scale(0.98); }
 .bouton.secondaire { background: var(--verre); color: var(--neige); border: 1px solid var(--verre-bord); box-shadow: none; }
+.bouton.secondaire::after, .bouton.danger::after { display: none; }
 .bouton.danger { background: transparent; color: var(--texte-doux); border: 1px solid var(--verre-bord); box-shadow: none; }
 
 .erreur { color: #ff9b8f; font-size: 0.9rem; margin: 0; }
@@ -114,7 +128,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 /* Transcript */
 .transcription { width: 100%; max-height: 320px; overflow-y: auto; display: grid; gap: 8px; text-align: left; padding-right: 4px; scroll-behavior: smooth; }
-.bulle { padding: 10px 14px; border-radius: 16px; font-size: 0.92rem; line-height: 1.45; max-width: 92%; animation: apparition 0.35s var(--ease) both; }
+.bulle { padding: 10px 14px; border-radius: 16px; font-size: 0.92rem; line-height: 1.45; max-width: 92%; animation: apparition var(--dur-2) var(--ease) both; }
 .bulle.lutin-b { background: rgba(245, 194, 91, 0.1); border: 1px solid rgba(245, 194, 91, 0.2); justify-self: start; border-bottom-left-radius: 4px; }
 .bulle.vous { background: rgba(244, 248, 255, 0.08); justify-self: end; border-bottom-right-radius: 4px; }
 .bulle.provisoire { opacity: 0.6; }
@@ -123,7 +137,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 /* Stepper */
 .etapes { display: flex; gap: 6px; flex-wrap: wrap; }
-.etape { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--texte-doux); border: 1px solid var(--verre-bord); transition: all 0.4s var(--ease); }
+.etape { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--texte-doux); border: 1px solid var(--verre-bord); animation: apparition var(--dur-2) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+.etape.active { animation: etape-pop var(--dur-2) var(--ease) both; }
+@keyframes etape-pop { from { transform: scale(0.92); opacity: 0.6; } to { transform: none; opacity: 1; } }
 .etape.faite { color: var(--neige); border-color: rgba(63, 143, 107, 0.6); background: rgba(31, 77, 58, 0.45); }
 .etape.active { color: #2a1a02; background: var(--or); border-color: var(--or); }
 
@@ -137,7 +153,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .profil .prenom { font-family: var(--font-serif), serif; font-size: 2rem; }
 .profil .meta { color: var(--texte-doux); font-size: 0.9rem; }
 .puces { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.puce { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: rgba(244, 248, 255, 0.08); }
+.puce { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: rgba(244, 248, 255, 0.08); animation: apparition var(--dur-2) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
 .puce.eviter { background: rgba(192, 57, 43, 0.18); }
 
 /* Reasoning */
@@ -147,7 +163,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 /* Ideas */
 .idees { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-.idee { background: rgba(244, 248, 255, 0.05); border: 1px solid var(--verre-bord); border-radius: 18px; padding: 16px; display: grid; gap: 8px; align-content: start; animation: apparition 0.6s var(--ease) both; transition: transform 0.3s var(--ease), border-color 0.3s; }
+.idee { background: rgba(244, 248, 255, 0.05); border: 1px solid var(--verre-bord); border-radius: 18px; padding: 16px; display: grid; gap: 8px; align-content: start; animation: apparition var(--dur-3) var(--ease) both; transition: transform var(--dur-1) var(--ease); }
 .idee:hover { transform: translateY(-3px); border-color: rgba(245, 194, 91, 0.4); }
 .idee.choisie { border-color: var(--or); box-shadow: 0 0 0 1px var(--or), 0 10px 30px rgba(245, 194, 91, 0.15); }
 .idee h3 { font-size: 1.15rem; }
@@ -168,25 +184,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
   background: radial-gradient(circle at 50% 60%, #1d3b5e, var(--nuit));
   box-shadow: inset 0 0 30px rgba(244, 248, 255, 0.25), 0 0 40px rgba(244, 248, 255, 0.08);
 }
-.boule .verre img { width: 100%; height: 100%; object-fit: cover; animation: revele 1.4s var(--ease) both; }
+.boule .verre img { width: 100%; height: 100%; object-fit: cover; animation: revele var(--dur-3) var(--ease) both; }
 .boule .verre::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0.08) 18%, transparent 35%); pointer-events: none; }
 .boule .socle { position: absolute; bottom: 0; left: 30px; width: 160px; height: 60px; border-radius: 10px 10px 18px 18px; background: linear-gradient(180deg, #8b2a20, var(--baie) 40%, #6d1d15); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 14px 30px rgba(0, 0, 0, 0.4); }
 .boule .socle::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 4px; background: var(--or); opacity: 0.85; }
 .flocons-boule span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--neige); opacity: 0.85; animation: tourbillon 3s linear infinite; }
 @keyframes tourbillon { 0% { transform: translate(0, -10px); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translate(var(--dx, 20px), 190px); opacity: 0; } }
-@keyframes revele { from { clip-path: circle(0% at 50% 60%); filter: blur(8px); } to { clip-path: circle(75% at 50% 60%); filter: none; } }
-.poetique { font-family: var(--font-serif), serif; font-style: italic; font-size: 1.2rem; color: rgba(244, 248, 255, 0.85); min-height: 1.6em; animation: fondu 0.6s var(--ease) both; }
+@keyframes revele { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+.poetique { font-family: var(--font-serif), serif; font-style: italic; font-size: 1.2rem; color: rgba(244, 248, 255, 0.85); min-height: 1.6em; animation: fondu var(--dur-3) var(--ease) both; }
 @keyframes fondu { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Prices */
 .graphique { width: 100%; height: auto; display: block; margin: 8px 0 6px; }
-.graphique .ligne-reelle { fill: none; stroke: var(--or); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace 1.6s var(--ease) forwards; }
+.graphique .ligne-reelle { fill: none; stroke: var(--or); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* The line draws left to right: its clip rectangle grows (transform only). */
+.graphique .trace-clip { transform-box: fill-box; transform-origin: left center; animation: trace var(--dur-3) var(--ease) both; }
 .graphique .ligne-demo { fill: none; stroke: rgba(244, 248, 255, 0.55); stroke-width: 1.8; stroke-dasharray: 5 5; }
-.graphique .aire { fill: url(#degrade-or); opacity: 0; animation: fondu 1s 0.6s var(--ease) forwards; }
+.graphique .aire { fill: url(#degrade-or); animation: fondu var(--dur-2) var(--dur-1) var(--ease) both; }
 .graphique .point { fill: var(--nuit); stroke: var(--or); stroke-width: 2; }
 .graphique .axe { fill: var(--texte-doux); font-size: 11px; }
 .graphique .grille { stroke: rgba(244, 248, 255, 0.07); }
-@keyframes trace { to { stroke-dashoffset: 0; } }
+@keyframes trace { from { transform: scaleX(0); } to { transform: none; } }
+.offres tbody tr { animation: apparition var(--dur-2) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
 .legende { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--texte-doux); }
 .legende i { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 6px; border-top: 2.5px solid var(--or); }
 .legende i.demo { border-top: 2px dashed rgba(244, 248, 255, 0.55); }
@@ -205,8 +224,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .compromis { font-size: 0.85rem; color: var(--texte-doux); margin: 12px 0 0; }
 
 /* Offer link to the merchant's site */
-.lien-offre { display: inline-block; margin-top: 6px; font-size: 0.82rem; color: var(--or); text-decoration: none; border-bottom: 1px solid rgba(245, 194, 91, 0.35); transition: border-color 0.25s var(--ease); }
-.lien-offre:hover { border-bottom-color: var(--or); }
+.lien-offre { display: inline-block; margin-top: 6px; font-size: 0.82rem; color: var(--or); text-decoration: none; border-bottom: 1px solid rgba(245, 194, 91, 0.35); transition: opacity var(--dur-1) var(--ease); }
+.lien-offre:hover { border-bottom-color: var(--or); opacity: 0.85; }
 .lien-hote { color: var(--texte-doux); font-size: 0.72rem; margin-left: 6px; white-space: nowrap; }
 .lien-absent { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--texte-doux); font-style: italic; }
 .lien-ligne { margin: 10px 0 14px; }
@@ -217,7 +236,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .carte-traineau { width: 100%; height: auto; display: block; border-radius: 16px; background: radial-gradient(ellipse at 50% 120%, rgba(31, 77, 58, 0.6), transparent 60%), #0a1a2e; border: 1px solid var(--verre-bord); }
 .carte-traineau .chemin { fill: none; stroke: rgba(244, 248, 255, 0.35); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
 .carte-traineau .lieu { fill: var(--neige); font-size: 12px; font-family: var(--font-sans), sans-serif; }
-.traineau { offset-path: path("M60,150 C180,40 320,190 470,90 S640,60 700,120"); offset-rotate: auto; offset-distance: var(--progres, 0%); transition: offset-distance 2.2s var(--ease); }
 .panier-resume { display: flex; gap: 24px; flex-wrap: wrap; margin: 16px 0; }
 .panier-resume div { display: grid; }
 .panier-resume span { font-size: 0.75rem; color: var(--texte-doux); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -233,8 +251,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 .dialogue .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
 
 /* Shimmer for loading */
-.chargement { height: 14px; border-radius: 8px; background: linear-gradient(90deg, rgba(244,248,255,0.05), rgba(244,248,255,0.16), rgba(244,248,255,0.05)); background-size: 200% 100%; animation: miroite 1.4s linear infinite; margin: 8px 0; }
-@keyframes miroite { to { background-position: -200% 0; } }
+.chargement { position: relative; overflow: hidden; height: 14px; border-radius: 8px; background: rgba(244, 248, 255, 0.06); margin: 8px 0; }
+/* Shimmer band that slides across (transform only). */
+.chargement::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(244, 248, 255, 0.14), transparent); transform: translateX(-100%); animation: miroite 1.4s linear infinite; }
+@keyframes miroite { to { transform: translateX(100%); } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
