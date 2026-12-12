@@ -1,10 +1,10 @@
 /*
- * Lutin Vocal du Pôle — tokens de design.
- * Source unique : composants et canvas de neige lisent ces variables.
- * Voir DESIGN.md pour la justification de chaque choix.
+ * Le Lutin Vocal du Pôle: design tokens.
+ * Single source of truth: components and the snow canvas read these variables.
+ * See DESIGN.md for the reasoning behind each choice.
  */
 :root {
-  /* ---------- Couleurs : palette brute ---------- */
+  /* ---------- Colors: raw palette ---------- */
   --night-950: #06111f;
   --night-900: #0b1d33;
   --night-800: #13294a;
@@ -28,7 +28,7 @@
 
   --cream: #f3ead8;
 
-  /* ---------- Couleurs : rôles ---------- */
+  /* ---------- Colors: roles ---------- */
   --color-bg: var(--night-900);
   --color-bg-deep: var(--night-950);
   --color-text: var(--snow-50);
@@ -40,22 +40,28 @@
   --color-success: var(--fir-500);
   --color-focus: var(--gold-300);
 
-  /* Verre dépoli */
+  /* Frosted glass */
   --glass-bg: rgba(244, 248, 255, 0.07);
   --glass-bg-strong: rgba(244, 248, 255, 0.12);
   --glass-border: rgba(244, 248, 255, 0.16);
   --glass-highlight: rgba(244, 248, 255, 0.28);
   --glass-blur: 14px;
 
-  /* Neige (lue par snow.js) */
+  /* Snow (read by snow.ts) */
   --snow-color: var(--snow-50);
 
-  /* ---------- Typographie ---------- */
+  /* Chart series, validated for CVD and contrast on --night-800 */
+  --chart-1: #c98f22; /* readings */
+  --chart-2: #5b9be0; /* demonstration series */
+  --chart-grid: rgba(244, 248, 255, 0.08);
+  --chart-axis: rgba(244, 248, 255, 0.24);
+
+  /* ---------- Typography ---------- */
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Échelle 1,25 sur une base de 16 px */
+  /* 1.25 scale on a 16 px base */
   --text-xs: 0.75rem;    /* 12 */
   --text-sm: 0.875rem;   /* 14 */
   --text-md: 1rem;       /* 16 */
@@ -78,7 +84,7 @@
   --tracking-tight: -0.015em;
   --tracking-eyebrow: 0.16em;
 
-  /* ---------- Espacements (grille de 4 px) ---------- */
+  /* ---------- Spacing (4 px grid) ---------- */
   --space-1: 0.25rem;  /* 4 */
   --space-2: 0.5rem;   /* 8 */
   --space-3: 0.75rem;  /* 12 */
@@ -89,14 +95,14 @@
   --space-8: 4rem;     /* 64 */
   --space-9: 6rem;     /* 96 */
 
-  /* ---------- Rayons ---------- */
+  /* ---------- Radii ---------- */
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  /* ---------- Ombres (teintées nuit) ---------- */
+  /* ---------- Shadows (night-tinted) ---------- */
   --shadow-sm: 0 1px 2px rgba(6, 17, 31, 0.4);
   --shadow-md: 0 6px 18px -6px rgba(6, 17, 31, 0.55);
   --shadow-lg: 0 24px 48px -16px rgba(6, 17, 31, 0.7);
@@ -104,7 +110,7 @@
   --glow-gold: 0 0 0 1px rgba(245, 194, 91, 0.5), 0 0 24px -4px rgba(245, 194, 91, 0.55);
   --focus-ring: 0 0 0 2px var(--night-900), 0 0 0 4px var(--color-focus);
 
-  /* ---------- Mouvement ---------- */
+  /* ---------- Motion ---------- */
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 400ms;

@@ -1,0 +1,89 @@
+/* Screen layouts. Requires tokens.css and components.css. One section per screen. */
+
+/* ============ Shell ============ */
+.shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.shell__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(6, 17, 31, 0.55);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+}
+.shell__brand {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.shell__nav a {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-soft), color var(--duration-base) var(--ease-soft);
+}
+.shell__nav a:hover { background: var(--glass-bg); color: var(--color-text); }
+.shell__nav a[aria-current="page"] { background: var(--gold-500); color: var(--color-on-accent); font-weight: var(--weight-semibold); }
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed rgba(245, 194, 91, 0.45);
+  border-radius: var(--radius-md);
+  background: rgba(201, 149, 47, 0.12);
+  color: var(--gold-300);
+  font-size: var(--text-sm);
+}
+
+.screen {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-9);
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.screen__head { display: grid; gap: var(--space-2); max-width: 44rem; }
+.screen__lead { font-size: var(--text-lg); color: var(--color-text-soft); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.stack { display: grid; gap: var(--space-3); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ============ Design system showcase ============ */
+.ds code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); }
+.ds-cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.ds-swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.ds-swatch { border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; background: var(--night-950); }
+.ds-swatch__chip { height: 56px; }
+.ds-swatch code { display: block; padding: var(--space-2) var(--space-3); }
+.ds-type { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; gap: var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--glass-border); }
+.ds-space { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: var(--space-4); }
+.ds-space div { height: 12px; border-radius: 3px; background: var(--gold-500); }
+.ds-shape { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--radius-md); background: var(--night-800); border: 1px solid var(--glass-border); }

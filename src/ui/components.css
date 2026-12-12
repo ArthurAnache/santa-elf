@@ -1,6 +1,6 @@
-/* Composants de base. Requiert tokens.css (et base.css pour le focus). */
+/* Base components. Requires tokens.css (and base.css for focus). */
 
-/* ============ Bouton ============ */
+/* ============ Button ============ */
 .btn {
   --btn-bg: transparent;
   --btn-fg: var(--color-text);
@@ -49,7 +49,7 @@
 }
 .btn--secondary:hover { --btn-bg: var(--glass-bg-strong); --btn-border: var(--glass-highlight); }
 
-/* « Valider » : grand, vert sapin, liseré or. */
+/* "Valider": large, fir green, gold rim. */
 .btn--validate {
   --btn-bg: linear-gradient(180deg, #276049 0%, var(--fir-500) 100%);
   --btn-fg: var(--snow-50);
@@ -67,7 +67,7 @@
 .btn--validate:hover { box-shadow: var(--shadow-lg), var(--glow-gold); }
 .btn--block { width: 100%; }
 
-/* ============ Carte en verre dépoli ============ */
+/* ============ Frosted glass card ============ */
 .glass-card {
   position: relative;
   padding: var(--space-5);
@@ -81,7 +81,7 @@
   box-shadow: var(--shadow-lg), var(--shadow-inset-highlight);
   color: var(--color-text);
 }
-/* Sans backdrop-filter : fond opaque lisible. */
+/* Without backdrop-filter: readable opaque fill. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-card { background: rgba(19, 41, 74, 0.92); }
 }
@@ -105,7 +105,7 @@
 }
 .glass-card--interactive:hover { transform: translateY(-2px); border-color: var(--glass-highlight); }
 
-/* Mouvement réduit : pas de déplacement, seules les couleurs et ombres changent. */
+/* Reduced motion: no movement, only colors and shadows change. */
 @media (prefers-reduced-motion: reduce) {
   .btn:hover,
   .btn:active,
@@ -114,7 +114,7 @@
   }
 }
 
-/* ============ Badge de confiance ============ */
+/* ============ Confidence badge ============ */
 .badge {
   --badge-fg: var(--snow-200);
   --badge-bg: rgba(244, 248, 255, 0.08);
@@ -153,11 +153,11 @@
   --badge-bg: rgba(192, 57, 43, 0.18);
   --badge-border: rgba(224, 106, 92, 0.4);
 }
-/* La forme du point change aussi, pour ne pas dépendre de la couleur seule. */
+/* The dot shape changes too, so the level never relies on color alone. */
 .badge--medium .badge__dot { border-radius: 2px; }
 .badge--low .badge__dot { border-radius: 0; transform: rotate(45deg) scale(0.85); }
 
-/* ============ Étiquette de source et date de relevé ============ */
+/* ============ Source and reading-date tag ============ */
 .source-tag {
   display: inline-flex;
   align-items: center;

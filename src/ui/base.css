@@ -1,4 +1,4 @@
-/* Base : reset léger, typographie, fond nuit et grain. Requiert tokens.css. */
+/* Base: light reset, typography, night background and grain. Requires tokens.css. */
 *,
 *::before,
 *::after {
@@ -23,7 +23,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Grain léger : bruit SVG en ligne, sans ressource externe. */
+/* Light grain: inline SVG noise, no external resource. */
 body::after {
   content: "";
   position: fixed;
@@ -65,7 +65,7 @@ p { margin: 0; }
   box-shadow: var(--focus-ring);
 }
 
-/* Entrée douce, réutilisable. */
+/* Soft entrance, reusable. */
 @keyframes ui-rise {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }

@@ -1,68 +1,73 @@
-# Design system — Lutin Vocal du Pôle
+# Design system: Le Lutin Vocal du Pôle
 
-Direction : une nuit d'hiver calme, éclairée par des lueurs dorées, avec de la neige qui tombe lentement.
-Les références du moodboard (`references/moodboard/`, hors Git) donnent seulement l'ambiance.
-Aucune mise en page, illustration, typographie propriétaire ou logo n'en est repris.
+Direction: a calm winter night, lit by warm golden glows, with slowly falling snow.
+The moodboard references (`references/moodboard/`, git-ignored) only set the mood.
+No layout, illustration, proprietary typeface or logo is taken from them.
 
-## Ce que j'ai retenu de chaque référence
+## What each reference brought
 
-| # | Référence | Couleur | Typographie | Mouvement |
+| # | Reference | Color | Typography | Motion |
 |---|---|---|---|---|
-| 1 | Nuit étoilée, chalet dans la neige | Dégradé bleu nuit profond, lueur or chaud des fenêtres → fond `night` et accent `gold` | — | Neige fine et lente, lumière qui ne bouge pas |
-| 2 | Lettres sur rayures aquarelle | Rouge baie mat sur vert doux, papier crème | Serif à fort contraste pour les titres | Aucun : la texture papier porte la matière → grain léger |
-| 3 | Ciel poudré au-dessus d'une colline | Bleu poudré désaturé (inspire `snow-400`) | Petit titre sans-serif gras, ferré à gauche | Beaucoup de vide → espacements généreux |
-| 4 | Étoile sur papier rouge froissé | Rouge papier, vert sapin en contrepoint | Mélange serif italique + grotesque → serif display + sans d'interface | Petites étoiles qui scintillent → micro-scintillement |
-| 5 | Bonnet et « ho ho ho » sur crème | Bordeaux sur crème (`cream`, `berry-700`) | Serif display serré + sous-titre en capitales très espacées → style « eyebrow » | Décalage léger des lignes → entrée en douceur |
-| 6 | Texture sombre et brillance diffuse | Brun-noir chaud | — | Grain et bokeh → couche de bruit à très faible opacité |
-| 7 | Boule à neige photographiée | Or chaud flou, blanc cassé | — | Flocons en suspension, reflets du verre → cartes en verre dépoli |
-| 8 | Boule à neige en aplats | Bleu nuit, vert sapin, rouge brique | Serif sobre en petit corps | Flocons ronds de tailles variées → neige en 3 plans de profondeur |
-| 9 | Dégradé vert sombre | Vert sapin profond → surfaces `fir-700` | — | — |
-| 10 | Carte ornée aquarelle | Sauge, rouge et bleu adoucis | Serif à empattements doux | Bordures fines → filets de 1 px translucides |
-| 11 | Carte vintage, lanterne | Kraft, vert et corail → `cream` comme ton chaud secondaire | Script fin (non retenu pour l'interface) | Ruban qui ondule → courbes d'animation souples |
-| 12 | Carte postale ancienne | Crème, vert timbre | Écriture manuscrite + capitales de tampon | Tampon daté → étiquette source / date en capitales espacées et chiffres tabulaires |
+| 1 | Starry night, cabin in the snow | Deep night-blue gradient, warm gold window glow → `night` background, `gold` accent | — | Fine, slow snow; still light |
+| 2 | Letters on watercolor stripes | Matte berry red on soft green, cream paper | High-contrast serif for titles | None: paper texture carries the material → light grain |
+| 3 | Powder sky above a hill | Desaturated powder blue (inspires `snow-400`) | Small bold sans-serif title, left-aligned | Lots of empty space → generous spacing |
+| 4 | Star on crumpled red paper | Paper red, fir green as counterpoint | Italic serif + grotesque mix → serif display + UI sans | Small twinkling stars → micro-twinkle |
+| 5 | Hat and "ho ho ho" on cream | Burgundy on cream (`cream`, `berry-700`) | Tight display serif + widely tracked capitals → "eyebrow" style | Staggered lines → soft entrance |
+| 6 | Dark texture, diffuse glow | Warm brown-black | — | Grain and bokeh → very low-opacity noise layer |
+| 7 | Photographed snow globe | Blurred warm gold, off-white | — | Floating flakes, glass reflections → frosted glass cards |
+| 8 | Flat-illustrated snow globe | Night blue, fir green, brick red | Plain serif at small size | Round flakes of varied sizes → snow on 3 depth layers |
+| 9 | Dark green gradient | Deep fir green → `fir-700` surfaces | — | — |
+| 10 | Ornate watercolor card | Softened sage, red and blue | Soft-serif lettering | Fine borders → 1 px translucent rules |
+| 11 | Vintage card, lantern | Kraft, green and coral → `cream` as secondary warm tone | Fine script (not used in the UI) | Waving ribbon → supple easing curves |
+| 12 | Old postcard | Cream, stamp green | Handwriting + stamp capitals | Dated postmark → source/date tag in tracked capitals and tabular figures |
 
 ## Palette
 
-Couleurs de base imposées, complétées de nuances dérivées :
+The five required base colors, plus derived shades:
 
-| Rôle | Token | Valeur |
+| Role | Token | Value |
 |---|---|---|
-| Nuit (fond) | `--night-900` | `#0b1d33` |
-| Nuit plus profonde | `--night-950` | `#06111f` |
-| Nuit surface | `--night-800` / `--night-700` | `#13294a` / `#1d3a63` |
-| Neige (texte) | `--snow-50` | `#f4f8ff` |
-| Neige atténuée | `--snow-200` / `--snow-400` | `#d8e2f0` / `#9fb0c8` |
-| Or chaud (accent) | `--gold-500` | `#f5c25b` (`300` `#f9d98f`, `700` `#c9952f`) |
-| Rouge baie | `--berry-500` | `#c0392b` (`400` `#e06a5c`, `700` `#8e2a20`) |
-| Vert sapin | `--fir-500` | `#1f4d3a` (`300` `#7cc4a0`, `700` `#143428`) |
-| Crème papier | `--cream` | `#f3ead8` |
+| Night (background) | `--night-900` | `#0b1d33` |
+| Deeper night | `--night-950` | `#06111f` |
+| Night surfaces | `--night-800` / `--night-700` | `#13294a` / `#1d3a63` |
+| Snow (text) | `--snow-50` | `#f4f8ff` |
+| Muted snow | `--snow-200` / `--snow-400` | `#d8e2f0` / `#9fb0c8` |
+| Warm gold (accent) | `--gold-500` | `#f5c25b` (`300` `#f9d98f`, `700` `#c9952f`) |
+| Berry red | `--berry-500` | `#c0392b` (`400` `#e06a5c`, `700` `#8e2a20`) |
+| Fir green | `--fir-500` | `#1f4d3a` (`300` `#7cc4a0`, `700` `#143428`) |
+| Paper cream | `--cream` | `#f3ead8` |
+| Chart series | `--chart-1` / `--chart-2` | `#c98f22` (readings) / `#5b9be0` (demonstration) |
 
-Le texte reste en `snow-50` ou `snow-200` sur le fond nuit. Les nuances claires `berry-400`, `gold-300` et `fir-300` servent au texte des badges, pour un contraste suffisant sur fond sombre.
+Text stays `snow-50` or `snow-200` on night. The light shades `berry-400`, `gold-300` and `fir-300` color
+badge text, for enough contrast on dark. The two chart colors pass the dataviz validator (lightness band,
+chroma, colorblind separation, contrast) on `--night-800`.
 
-## Typographie
+## Typography
 
-- **Titres** : serif élégant, chargé depuis les polices du système (`Iowan Old Style`, `Palatino`, `Georgia`). Aucun appel réseau.
-- **Interface** : sans-serif net (`system-ui`, `Segoe UI`, `Roboto`, `Helvetica Neue`).
-- **Données** (dates, valeurs) : chiffres tabulaires.
-- **Échelle** : base 16 px, rapport 1,25 → 12 · 14 · 16 · 20 · 25 · 31 · 39 · 49 · 61 px. Les deux plus grands niveaux sont fluides (`clamp`).
-- **Eyebrow** : capitales de 12 px, espacement 0,16 em, inspiré des sous-titres en capitales espacées.
+- **Titles**: elegant serif from system fonts (`Iowan Old Style`, `Palatino`, `Georgia`). No network call.
+- **Interface**: clean sans-serif (`system-ui`, `Segoe UI`, `Roboto`, `Helvetica Neue`).
+- **Data** (dates, amounts): tabular figures.
+- **Scale**: 16 px base, 1.25 ratio → 12 · 14 · 16 · 20 · 25 · 31 · 39 · 49 · 61 px; the two largest are fluid (`clamp`).
+- **Eyebrow**: 12 px capitals, 0.16 em tracking.
 
-## Espacements, rayons, ombres
+## Spacing, radii, shadows
 
-- **Espacements** : grille de 4 px → 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96.
-- **Rayons** : 6 (badges) · 12 (boutons) · 20 (cartes) · 28 (grand bouton) · pilule.
-- **Ombres** : ombres longues et douces, teintées nuit (jamais du noir pur), plus un halo or pour l'état actif.
+- **Spacing**: 4 px grid → 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96.
+- **Radii**: 6 (badges) · 12 (buttons) · 20 (cards) · 28 (large button) · pill.
+- **Shadows**: long, soft, night-tinted (never pure black), plus a gold glow for the active state.
 
-## Mouvement
+## Motion
 
-- Durées : 120 ms (retour au survol), 200 ms (transitions), 400 ms (entrées).
-- Courbe : `cubic-bezier(.22,.61,.36,1)`, un ralenti doux.
-- **`prefers-reduced-motion`** : toutes les durées passent à 60 ms, le scintillement et les déplacements sont coupés, et la neige devient une image fixe de quelques flocons (ou se désactive avec `mode: "off"`).
+- Durations: 120 ms (hover feedback), 200 ms (transitions), 400 ms (entrances).
+- Easing: `cubic-bezier(.22,.61,.36,1)`, a soft ease-out.
+- **`prefers-reduced-motion`**: every duration drops to 60 ms, twinkle and movement stop, snow becomes a still
+  frame with fewer flakes (or `mode: "off"` disables it), the sled and chart appear in place.
 
-## Fichiers
+## Files
 
-- `src/ui/tokens.css` — **source unique** des tokens. Le canvas de neige lit ses couleurs depuis ces variables CSS.
-- `src/ui/base.css` — reset, typographie, grain, mouvement réduit.
-- `src/ui/components.css` — bouton, carte en verre dépoli, badge de confiance, étiquette de source.
-- `src/ui/snow.js` — couche de neige en canvas.
-- `src/ui/demo.html` — page de démonstration (`python3 -m http.server`, puis ouvrir `/src/ui/demo.html`).
+- `src/ui/tokens.css`: **single source** of tokens. The snow canvas reads its color from these variables.
+- `src/ui/base.css`: reset, typography, grain, reduced motion.
+- `src/ui/components.css` + `components.tsx`: button, frosted glass card, confidence badge, source tag, snow layer.
+- `src/ui/snow.ts`: snow canvas. `src/ui/snow-context.tsx`: one layer per page, shared mode.
+- `src/ui/screens.css`: screen layouts.
+- `src/app/ecrans/*`: the screens, driven by `src/mocks/` only. `/ecrans/design-system` shows every token.

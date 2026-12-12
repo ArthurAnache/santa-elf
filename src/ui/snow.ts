@@ -1,60 +1,55 @@
-// @ts-check
-/**
- * Couche de neige en canvas, légère.
- *
- * - Un seul canvas fixe, sans interaction (pointer-events: none), masqué aux lecteurs d'écran.
- * - Trois plans de profondeur, dessinés en un seul `fill()` par plan et par image.
- * - Cadence plafonnée (30 i/s par défaut), densité du canvas plafonnée à 1,5.
- * - Pause automatique quand l'onglet est masqué (visibilitychange).
- * - prefers-reduced-motion : en mode "auto", une image fixe de quelques flocons, sans boucle d'animation.
- * - Couleur lue depuis la variable CSS --snow-color (tokens.css).
- */
+// Lightweight snow layer on a canvas.
+//
+// - One fixed canvas, no pointer events, hidden from screen readers.
+// - Three depth layers, each drawn with a single fill() per frame.
+// - Frame rate capped (30 fps by default), canvas pixel ratio capped at 1.5.
+// - Pauses while the tab is hidden (visibilitychange).
+// - prefers-reduced-motion: in "auto" mode, one still frame with fewer flakes, no animation loop.
+// - Color comes from the --snow-color CSS variable (tokens.css).
 
-/**
- * @typedef {"auto" | "on" | "off"} SnowMode
- *  auto : animée, sauf si l'utilisateur préfère réduire les animations (image fixe)
- *  on   : toujours animée
- *  off  : désactivée
- *
- * @typedef {{
- *   target?: HTMLElement,
- *   mode?: SnowMode,
- *   density?: number,
- *   maxFlakes?: number,
- *   fps?: number,
- *   zIndex?: number,
- * }} SnowOptions
- *
- * @typedef {{ x: number, y: number, r: number, speed: number, drift: number, phase: number, freq: number, layer: number }} Flake
- */
+export type SnowMode = "auto" | "on" | "off";
+// auto: animated, unless the user prefers reduced motion (still frame)
+// on:   always animated
+// off:  disabled
+
+export type SnowOptions = {
+  target?: HTMLElement;
+  mode?: SnowMode;
+  density?: number;
+  maxFlakes?: number;
+  fps?: number;
+  zIndex?: number;
+};
+
+export type SnowController = {
+  canvas: HTMLCanvasElement;
+  start(): void;
+  stop(): void;
+  setMode(next: SnowMode): void;
+  readonly mode: SnowMode;
+  readonly running: boolean;
+  destroy(): void;
+};
+
+type Flake = { x: number; y: number; r: number; speed: number; drift: number; phase: number; freq: number; layer: number };
 
 const LAYERS = [
-  // plan lointain → proche
+  // far -> near
   { share: 0.5, radius: [0.6, 1.2], speed: [10, 18], alpha: 0.35 },
   { share: 0.32, radius: [1.1, 1.9], speed: [18, 30], alpha: 0.6 },
   { share: 0.18, radius: [1.8, 2.8], speed: [30, 46], alpha: 0.85 },
-];
+] as const;
 
-/** Nombre de pixels CSS par flocon pour density = 1. */
+/** CSS pixels per flake at density 1. */
 const AREA_PER_FLAKE = 12000;
 const REDUCED_SHARE = 0.3;
 const MAX_DPR = 1.5;
 
-/** @param {number} a @param {number} b */
-const rand = (a, b) => a + Math.random() * (b - a);
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-/**
- * @param {SnowOptions} [options]
- */
-export function createSnow(options = {}) {
-  const {
-    target = document.body,
-    density = 1,
-    maxFlakes = 160,
-    fps = 30,
-    zIndex = 0,
-  } = options;
-  let mode = options.mode ?? "auto";
+export function createSnow(options: SnowOptions = {}): SnowController {
+  const { target = document.body, density = 1, maxFlakes = 160, fps = 30, zIndex = 0 } = options;
+  let mode: SnowMode = options.mode ?? "auto";
 
   const canvas = document.createElement("canvas");
   canvas.className = "snow-layer";
@@ -69,11 +64,11 @@ export function createSnow(options = {}) {
   });
   target.prepend(canvas);
 
-  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d", { alpha: true }));
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) throw new Error("Canvas 2D context unavailable");
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  /** @type {Flake[]} */
-  let flakes = [];
+  let flakes: Flake[] = [];
   let width = 0;
   let height = 0;
   let rafId = 0;
@@ -81,8 +76,7 @@ export function createSnow(options = {}) {
   let lastDraw = 0;
   let destroyed = false;
   const frameInterval = 1000 / Math.max(1, fps);
-  const color =
-    getComputedStyle(document.documentElement).getPropertyValue("--snow-color").trim() || "#f4f8ff";
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--snow-color").trim() || "#f4f8ff";
 
   const isReduced = () => mode === "auto" && reducedQuery.matches;
   const isAnimated = () => mode === "on" || (mode === "auto" && !reducedQuery.matches);
@@ -93,7 +87,7 @@ export function createSnow(options = {}) {
     height = window.innerHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     seed();
   }
 
@@ -118,8 +112,7 @@ export function createSnow(options = {}) {
     });
   }
 
-  /** @param {number} dt secondes */
-  function update(dt) {
+  function update(dt: number) {
     for (const f of flakes) {
       f.phase += f.freq * dt;
       f.y += f.speed * dt;
@@ -134,26 +127,26 @@ export function createSnow(options = {}) {
   }
 
   function draw() {
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = color;
+    const c = ctx!;
+    c.clearRect(0, 0, width, height);
+    c.fillStyle = color;
     for (let layer = 0; layer < LAYERS.length; layer++) {
-      ctx.globalAlpha = LAYERS[layer].alpha;
-      ctx.beginPath();
+      c.globalAlpha = LAYERS[layer].alpha;
+      c.beginPath();
       for (const f of flakes) {
         if (f.layer !== layer) continue;
-        ctx.moveTo(f.x + f.r, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        c.moveTo(f.x + f.r, f.y);
+        c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       }
-      ctx.fill();
+      c.fill();
     }
-    ctx.globalAlpha = 1;
+    c.globalAlpha = 1;
   }
 
-  /** @param {number} now */
-  function frame(now) {
+  function frame(now: number) {
     rafId = requestAnimationFrame(frame);
     if (now - lastDraw < frameInterval) return;
-    // dt plafonné : pas de saut après un ralentissement.
+    // Capped dt: no jump after a slow frame.
     const dt = Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
     lastDraw = now;
@@ -175,10 +168,10 @@ export function createSnow(options = {}) {
     }
     canvas.style.display = "";
     if (!isAnimated()) {
-      draw(); // image fixe
+      draw(); // still frame
       return;
     }
-    if (document.hidden) return; // reprendra à visibilitychange
+    if (document.hidden) return; // resumes on visibilitychange
     lastTime = lastDraw = performance.now();
     rafId = requestAnimationFrame(frame);
   }
@@ -215,7 +208,6 @@ export function createSnow(options = {}) {
     canvas,
     start,
     stop: stopLoop,
-    /** @param {SnowMode} next */
     setMode(next) {
       mode = next;
       seed();
