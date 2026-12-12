@@ -1,6 +1,7 @@
 // Compare quotes (shipping included), check Christmas delivery, pick the best ones.
 
 import type { PriceQuote } from "@/contracts";
+import type { ProductHit } from "./adapters/types";
 import { type IsoDate, diffDays, todayParis } from "@/lib/dates";
 import { addEur, toCents } from "@/lib/money";
 import { type DeliveryCheck, checkDelivery } from "./delivery";
@@ -36,13 +37,43 @@ export function analyzeQuotes(
         dans_budget: budgetMaxEur === undefined || toCents(total) <= toCents(budgetMaxEur),
       };
     })
-    .sort((a, b) => toCents(a.total_eur) - toCents(b.total_eur) || a.delai_jours - b.delai_jours);
+    .sort(rankOffers);
+}
+
+/**
+ * Display order: offers within the budget first, then offers that arrive in time, then the
+ * cheapest total, then the shortest delay. Out-of-budget and late offers stay in the list,
+ * flagged ("hors budget", "trop tard"), so the user sees why they are not proposed.
+ */
+export function rankOffers(a: QuoteAnalysis, b: QuoteAnalysis): number {
+  return (
+    Number(b.dans_budget) - Number(a.dans_budget) ||
+    Number(b.a_temps) - Number(a.a_temps) ||
+    toCents(a.total_eur) - toCents(b.total_eur) ||
+    a.delai_jours - b.delai_jours
+  );
+}
+
+// How many out-of-budget products to show when nothing fits.
+export const OVER_BUDGET_FALLBACK_COUNT = 3;
+
+/**
+ * Nothing fits the budget: show the cheapest products anyway, marked hors_budget.
+ * Uses the indicative price (shipping not known before the quote). A product without an
+ * indicative price is unknown, not cheap: it comes last.
+ */
+export function overBudgetFallback(hits: ProductHit[]): ProductHit[] {
+  const price = (h: ProductHit) => (h.prix_indicatif_eur === undefined ? Infinity : toCents(h.prix_indicatif_eur));
+  return [...hits]
+    .sort((a, b) => price(a) - price(b))
+    .slice(0, OVER_BUDGET_FALLBACK_COUNT)
+    .map((h) => ({ ...h, hors_budget: true }));
 }
 
 export function choose(analyzed: QuoteAnalysis[]): Choice {
   const ok = analyzed.filter((q) => q.a_temps && q.dans_budget);
   if (ok.length === 0) return { moins_cher_a_temps: null, meilleur_compromis: null, raison_compromis: null };
-  const cheapest = ok[0]; // already sorted by total
+  const cheapest = ok[0]; // ok offers share the same flags, so rankOffers left them sorted by total
   const score = (q: QuoteAnalysis) =>
     toCents(q.total_eur) + Math.round(EUR_PER_DAY_EARLIER * 100) * diffDays(cheapest.date_arrivee_estimee, q.date_arrivee_estimee);
   const best = [...ok].sort((a, b) => score(a) - score(b))[0];

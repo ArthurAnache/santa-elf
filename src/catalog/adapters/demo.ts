@@ -3,6 +3,7 @@
 // Never present these values as real prices.
 
 import type { PriceQuote } from "@/contracts";
+import { matchesAll, searchWords } from "../query";
 import { type ProductHit, type SourceAdapter, ownedBy } from "./types";
 
 const ID = "demo";
@@ -34,10 +35,6 @@ const PRODUCTS: DemoProduct[] = [
     offres: [{ vendeur: "Boutique Démo Vert", prix: 39.0, port: 6.5, delai: 3 }] },
 ];
 
-function normalize(s: string) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
-
 export const demoAdapter: SourceAdapter = {
   id: ID,
   nom: DEMO_SOURCE_NOM,
@@ -45,11 +42,9 @@ export const demoAdapter: SourceAdapter = {
   enabled: () => process.env.CATALOG_DEMO !== "0",
 
   async search(query, maxEur) {
-    const words = normalize(query).split(/\s+/).filter((w) => w.length > 2);
-    return PRODUCTS.filter((p) => {
-      const hay = normalize(`${p.titre} ${p.mots.join(" ")}`);
-      return words.some((w) => hay.includes(w));
-    })
+    // Every word must match; searchProducts retries with fewer words when nothing does.
+    const words = searchWords(query);
+    return PRODUCTS.filter((p) => matchesAll(`${p.titre} ${p.mots.join(" ")}`, words))
       .filter((p) => !maxEur || Math.min(...p.offres.map((o) => o.prix)) <= maxEur)
       .map(
         (p): ProductHit => ({

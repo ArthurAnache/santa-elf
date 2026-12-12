@@ -46,6 +46,10 @@ async function ebayGet<T>(path: string, params?: Record<string, string>): Promis
       Authorization: `Bearer ${await appToken()}`,
       "X-EBAY-C-MARKETPLACE-ID": "EBAY_FR",
       "Accept-Language": "fr-FR",
+      // Delivery location: eBay computes shipping cost and maxEstimatedDeliveryDate for it.
+      // Without it, many items come back without a delivery estimate and are skipped.
+      // Country only: a postal code would come from the user, and we do not ask for addresses.
+      "X-EBAY-C-ENDUSERCTX": `contextualLocation=${encodeURIComponent("country=FR")}`,
     },
   });
   if (!res.ok) throw new Error(`eBay ${path}: HTTP ${res.status}`);
