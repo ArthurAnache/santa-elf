@@ -142,3 +142,34 @@ describe("comparer_prix brief", () => {
     expect(priceBriefForModel("x", products(), [{ ...tried("a", offre()), offre: null }])).toMatchObject({ trouve: false });
   });
 });
+
+import { MAX_RESULTS_SHOWN, priceEffectData } from "./priceBrief";
+
+describe("comparer_prix UI effect: search hits with images", () => {
+  it("adds up to 6 full search hits, retained product included, and keeps the prices", () => {
+    const hits = Array.from({ length: 8 }, (_, i) => ({
+      produit_id: `p${i}`,
+      titre: `Produit ${i}`,
+      source_nom: "eBay",
+      image_url: `https://i.example/p${i}.jpg`,
+      ...(i === 1 ? { illustration: "🧸" } : {}),
+    }));
+    const best = tried("p0", offre({ produit_id: "p0" }));
+    best.produit = hits[0];
+    const data = priceEffectData(best, products({ produits: hits }));
+    expect(data.resultats).toHaveLength(MAX_RESULTS_SHOWN);
+    expect(data.resultats[0]).toEqual(hits[0]);
+    expect(data.resultats[1]).toMatchObject({ illustration: "🧸", image_url: "https://i.example/p1.jpg" });
+    expect(data.produit.produit_id).toBe("p0");
+    expect(data.offres).toEqual(best.prix.offres);
+    expect(data.date_arrivee_cible).toBe("2026-12-24");
+  });
+
+  it("sends nothing about images to the model", () => {
+    const hit = { produit_id: "a", titre: "Produit a", source_nom: "eBay", image_url: "https://i.example/a.jpg", illustration: "🎁" };
+    const t = tried("a", offre());
+    t.produit = hit;
+    const out = JSON.stringify(priceBriefForModel("plaid", products({ produits: [hit] }), [t]));
+    expect(out).not.toMatch(/image_url|illustration|i\.example|🎁/);
+  });
+});

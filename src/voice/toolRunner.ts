@@ -5,7 +5,7 @@
 import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
 import type { RecommendEvent } from "@/recommendation/types";
 import { MOCK_REASONING, mockRecipient, mockRecommendation, mockSnowglobeUrl } from "./mocks";
-import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, retainedOffer } from "./priceBrief";
+import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, priceEffectData, retainedOffer } from "./priceBrief";
 
 export type UiEffect =
   | { type: "destinataire"; recipient: Recipient }
@@ -124,7 +124,7 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
       if (isGood(offre)) break;
     }
     const best = pickBest(tried);
-    if (best) emit({ type: "prix", data: { produit: best.produit, ...best.prix } });
+    if (best) emit({ type: "prix", data: priceEffectData(best, products) });
     return { forModel: priceBriefForModel(cadeau, products, tried), mock: false };
   },
 

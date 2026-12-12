@@ -19,7 +19,15 @@ export type Offre = {
 };
 export type OffreRetenue = Offre & { hors_budget: boolean; trop_tard: boolean };
 
-export type Produit = { produit_id: string; titre: string; source_nom: string; hors_budget?: boolean };
+/** A search hit (ProductHit from /api/products); the UI reads the image fields, the model never does. */
+export type Produit = {
+  produit_id: string;
+  titre: string;
+  source_nom: string;
+  hors_budget?: boolean;
+  image_url?: string; // https URL published by the source
+  illustration?: string; // one emoji, fictional demo items only
+};
 export type ProductsResponse = {
   produits: Produit[];
   requete_utilisee: string | null;
@@ -124,4 +132,15 @@ export function priceBriefForModel(sent: string, products: ProductsResponse, tri
     alternative: alt && differs ? { titre: alt.produit.titre, ...brief(alt.offre) } : null,
     nb_offres: best.prix.offres.length,
   };
+}
+
+/** Max search hits shown next to the retained product (images in the UI). */
+export const MAX_RESULTS_SHOWN = 6;
+
+/**
+ * Data of the UI "prix" effect: the retained product, its prices, and the search hits (full ProductHit
+ * objects, retained product included) so the UI can show their pictures. None of this goes to the model.
+ */
+export function priceEffectData(best: Tried, products: ProductsResponse) {
+  return { produit: best.produit, resultats: products.produits.slice(0, MAX_RESULTS_SHOWN), ...best.prix };
 }
