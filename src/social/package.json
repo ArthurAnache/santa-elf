@@ -1,0 +1,12 @@
+{
+  "name": "@santa-elf/social",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "demo": "node demo.ts"
+  }
+}
