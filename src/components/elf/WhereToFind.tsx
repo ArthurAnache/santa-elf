@@ -63,13 +63,17 @@ export function WhereToFind({ cadeau, maxEur }: { cadeau: string; maxEur?: numbe
         <>
           <ul>
             {pages.map((t) => (
-              <li key={t.url}>
-                <Visuel
-                  p={{ produit_id: t.url, titre: t.nom, source_nom: t.source_nom, image_url: t.image_url }}
-                  petit
-                  echec={!!t.image_url && echecs.has(t.image_url)}
-                  onEchec={(url) => setEchecs((s) => new Set(s).add(url))}
-                />
+              <li key={t.url} className={t.image_url && !echecs.has(t.image_url) ? "avec-image" : undefined}>
+                {/* The search rarely gives an image. Without one there is no tile at all: an image
+                    from another site could show a different item. */}
+                {t.image_url && !echecs.has(t.image_url) && (
+                  <Visuel
+                    p={{ produit_id: t.url, titre: t.nom, source_nom: t.source_nom, image_url: t.image_url }}
+                    petit
+                    echec={false}
+                    onEchec={(url) => setEchecs((s) => new Set(s).add(url))}
+                  />
+                )}
                 <span className="infos">
                   <a className="lien-offre" href={t.url} target="_blank" rel="noopener noreferrer">
                     {t.nom} <span aria-hidden="true">↗</span>
