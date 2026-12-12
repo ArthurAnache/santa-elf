@@ -16,6 +16,7 @@
 
 import type { PriceQuote } from "@/contracts";
 import { parseEur } from "@/lib/money";
+import { httpsImageUrl } from "../image";
 import { matchesAll, searchWords } from "../query";
 import { DEMO_SOURCE_NOM } from "./demo";
 import snapshot from "./demoFeed.snapshot.json";
@@ -50,7 +51,7 @@ const FETCH_TIMEOUT_MS = 3000;
 const OFFLINE_RETRY_MS = 5 * 60_000;
 
 /**
- * Offline copy committed in the repo (demoFeed.snapshot.json, only the fields we use). Used when the
+ * Offline copy committed in the repo (demoFeed.snapshot.json, only the fields we use, thumbnail URL included). Used when the
  * live feed fails or is too slow. Its reading date is the snapshot date, never "now", and its
  * source name says it is the offline copy.
  */
@@ -146,7 +147,7 @@ export const demoFeedAdapter: SourceAdapter = {
         (p): ProductHit => ({
           produit_id: `${ID}:${p.id}`,
           titre: p.title,
-          image_url: p.thumbnail,
+          image_url: httpsImageUrl(p.thumbnail),
           prix_indicatif_eur: parseEur(p.price) ?? undefined,
           source_nom: sourceNom(f),
         }),

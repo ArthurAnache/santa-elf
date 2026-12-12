@@ -24,7 +24,7 @@ describe("demo feed offline copy", () => {
     const snap = snapshot as { date_releve_iso: string; products: Record<string, unknown>[] };
     expect(snap.products.length).toBeGreaterThan(100);
     expect(Number.isNaN(Date.parse(snap.date_releve_iso))).toBe(false);
-    const allowed = ["id", "title", "category", "tags", "brand", "price", "shippingInformation", "availabilityStatus"];
+    const allowed = ["id", "title", "category", "tags", "brand", "price", "thumbnail", "shippingInformation", "availabilityStatus"];
     for (const p of snap.products) expect(Object.keys(p).every((k) => allowed.includes(k))).toBe(true);
   });
 

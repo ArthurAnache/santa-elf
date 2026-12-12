@@ -13,6 +13,7 @@ import { RecoCard } from "@/ui/RecoCard";
 import { ConfidenceBadge } from "@/ui/components";
 import { formatDay } from "@/ui/format";
 import { TransitionLink } from "@/ui/transitions";
+import { WhereToFindIt } from "../extras";
 import { SCREEN, Waiting, withIdea } from "../wiring";
 
 const CONFIDENCE_RANK: Record<Proposition["confiance"], number> = { faible: 0, moyenne: 1, elevee: 2 };
@@ -78,6 +79,7 @@ export default function RecommendationsScreen() {
               <span className="reco__check-label">To check</span>
               <p>{p.a_verifier}</p>
             </div>
+            <WhereToFindIt cadeau={p.cadeau} maxEur={r.budget_max_eur} />
             <TransitionLink href={withIdea(SCREEN.prices, p.cadeau)} className="btn btn--primary btn--block reco__compare">
               Compare prices
             </TransitionLink>

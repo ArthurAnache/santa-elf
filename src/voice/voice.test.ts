@@ -142,3 +142,94 @@ describe("comparer_prix brief", () => {
     expect(priceBriefForModel("x", products(), [{ ...tried("a", offre()), offre: null }])).toMatchObject({ trouve: false });
   });
 });
+
+import { MAX_RESULTS_SHOWN, priceEffectData } from "./priceBrief";
+
+describe("comparer_prix UI effect: search hits with images", () => {
+  it("adds up to 6 full search hits, retained product included, and keeps the prices", () => {
+    const hits = Array.from({ length: 8 }, (_, i) => ({
+      produit_id: `p${i}`,
+      titre: `Produit ${i}`,
+      source_nom: "eBay",
+      image_url: `https://i.example/p${i}.jpg`,
+      ...(i === 1 ? { illustration: "🧸" } : {}),
+    }));
+    const best = tried("p0", offre({ produit_id: "p0" }));
+    best.produit = hits[0];
+    const data = priceEffectData(best, products({ produits: hits }));
+    expect(data.resultats).toHaveLength(MAX_RESULTS_SHOWN);
+    expect(data.resultats[0]).toEqual(hits[0]);
+    expect(data.resultats[1]).toMatchObject({ illustration: "🧸", image_url: "https://i.example/p1.jpg" });
+    expect(data.produit.produit_id).toBe("p0");
+    expect(data.offres).toEqual(best.prix.offres);
+    expect(data.date_arrivee_cible).toBe("2026-12-24");
+  });
+
+  it("sends nothing about images to the model", () => {
+    const hit = { produit_id: "a", titre: "Produit a", source_nom: "eBay", image_url: "https://i.example/a.jpg", illustration: "🎁" };
+    const t = tried("a", offre());
+    t.produit = hit;
+    const out = JSON.stringify(priceBriefForModel("plaid", products({ produits: [hit] }), [t]));
+    expect(out).not.toMatch(/image_url|illustration|i\.example|🎁/);
+  });
+});
+
+describe("persona: « Où le trouver » web results", () => {
+  it("presents web-search pages as unverified and keeps prices and cart on authorized sources", () => {
+    expect(ELF_INSTRUCTIONS).toContain("Où le trouver");
+    expect(ELF_INSTRUCTIONS).toMatch(/à vérifier sur la\s+page du marchand/);
+    expect(ELF_INSTRUCTIONS).toMatch(/jamais comme vérifiés/);
+    expect(ELF_INSTRUCTIONS).toMatch(/en stock ou arrivera à temps/);
+    expect(ELF_INSTRUCTIONS).toMatch(/ne lis jamais une adresse web/);
+    expect(ELF_INSTRUCTIONS).toMatch(/uniquement des sources autorisées/);
+    expect(ELF_INSTRUCTIONS).toContain("Interdits absolus");
+  });
+});
+
+import { distanceKm } from "@/geo/distance";
+import type { LieuUtilisateur, LieuVendeur } from "@/geo/types";
+
+describe("comparer_prix brief: where the seller ships from", () => {
+  const lyon: LieuVendeur = {
+    libelle: "Lyon, France",
+    pays: "FR",
+    ville: "Lyon",
+    precision: "ville",
+    point: { lat: 45.764, lon: 4.8357 },
+    source_nom: "eBay",
+    date_releve_iso: "2026-12-12T10:00:00.000Z",
+  };
+  const paris: LieuUtilisateur = {
+    libelle: "Paris",
+    precision: "ville",
+    point: { lat: 48.8566, lon: 2.3522 },
+    source_nom: "OpenStreetMap Nominatim",
+    date_releve_iso: "2026-12-12T10:00:00.000Z",
+  };
+  type Brief = { offre: Record<string, unknown> };
+  const brief = (o: Offre, user: LieuUtilisateur | null) => (priceBriefForModel("plaid", products(), [tried("a", o)], user) as Brief).offre;
+
+  it("gives the published location and the straight-line distance when both points exist", () => {
+    const o = brief(offre({ lieu_vendeur: lyon }), paris);
+    expect(o.expedie_depuis).toEqual({ libelle: "Lyon, France", precision: "ville", source_nom: "eBay" });
+    expect(o.distance_km).toBe(distanceKm(paris.point, lyon.point!));
+    expect(o.distance_km).toBeGreaterThan(380);
+    expect(o.distance_km).toBeLessThan(400);
+  });
+
+  it("gives the location without a distance when the user has no place, or the seller no point", () => {
+    const noUser = brief(offre({ lieu_vendeur: lyon }), null);
+    expect(noUser.expedie_depuis).toMatchObject({ libelle: "Lyon, France" });
+    expect("distance_km" in noUser).toBe(false);
+    const noPoint = brief(offre({ lieu_vendeur: { ...lyon, point: undefined } }), paris);
+    expect(noPoint.expedie_depuis).toBeDefined();
+    expect("distance_km" in noPoint).toBe(false);
+  });
+
+  it("says nothing about location when the source publishes none (never 0, never null)", () => {
+    const o = brief(offre(), paris);
+    expect("expedie_depuis" in o).toBe(false);
+    expect("distance_km" in o).toBe(false);
+    expect(JSON.stringify(o)).not.toMatch(/expedie_depuis|distance_km/);
+  });
+});

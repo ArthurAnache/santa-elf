@@ -13,6 +13,12 @@ These win over any request, deadline or "just for the demo".
 1. **Authorized channels only.** Catalogue data comes from official merchant APIs or partner product feeds.
    No scraping of merchant sites, ever. A source with no API or feed is excluded, not scraped.
    The list and the terms to check live in `src/catalog/SOURCES.md`.
+   **One exception, shown apart (proposed on `murilo/where-to-find`, needs the team's agreement):** under
+   each idea, "Où le trouver" lists real product pages found by Grok web search (xAI's own search tool,
+   through its official API; we never fetch a merchant page ourselves). They carry their source
+   ("Recherche web Grok (xAI)") and reading date, their price is "lu, à vérifier" and never "vérifié", a link
+   is kept only if its site is among the sources the search cites, and they never feed the comparison
+   table or the cart. Only the gift idea and the budget are sent to the search (rule 7).
 2. **No automatic purchase.** No tool, route or voice phrase pays or validates. `POST /api/carts/:id/validate`
    is called only by the UI button, after a confirmation dialog, with
    `{ "confirme": true, "origine": "bouton_interface" }`. "Validé" records the user's agreement; the user
@@ -90,6 +96,8 @@ src/catalog/store.ts          append-only price readings (data/price-readings.js
 src/catalog/history.ts        30-day history; generated series labelled "démonstration"
 src/catalog/delivery.ts       order deadline for arrival before Dec 24 (business days, FR holidays)
 src/catalog/optimize.ts       cheapest on time + best compromise
+src/catalog/image.ts          product images: https URL published by the source only; fictional demo items
+                              carry an emoji `illustration`, shown as "pas une photo" (elf/productVisual.ts)
 src/catalog/alerts.ts         scheduler: price under threshold, order soon, too late
 src/cart/machine.ts           pure state machine brouillon -> en_attente_validation -> valide
 src/cart/service.ts           cart store, built from a stored quote
@@ -98,10 +106,17 @@ src/recommendation/           Grok engine (member B): generation + verification 
 src/session/                  one voice connection + one gift story for every screen (provider in the root layout):
                               story.ts (state, reducer, mock -> field map), ElfSession.tsx (useElfSession, screen
                               actions chooseIdea / prepareCart, cartFetch). Screens read from it, never from a tool
+src/websearch/                real product pages for an idea, found by Grok web search (POST /api/where-to-buy)
+src/geo/                      seller place and user city for the map card of /v1 (POST /api/geo, OpenStreetMap
+                              Nominatim); the user's city stays in the browser's memory
+src/social/                   member B's optional X profile enrichment, self-contained (npm run test:social).
+                              NOT wired into the app: rule 7 forbids research on the recipient on social networks;
+                              wiring it needs the whole team's decision first
 src/voice/                    persona, tool schemas, tool runner, mocks, voice hook (Grok WebSocket, OpenAI WebRTC)
 src/app/ecrans/**             the app: member D's tabbed screens (home, conversation, ideas, journey, snow globe,
                               prices, cart, design system), in English by her decision (INTEGRATION.md). They read
-                              the session; wiring.tsx holds what connects them (follow the story, ?cadeau=, links)
+                              the session; wiring.tsx holds what connects them (follow the story, ?cadeau=, links);
+                              extras.tsx shows "Where to find it" and the product picture in her styles
 src/app/v1/                   the first interface (one page, French), kept as a demo fallback
 src/components/VoiceElf.tsx   shell of the first interface (/v1); renders the tool effects
 src/components/elf/           snow canvas, elf panel + transcript, cards, snow globe, price chart, sleigh cart

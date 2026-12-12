@@ -10,6 +10,7 @@
 //   MOCK_PRODUCT, MOCK_OFFERS, MOCK_CHOICE, MOCK_HISTORY, MOCK_TARGET_DATE -> story.prices
 //   MOCK_CART_RECORD     -> story.cart                                createMockCartFetch -> cartFetch (ElfSession)
 
+import type { ProductHit } from "@/catalog/adapters/types";
 import type { CartRecord } from "@/cart/service";
 import type { PriceHistory } from "@/catalog/history";
 import type { Choice, QuoteAnalysis } from "@/catalog/optimize";
@@ -18,8 +19,19 @@ import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
 import type { UiEffect } from "@/voice/toolRunner";
 
 /** What comparer_prix shows: the GET /api/prices answer plus the product it is about. */
+/**
+ * A search hit as a screen shows it (ProductHit from /api/products, sent by the comparer_prix effect).
+ * image_url: an https URL published by the source. illustration: one emoji, set only on fictional
+ * demo items; it is not a photo and the screens say so.
+ */
+export type ShownProduct = Pick<ProductHit, "produit_id" | "titre"> & Partial<Pick<ProductHit, "source_nom" | "image_url" | "illustration" | "hors_budget">>;
+
 export type PriceView = {
-  produit: { produit_id: string; titre: string; source_nom?: string };
+  produit: ShownProduct;
+  /** Up to 6 hits of the same search, the retained product included. */
+  resultats?: ShownProduct[];
+  /** The offer the server retained (retainedOffer in src/catalog/optimize.ts). */
+  offre_retenue?: QuoteAnalysis | null;
   date_arrivee_cible: string; // YYYY-MM-DD
   offres: QuoteAnalysis[];
   choix: Choice;

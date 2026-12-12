@@ -4,8 +4,9 @@
 
 import type { Recipient, Recommendation, VoiceToolName } from "@/contracts";
 import type { RecommendEvent } from "@/recommendation/types";
+import { getUserPlace } from "@/geo/userPlace";
 import { MOCK_REASONING, mockRecipient, mockRecommendation, mockSnowglobeUrl } from "./mocks";
-import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, retainedOffer } from "./priceBrief";
+import { MAX_PRODUCTS_TRIED, type PricesResponse, type ProductsResponse, type Tried, isGood, pickBest, priceBriefForModel, priceEffectData, retainedOffer } from "./priceBrief";
 
 export type UiEffect =
   | { type: "destinataire"; recipient: Recipient }
@@ -126,8 +127,8 @@ const handlers: Record<VoiceToolName, (a: Args, emit: Emit) => Promise<ToolResul
     const best = pickBest(tried);
     // recherche: the screen says when the product comes from a broadened search (the elf says it too).
     const recherche = { demande: cadeau, elargie: products.requete_elargie ?? false, mots_retires: products.mots_retires ?? [] };
-    if (best) emit({ type: "prix", data: { produit: best.produit, ...best.prix, recherche } });
-    return { forModel: priceBriefForModel(cadeau, products, tried), mock: false };
+    if (best) emit({ type: "prix", data: { ...priceEffectData(best, products), recherche } });
+    return { forModel: priceBriefForModel(cadeau, products, tried, getUserPlace()), mock: false };
   },
 
   async generer_boule_a_neige(a, emit) {

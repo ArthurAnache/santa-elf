@@ -13,6 +13,7 @@ import { Button, SourceTag } from "@/ui/components";
 import { formatDay } from "@/ui/format";
 import { PriceHistoryChart } from "@/ui/PriceHistoryChart";
 import { TransitionLink, useTransitionNavigate } from "@/ui/transitions";
+import { ProductPicture } from "../extras";
 import { MerchantLink, SCREEN, Waiting, isDemoSource, useIdeaFromUrl } from "../wiring";
 
 // JSON loses object identity: an offer is recognised by what names it.
@@ -65,6 +66,7 @@ export default function PricesScreen() {
         <span className="eyebrow">Price comparison</span>
         <h1>{prices.produit.titre}</h1>
         <p className="screen__lead">Shipping included, arriving before {formatDay(prices.date_arrivee_cible)}.</p>
+        <ProductPicture produit={prices.produit} />
       </header>
 
       {prices.recherche?.elargie && (
@@ -106,6 +108,8 @@ export default function PricesScreen() {
                   <p className="offer__detail">
                     {formatEur(o.prix_eur)} + {formatEur(o.frais_livraison_eur)} shipping · {o.delai_jours} business days
                   </p>
+                  {/* Only when the source publishes where the item ships from (the demo sources do not). */}
+                  {o.lieu_vendeur && <p className="offer__detail">Ships from {o.lieu_vendeur.libelle} (published by {o.lieu_vendeur.source_nom})</p>}
                   <p className="offer__detail"><MerchantLink url={o.url_offre} vendeur={o.vendeur} /></p>
                 </div>
                 <div className="offer__side">

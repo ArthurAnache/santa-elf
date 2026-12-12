@@ -3,9 +3,12 @@
 // programme accepted us; their feed terms apply (display, freshness, deep links).
 // Columns used: aw_product_id, aw_deep_link, product_name, merchant_name, search_price,
 // delivery_cost, delivery_time, ean, merchant_image_url, currency, in_stock.
+// No seller location: the standard Awin feed has no "ships from" column, so Awin offers carry no
+// lieu_vendeur (never guessed from the merchant name).
 
 import { parseCsv } from "@/lib/csv";
 import { parseEur } from "@/lib/money";
+import { httpsImageUrl } from "../image";
 import { matchesAll, searchWords } from "../query";
 import { type ProductHit, type SourceAdapter, type SourcedQuote, eanOf, offerUrl, ownedBy, productIdFor } from "./types";
 
@@ -81,7 +84,7 @@ export const awinAdapter: SourceAdapter = {
         (r): ProductHit => ({
           produit_id: idOf(r),
           titre: r.product_name,
-          image_url: r.merchant_image_url || undefined,
+          image_url: httpsImageUrl(r.merchant_image_url),
           prix_indicatif_eur: parseEur(r.search_price) ?? undefined,
           source_nom: `Awin – ${r.merchant_name}`,
         }),

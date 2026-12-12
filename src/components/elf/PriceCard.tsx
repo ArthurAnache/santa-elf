@@ -1,9 +1,11 @@
 "use client";
-// Price comparison: animated 30-day chart + offers. Every offer shows its source and
-// reading date. Generated history is drawn dashed and labelled "démonstration".
+// Price comparison: product visual + search hits, animated 30-day chart + offers. Every offer
+// shows its source and reading date. Generated history is drawn dashed and labelled "démonstration".
 
-import type { PointHistorique, PrixData } from "./types";
+import { useState } from "react";
 import { OfferLink } from "./OfferLink";
+import { productVisual } from "./productVisual";
+import type { PointHistorique, PrixData, ProduitVu } from "./types";
 import { eur, jour, releve } from "./types";
 
 const W = 640;
@@ -59,7 +61,31 @@ function Chart({ h }: { h: PrixData["historique"] }) {
   );
 }
 
+/**
+ * The square visual of a product: the source's image, the demo illustration or a neutral tile.
+ * Fixed size (CSS), so the card does not jump while an image loads. No referrer is sent to the
+ * image host. When the image fails to load, onEchec lets the card show the neutral tile instead.
+ */
+export function Visuel({ p, petit, echec, onEchec }: { p: ProduitVu; petit?: boolean; echec: boolean; onEchec: (url: string) => void }) {
+  const v = productVisual(p, echec);
+  return (
+    <span className={`visuel${petit ? " petit" : ""}`}>
+      {v.type === "image" && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote hosts vary by source; no next/image config
+        <img src={v.url} alt={p.titre} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => onEchec(v.url)} />
+      )}
+      {v.type === "illustration" && <span className="emoji" role="img" aria-label={`Illustration : ${p.titre}`}>{v.emoji}</span>}
+      {v.type === "aucun" && <span className="vide" aria-hidden="true">sans image</span>}
+    </span>
+  );
+}
+
 export function PriceCard({ data, loading }: { data: PrixData | null; loading: boolean }) {
+  // Image URLs that failed to load: their tile falls back to the neutral one.
+  const [echecs, setEchecs] = useState<ReadonlySet<string>>(new Set());
+  const onEchec = (url: string) => setEchecs((s) => new Set(s).add(url));
+  const enEchec = (p: ProduitVu) => !!p.image_url && echecs.has(p.image_url);
+
   if (!data) {
     return (
       <section className="carte" aria-label="Prix" aria-busy={loading}>
@@ -83,8 +109,36 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
   return (
     <section className="carte" aria-label="Prix">
       <span className="etiquette">Comparaison des prix · livraison comprise</span>
-      <h2>{data.produit.titre}</h2>
-      <p className="sous-titre">Arrivée visée : avant le {jour(data.date_arrivee_cible)}</p>
+      <div className="produit-entete">
+        <Visuel p={data.produit} echec={enEchec(data.produit)} onEchec={onEchec} />
+        <div>
+          <h2>{data.produit.titre}</h2>
+          <p className="sous-titre">Arrivée visée : avant le {jour(data.date_arrivee_cible)}</p>
+          <p className="legende-visuel">{productVisual(data.produit, enEchec(data.produit)).legende}</p>
+        </div>
+      </div>
+
+      {data.resultats && data.resultats.length > 1 && (
+        <div className="resultats">
+          <span className="etiquette">Résultats de la recherche</span>
+          <ul>
+            {data.resultats.map((r) => {
+              const retenu = r.produit_id === data.produit.produit_id;
+              return (
+                <li key={r.produit_id} className={retenu ? "retenu" : undefined}>
+                  <Visuel p={r} petit echec={enEchec(r)} onEchec={onEchec} />
+                  <span className="nom">{r.titre}</span>
+                  <span className="source">{productVisual(r, enEchec(r)).legende}</span>
+                  <span>
+                    {retenu && <span className="tag or">comparé ci-dessous</span>}
+                    {r.hors_budget && <span className="tag ko">hors budget</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <Chart h={data.historique} />
       <div className="legende">

@@ -1,10 +1,17 @@
 import type { PriceQuote } from "@/contracts";
+import type { LieuVendeur } from "@/geo/types";
 
 /** A product found by a search, before any price comparison. */
 export type ProductHit = {
   produit_id: string; // "ean:<gtin>" when the GTIN is known, else "<adapter>:<native id>"
   titre: string;
+  /** https URL of a product photo published by the source (see src/catalog/image.ts). */
   image_url?: string;
+  /**
+   * One emoji standing for a FICTIONAL demo item: not a photo. Only demo sources set it; a real
+   * source never does (its product shows its own image_url, or nothing).
+   */
+  illustration?: string;
   prix_indicatif_eur?: number;
   source_nom: string;
   /** Set by searchProducts when nothing fits the budget and the cheapest hits are shown anyway. */
@@ -12,12 +19,15 @@ export type ProductHit = {
 };
 
 /**
- * A quote plus the link to the offer on the merchant's site. Not in contracts.ts yet:
- * `url_offre` is an extra, optional field, so PriceQuote consumers keep working.
- * It is set only when the source gives a link. A source with no merchant page (the demonstration
- * sources) leaves it out: we never build or guess a link.
+ * A quote as the catalogue carries it: the contract's PriceQuote plus two extra, optional fields
+ * (not in contracts.ts yet), so PriceQuote consumers keep working.
+ * - `url_offre`: the link to the offer on the merchant's site. Set only when the source gives a
+ *   link. A source with no merchant page (the demonstration sources) leaves it out: we never
+ *   build or guess a link.
+ * - `lieu_vendeur`: where the seller ships from, when the source publishes it. ABSENT (not null)
+ *   when the source publishes no location: never invented (rule 6).
  */
-export type SourcedQuote = PriceQuote & { url_offre?: string };
+export type SourcedQuote = PriceQuote & { url_offre?: string; lieu_vendeur?: LieuVendeur };
 
 /** The link as given by the source, kept only if it is a plain http(s) URL. */
 export function offerUrl(raw: string | null | undefined): string | undefined {
