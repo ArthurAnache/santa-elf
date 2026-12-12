@@ -1,6 +1,7 @@
 "use client";
 
 import type { Recipient, Recommendation } from "@/contracts";
+import { IdeaVisual } from "./IdeaVisual";
 import { eur, jour } from "./types";
 
 export function RecipientCard({ r }: { r: Recipient }) {
@@ -43,6 +44,7 @@ export function IdeasCard({ reco, chosen, loading }: { reco: Recommendation | nu
           <div className="idees">
             {reco.propositions.map((p, i) => (
               <article key={p.cadeau} className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""}`} style={{ animationDelay: `${i * 120}ms` }}>
+                <IdeaVisual cadeau={p.cadeau} categorie={p.categorie} eager={i === 0} />
                 <span className={`confiance ${p.confiance}`}>confiance {p.confiance}</span>
                 <h3>{p.cadeau}</h3>
                 <span className="prix">≈ {eur(p.prix_estime_eur)}</span>

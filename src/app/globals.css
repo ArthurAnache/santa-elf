@@ -60,7 +60,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
 
 /* Layout */
 .layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  /* One column: a sticky elf panel would cover the cards (prices, sources, Valider). */
+  .lutin { position: static; }
+}
 .colonne { display: grid; gap: 20px; }
 
 /* Frosted glass card */
@@ -238,3 +242,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--or); outline-of
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .graphique .ligne-reelle { stroke-dashoffset: 0; }
 }
+
+/* Idea visual (member D): merchant photo with its source and reading date, or the category artwork. */
+.idee-visuel { margin: 0 0 4px; display: grid; gap: 6px; }
+.idee-cadre { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--nuit-2); outline: 1px solid rgba(245, 194, 91, 0.28); outline-offset: -1px; }
+.idee-cadre img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.idee-photo .idee-cadre { background: #fff; }
+.idee-photo .idee-cadre img { object-fit: contain; }
+.idee-source { font-size: 0.72rem; color: var(--texte-doux); line-height: 1.35; }
