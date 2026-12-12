@@ -69,3 +69,15 @@ developer.etsy.com/documentation, walmart.io/apidocs/affiliates/quickstart, deve
 developers.cj.com, affiliate-program.amazon.com/help/operating/policies, partners.target.com/faqs,
 developers.google.com/shopping-content/guides/sunset, api.bol.com/marketing/docs/catalog-api,
 viglink-developer-center.readme.io.
+
+## Product images
+
+One rule (`src/catalog/image.ts`): an image is shown only when the source publishes an https URL; anything
+else is dropped. Fictional demo items show an emoji `illustration` instead, never a photo.
+
+- eBay Browse API: `image.imageUrl` is eBay-hosted. The eBay API License Agreement lets an app display eBay
+  content it received, with the item shown as an eBay listing and a link back to it; images must not be
+  altered or kept beyond the data-freshness rules. Not verified on the current official page today.
+- Awin feed: `merchant_image_url` (or `aw_image_url`) is published for display by publishers; each
+  advertiser's programme terms may restrict use (ex. no editing, link to the product). Not verified.
+- DummyJSON (demo): public test images, fictional products. The offline snapshot keeps the thumbnail URL.

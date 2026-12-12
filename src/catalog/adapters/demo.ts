@@ -11,53 +11,54 @@ export const DEMO_SOURCE_NOM = "Démonstration (données fictives)";
 
 type DemoProduct = {
   id: string;
+  illustration: string; // emoji for this fictional item, not a photo
   titre: string;
   mots: string[];
   offres: { vendeur: string; prix: number; port: number; delai: number }[];
 };
 
 const PRODUCTS: DemoProduct[] = [
-  { id: "telescope", titre: "Télescope d'initiation 70 mm", mots: ["telescope", "astronomie", "etoiles", "espace"],
+  { id: "telescope", illustration: "🔭", titre: "Télescope d'initiation 70 mm", mots: ["telescope", "astronomie", "etoiles", "espace"],
     offres: [{ vendeur: "Boutique Démo Étoile", prix: 89.9, port: 4.99, delai: 3 }, { vendeur: "Boutique Démo Nord", prix: 84.5, port: 9.9, delai: 6 }] },
-  { id: "kit-aquarelle", titre: "Coffret aquarelle 36 couleurs", mots: ["aquarelle", "peinture", "dessin", "art"],
+  { id: "kit-aquarelle", illustration: "🎨", titre: "Coffret aquarelle 36 couleurs", mots: ["aquarelle", "peinture", "dessin", "art"],
     offres: [{ vendeur: "Boutique Démo Atelier", prix: 34.9, port: 3.5, delai: 2 }, { vendeur: "Boutique Démo Nord", prix: 31.0, port: 5.9, delai: 8 }] },
-  { id: "casque-audio", titre: "Casque audio sans fil", mots: ["casque", "musique", "audio"],
+  { id: "casque-audio", illustration: "🎧", titre: "Casque audio sans fil", mots: ["casque", "musique", "audio"],
     offres: [{ vendeur: "Boutique Démo Son", prix: 79.0, port: 0, delai: 4 }, { vendeur: "Boutique Démo Étoile", prix: 74.99, port: 6.99, delai: 9 }] },
-  { id: "jeu-societe", titre: "Jeu de société coopératif", mots: ["jeu", "societe", "famille", "plateau"],
+  { id: "jeu-societe", illustration: "🎲", titre: "Jeu de société coopératif", mots: ["jeu", "societe", "famille", "plateau"],
     offres: [{ vendeur: "Boutique Démo Ludo", prix: 29.9, port: 4.9, delai: 3 }, { vendeur: "Boutique Démo Nord", prix: 27.5, port: 4.9, delai: 5 }] },
-  { id: "livre-cuisine", titre: "Livre de cuisine du monde", mots: ["cuisine", "livre", "recettes"],
+  { id: "livre-cuisine", illustration: "📖", titre: "Livre de cuisine du monde", mots: ["cuisine", "livre", "recettes"],
     offres: [{ vendeur: "Boutique Démo Lettres", prix: 24.9, port: 0, delai: 2 }] },
-  { id: "plaid", titre: "Plaid en laine tricotée", mots: ["plaid", "maison", "cocooning", "laine"],
+  { id: "plaid", illustration: "🧶", titre: "Plaid en laine tricotée", mots: ["plaid", "maison", "cocooning", "laine"],
     offres: [{ vendeur: "Boutique Démo Maison", prix: 45.0, port: 5.0, delai: 5 }, { vendeur: "Boutique Démo Nord", prix: 39.9, port: 7.9, delai: 12 }] },
-  { id: "drone-mini", titre: "Mini drone avec caméra", mots: ["drone", "camera", "tech", "gadget"],
+  { id: "drone-mini", illustration: "🚁", titre: "Mini drone avec caméra", mots: ["drone", "camera", "tech", "gadget"],
     offres: [{ vendeur: "Boutique Démo Tech", prix: 59.9, port: 4.9, delai: 4 }] },
-  { id: "kit-jardin", titre: "Kit potager d'intérieur", mots: ["jardin", "plantes", "potager", "jardinage"],
+  { id: "kit-jardin", illustration: "🪴", titre: "Kit potager d'intérieur", mots: ["jardin", "plantes", "potager", "jardinage"],
     offres: [{ vendeur: "Boutique Démo Vert", prix: 39.0, port: 6.5, delai: 3 }] },
   // Common gift ideas missing from the DummyJSON feed (see demoFeed.ts). Keywords in French and
   // English; query.ts also maps French <-> English words.
-  { id: "bougie", titre: "Bougie parfumée à la cannelle", mots: ["bougie", "candle", "parfumee", "scented", "maison", "home"],
+  { id: "bougie", illustration: "🕯️", titre: "Bougie parfumée à la cannelle", mots: ["bougie", "candle", "parfumee", "scented", "maison", "home"],
     offres: [{ vendeur: "Boutique Démo Maison", prix: 19.9, port: 4.5, delai: 3 }, { vendeur: "Boutique Démo Nord", prix: 17.5, port: 5.9, delai: 7 }] },
-  { id: "chocolat", titre: "Coffret de chocolats artisanaux", mots: ["chocolat", "chocolate", "gourmandise", "coffret", "box"],
+  { id: "chocolat", illustration: "🍫", titre: "Coffret de chocolats artisanaux", mots: ["chocolat", "chocolate", "gourmandise", "coffret", "box"],
     offres: [{ vendeur: "Boutique Démo Gourmet", prix: 29.0, port: 5.9, delai: 2 }, { vendeur: "Boutique Démo Nord", prix: 26.5, port: 6.9, delai: 6 }] },
-  { id: "lego", titre: "Boîte de briques de construction LEGO® Creator", mots: ["lego", "briques", "bricks", "construction", "jouet", "toy"],
+  { id: "lego", illustration: "🧱", titre: "Boîte de briques de construction LEGO® Creator", mots: ["lego", "briques", "bricks", "construction", "jouet", "toy"],
     offres: [{ vendeur: "Boutique Démo Ludo", prix: 49.99, port: 0, delai: 3 }, { vendeur: "Boutique Démo Étoile", prix: 46.9, port: 5.99, delai: 8 }] },
-  { id: "peluche", titre: "Peluche ours polaire", mots: ["peluche", "plush", "teddy", "ours", "bear", "jouet", "toy", "enfant", "kids"],
+  { id: "peluche", illustration: "🧸", titre: "Peluche ours polaire", mots: ["peluche", "plush", "teddy", "ours", "bear", "jouet", "toy", "enfant", "kids"],
     offres: [{ vendeur: "Boutique Démo Ludo", prix: 24.9, port: 3.9, delai: 2 }] },
-  { id: "puzzle", titre: "Puzzle 1000 pièces paysage d'hiver", mots: ["puzzle", "jigsaw", "jeu", "game", "famille", "family"],
+  { id: "puzzle", illustration: "🧩", titre: "Puzzle 1000 pièces paysage d'hiver", mots: ["puzzle", "jigsaw", "jeu", "game", "famille", "family"],
     offres: [{ vendeur: "Boutique Démo Ludo", prix: 21.9, port: 4.9, delai: 3 }, { vendeur: "Boutique Démo Lettres", prix: 19.9, port: 4.9, delai: 9 }] },
-  { id: "roman", titre: "Roman illustré de Noël", mots: ["livre", "book", "roman", "novel", "lecture", "reading"],
+  { id: "roman", illustration: "📚", titre: "Roman illustré de Noël", mots: ["livre", "book", "roman", "novel", "lecture", "reading"],
     offres: [{ vendeur: "Boutique Démo Lettres", prix: 18.5, port: 0, delai: 2 }] },
-  { id: "the", titre: "Coffret de thés du monde", mots: ["the", "tea", "infusion", "coffret", "box", "gourmandise"],
+  { id: "the", illustration: "🍵", titre: "Coffret de thés du monde", mots: ["the", "tea", "infusion", "coffret", "box", "gourmandise"],
     offres: [{ vendeur: "Boutique Démo Gourmet", prix: 27.9, port: 4.9, delai: 3 }] },
-  { id: "cafe", titre: "Coffret café en grains", mots: ["cafe", "coffee", "grains", "beans", "coffret"],
+  { id: "cafe", illustration: "☕", titre: "Coffret café en grains", mots: ["cafe", "coffee", "grains", "beans", "coffret"],
     offres: [{ vendeur: "Boutique Démo Gourmet", prix: 32.0, port: 4.9, delai: 4 }] },
-  { id: "tasse", titre: "Tasse en céramique faite main", mots: ["tasse", "mug", "ceramique", "ceramic", "cafe", "the"],
+  { id: "tasse", illustration: "🫖", titre: "Tasse en céramique faite main", mots: ["tasse", "mug", "ceramique", "ceramic", "cafe", "the"],
     offres: [{ vendeur: "Boutique Démo Atelier", prix: 16.0, port: 4.5, delai: 4 }] },
-  { id: "echarpe", titre: "Écharpe en laine mérinos", mots: ["echarpe", "scarf", "laine", "wool", "hiver", "winter"],
+  { id: "echarpe", illustration: "🧣", titre: "Écharpe en laine mérinos", mots: ["echarpe", "scarf", "laine", "wool", "hiver", "winter"],
     offres: [{ vendeur: "Boutique Démo Maison", prix: 39.0, port: 4.9, delai: 4 }, { vendeur: "Boutique Démo Nord", prix: 35.0, port: 6.9, delai: 10 }] },
-  { id: "carnet", titre: "Carnet de voyage en cuir", mots: ["carnet", "notebook", "journal", "voyage", "travel", "cuir", "leather"],
+  { id: "carnet", illustration: "📓", titre: "Carnet de voyage en cuir", mots: ["carnet", "notebook", "journal", "voyage", "travel", "cuir", "leather"],
     offres: [{ vendeur: "Boutique Démo Lettres", prix: 22.0, port: 3.5, delai: 3 }] },
-  { id: "portefeuille", titre: "Portefeuille en cuir", mots: ["portefeuille", "wallet", "cuir", "leather", "homme", "men"],
+  { id: "portefeuille", illustration: "👛", titre: "Portefeuille en cuir", mots: ["portefeuille", "wallet", "cuir", "leather", "homme", "men"],
     offres: [{ vendeur: "Boutique Démo Maison", prix: 35.0, port: 4.9, delai: 4 }] },
 ];
 
@@ -77,6 +78,7 @@ export const demoAdapter: SourceAdapter = {
           produit_id: `${ID}:${p.id}`,
           titre: p.titre,
           prix_indicatif_eur: Math.min(...p.offres.map((o) => o.prix)),
+          illustration: p.illustration,
           source_nom: DEMO_SOURCE_NOM,
         }),
       );

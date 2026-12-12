@@ -4,7 +4,13 @@ import type { PriceQuote } from "@/contracts";
 export type ProductHit = {
   produit_id: string; // "ean:<gtin>" when the GTIN is known, else "<adapter>:<native id>"
   titre: string;
+  /** https URL of a product photo published by the source (see src/catalog/image.ts). */
   image_url?: string;
+  /**
+   * One emoji standing for a FICTIONAL demo item: not a photo. Only demo sources set it; a real
+   * source never does (its product shows its own image_url, or nothing).
+   */
+  illustration?: string;
   prix_indicatif_eur?: number;
   source_nom: string;
   /** Set by searchProducts when nothing fits the budget and the cheapest hits are shown anyway. */

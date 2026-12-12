@@ -5,6 +5,7 @@
 import type { PriceQuote } from "@/contracts";
 import { businessDaysBetween, todayParis } from "@/lib/dates";
 import { parseEur } from "@/lib/money";
+import { httpsImageUrl } from "../image";
 import { type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
 
 const ID = "ebay";
@@ -116,7 +117,7 @@ export const ebayAdapter: SourceAdapter = {
       (s): ProductHit => ({
         produit_id: productIdFor(ID, s.itemId, s.gtin),
         titre: s.title,
-        image_url: s.image?.imageUrl,
+        image_url: httpsImageUrl(s.image?.imageUrl),
         prix_indicatif_eur: eur(s.price) ?? undefined,
         source_nom: NOM,
       }),

@@ -7,6 +7,7 @@
 import type { PriceQuote } from "@/contracts";
 import { parseCsv } from "@/lib/csv";
 import { parseEur } from "@/lib/money";
+import { httpsImageUrl } from "../image";
 import { matchesAll, searchWords } from "../query";
 import { type ProductHit, type SourceAdapter, eanOf, ownedBy, productIdFor } from "./types";
 
@@ -80,7 +81,7 @@ export const awinAdapter: SourceAdapter = {
         (r): ProductHit => ({
           produit_id: idOf(r),
           titre: r.product_name,
-          image_url: r.merchant_image_url || undefined,
+          image_url: httpsImageUrl(r.merchant_image_url),
           prix_indicatif_eur: parseEur(r.search_price) ?? undefined,
           source_nom: `Awin – ${r.merchant_name}`,
         }),
