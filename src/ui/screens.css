@@ -289,3 +289,69 @@
   .globe__flake { animation: none; }
   .globe__result { animation-name: ui-fade; }
 }
+
+/* ============ Price chart ============ */
+.chart { margin: var(--space-4) 0 0; display: grid; gap: var(--space-3); }
+.chart__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.chart__legend { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-4); font-size: var(--text-sm); color: var(--color-text-soft); }
+.chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chart__swatch { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--chart-1); }
+.chart__swatch--demonstration { border-top: 2px dashed var(--chart-2); }
+.chart__toggle { min-height: 36px; padding: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+.chart__plot { position: relative; }
+.chart__plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart__grid { stroke: var(--chart-grid); }
+.chart__axis { stroke: var(--chart-axis); }
+.chart__tick { fill: var(--color-text-muted); font: 12px var(--font-sans); font-variant-numeric: tabular-nums; }
+.chart__end { fill: var(--color-text-soft); font: var(--weight-semibold) 12px var(--font-sans); }
+.chart__line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart__line--reel { stroke: var(--chart-1); }
+.chart__line--demonstration { stroke: var(--chart-2); stroke-dasharray: 0.012 0.008; }
+.chart__line--reel.chart__line--draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chart-draw 1.4s var(--ease-out) 0.2s forwards; }
+.chart__line--demonstration.chart__line--draw { animation: chart-fade 1.2s var(--ease-soft) both; }
+.chart__dot { fill: var(--chart-1); stroke: var(--night-800); stroke-width: 2; }
+.chart__cross { stroke: var(--chart-axis); stroke-dasharray: 3 3; }
+.chart__hover { stroke: var(--night-800); stroke-width: 2; }
+.chart__hover--reel { fill: var(--chart-1); }
+.chart__hover--demonstration { fill: var(--chart-2); }
+@keyframes chart-draw { to { stroke-dashoffset: 0; } }
+@keyframes chart-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.chart__tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  min-width: 220px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: rgba(6, 17, 31, 0.92);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+  pointer-events: none;
+  display: grid;
+  gap: var(--space-2);
+}
+.chart__tip-day { font-weight: var(--weight-semibold); }
+.chart__tip-row { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-2); align-items: baseline; }
+.chart__tip-src { font-size: var(--text-xs); color: var(--color-text-muted); }
+.chart__note { font-size: var(--text-xs); color: var(--gold-300); }
+
+.chart__table-wrap { max-height: 320px; overflow: auto; border-radius: var(--radius-md); border: 1px solid var(--glass-border); }
+.chart__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.chart__table th, .chart__table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--glass-border); }
+.chart__table th { position: sticky; top: 0; background: var(--night-800); color: var(--color-text-muted); font-weight: var(--weight-semibold); }
+.chart__table .num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ============ Offers ============ */
+.offers { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.offer { display: flex; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap; }
+.offer--chosen { border-color: rgba(245, 194, 91, 0.6); box-shadow: var(--shadow-lg), var(--glow-gold); }
+.offer__main, .offer__side { display: grid; gap: var(--space-2); align-content: start; }
+.offer__side { justify-items: end; text-align: right; }
+.offer__seller { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-weight: var(--weight-semibold); }
+.offer__total { font-family: var(--font-serif); font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.offer__detail { font-size: var(--text-sm); color: var(--color-text-muted); }
+.offer__ok { color: var(--fir-300); font-weight: var(--weight-semibold); }
+.offer__late { color: var(--berry-400); font-weight: var(--weight-semibold); }
+@media (max-width: 640px) { .offer__side { justify-items: start; text-align: left; } }
