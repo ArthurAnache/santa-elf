@@ -55,6 +55,15 @@ describe("story", () => {
     expect(applyEffect(full, { type: "outil", nom: "recommander_cadeaux", etat: "debut" }).reasoning).toBe("");
   });
 
+  it("tells a search that found nothing from a search not made", () => {
+    expect(EMPTY_STORY.pricesSearched).toBe(false);
+    const searching = applyEffect(EMPTY_STORY, { type: "outil", nom: "comparer_prix", etat: "debut" });
+    expect(searching.pricesSearched).toBe(false);
+    const nothing = applyEffect(searching, { type: "outil", nom: "comparer_prix", etat: "fin" });
+    expect(nothing.prices).toBeNull();
+    expect(nothing.pricesSearched).toBe(true);
+  });
+
   it("another recipient starts another story; the same one updated keeps it", () => {
     const same: Recipient = { ...MOCK_RECIPIENT, budget_max_eur: 150 };
     expect(applyEffect(full, { type: "destinataire", recipient: same }).cart).not.toBeNull();

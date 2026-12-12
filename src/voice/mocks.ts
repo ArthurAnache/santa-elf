@@ -37,9 +37,5 @@ export function mockRecommendation(r: Recipient): Recommendation {
   };
 }
 
-/** Placeholder snow globe (SVG data URL) until member D's image route exists. */
-export function mockSnowglobeUrl(cadeau: string): string {
-  const label = cadeau.replace(/[<>&"]/g, "").slice(0, 28);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><rect width="200" height="220" fill="#0b1d33"/><circle cx="100" cy="95" r="80" fill="#f4f8ff" fill-opacity=".15" stroke="#f4f8ff"/><rect x="55" y="170" width="90" height="30" rx="6" fill="#c0392b"/><text x="100" y="100" fill="#f5c25b" font-size="12" text-anchor="middle" font-family="serif">${label}</text><text x="100" y="190" fill="#f4f8ff" font-size="9" text-anchor="middle">maquette</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
+/** Placeholder snow globe until member D's image route exists: D's own drawing (src/mocks/snowglobe.ts). */
+export { mockSnowglobeSvg as mockSnowglobeUrl } from "@/mocks/snowglobe";

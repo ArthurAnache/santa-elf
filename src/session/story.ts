@@ -36,6 +36,8 @@ export type Story = {
   /** url is null while the image is being generated; cadeau is the idea the user chose. */
   globe: { url: string | null; cadeau: string | null };
   prices: PriceView | null;
+  /** True once comparer_prix has ended: prices still null then means "no offer found", not "not asked". */
+  pricesSearched: boolean;
   cart: CartRecord | null;
   /** Tools running now, for loading states. */
   running: VoiceToolName[];
@@ -47,6 +49,7 @@ export const EMPTY_STORY: Story = {
   recommendation: null,
   globe: { url: null, cadeau: null },
   prices: null,
+  pricesSearched: false,
   cart: null,
   running: [],
 };
@@ -61,12 +64,12 @@ export function applyEffect(story: Story, a: StoryAction): Story {
   switch (a.type) {
     case "outil": {
       const running = a.etat === "debut" ? [...new Set([...story.running, a.nom])] : story.running.filter((n) => n !== a.nom);
-      if (a.etat === "fin") return { ...story, running };
+      if (a.etat === "fin") return { ...story, running, pricesSearched: story.pricesSearched || a.nom === "comparer_prix" };
       // A tool that starts again clears what it is about to replace, so a stale result never
       // sits under a loading state.
       if (a.nom === "recommander_cadeaux") return { ...story, running, reasoning: "" };
       if (a.nom === "generer_boule_a_neige") return { ...story, running, globe: { ...story.globe, url: null } };
-      if (a.nom === "comparer_prix") return { ...story, running, prices: null };
+      if (a.nom === "comparer_prix") return { ...story, running, prices: null, pricesSearched: false };
       return { ...story, running };
     }
     case "destinataire":

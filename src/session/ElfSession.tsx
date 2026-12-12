@@ -32,6 +32,8 @@ export type ElfSession = {
   prepareCart: (offre?: { produit_id: string; vendeur: string }) => Promise<void>;
   /** fetch for validateCart(cartId, cartFetch): same request, and the validated cart lands in the story. */
   cartFetch: typeof fetch;
+  /** True while chooseIdea or prepareCart runs: the screens then leave navigation to the user. */
+  isScreenAction: () => boolean;
   /** Last error of a screen action, in French, or null. */
   actionError: string | null;
   /** Rehearsal: plays the whole tool sequence without the microphone, against the same routes. */
@@ -60,17 +62,34 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
     return erreur ? null : out.forModel;
   }, []);
 
+  // Number of screen actions in flight. A ref, not state: it must be true before the first
+  // effect is rendered, and it also stops a second start (React runs mount effects twice in dev).
+  const screenActions = useRef(0);
+  const isScreenAction = useCallback(() => screenActions.current > 0, []);
+  const asScreenAction = useCallback(async (action: () => Promise<void>) => {
+    if (screenActions.current > 0) return;
+    screenActions.current += 1;
+    try {
+      await action();
+    } finally {
+      screenActions.current -= 1;
+    }
+  }, []);
+
   const chooseIdea = useCallback(
     async (cadeau: string) => {
       const s = latest.current;
       if (!s.recipient) return setActionError("Dites d'abord au lutin pour qui est le cadeau.");
       if (isRunning(s, "generer_boule_a_neige") || isRunning(s, "comparer_prix")) return;
-      setActionError(null);
-      // Same order as the voice (persona, step 4): the globe first, then the prices.
-      await run("generer_boule_a_neige", { cadeau });
-      await run("comparer_prix", { recipient_id: s.recipient.id, cadeau });
+      const recipientId = s.recipient.id;
+      await asScreenAction(async () => {
+        setActionError(null);
+        // Same order as the voice (persona, step 4): the globe first, then the prices.
+        await run("generer_boule_a_neige", { cadeau });
+        await run("comparer_prix", { recipient_id: recipientId, cadeau });
+      });
     },
-    [run],
+    [run, asScreenAction],
   );
 
   const prepareCart = useCallback(
@@ -79,10 +98,13 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
       const chosen = offre ?? defaultOffer(s.prices);
       if (!s.recipient || !chosen) return setActionError("Aucune offre à mettre au panier pour l'instant.");
       if (isRunning(s, "preparer_panier")) return;
-      setActionError(null);
-      await run("preparer_panier", { recipient_id: s.recipient.id, produit_id: chosen.produit_id, vendeur: chosen.vendeur });
+      const args = { recipient_id: s.recipient.id, produit_id: chosen.produit_id, vendeur: chosen.vendeur };
+      await asScreenAction(async () => {
+        setActionError(null);
+        await run("preparer_panier", args);
+      });
     },
-    [run],
+    [run, asScreenAction],
   );
 
   const cartFetch = useCallback<typeof fetch>(async (input, init) => {
@@ -121,8 +143,8 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const session = useMemo<ElfSession>(
-    () => ({ voice, story, isRunning: (nom) => isRunning(story, nom), chooseIdea, prepareCart, cartFetch, actionError, replay, restart }),
-    [voice, story, chooseIdea, prepareCart, cartFetch, actionError, replay, restart],
+    () => ({ voice, story, isRunning: (nom) => isRunning(story, nom), chooseIdea, prepareCart, isScreenAction, cartFetch, actionError, replay, restart }),
+    [voice, story, chooseIdea, prepareCart, isScreenAction, cartFetch, actionError, replay, restart],
   );
   return <Context.Provider value={session}>{children}</Context.Provider>;
 }
