@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "@/ui/tokens.css";
+import "@/ui/images.css";
 import "@/ui/base.css";
 import "@/ui/components.css";
 import "@/ui/screens.css";

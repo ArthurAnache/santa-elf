@@ -1,22 +1,33 @@
 // Recommendations screen: the three ideas of a Recommendation, with reason, estimated price,
-// confidence and what to check.
+// confidence and what to check. Each card shows a framed visual for its gift category (4:3).
+// Entrance: the cards rise one after the other, the most confident one last.
 
-import Image from "next/image";
+import type { StaticImageData } from "next/image";
 import Link from "next/link";
-import cardHoStripes from "@/assets/images/reco-card-ho-stripes.webp";
-import cardHolidayTree from "@/assets/images/reco-card-holiday-tree.webp";
-import cardSantaHat from "@/assets/images/reco-card-santa-hat.webp";
+import recoArt from "@/assets/images/reco-art.webp";
+import recoAstronomie from "@/assets/images/reco-astronomie.webp";
+import recoDefault from "@/assets/images/reco-default.webp";
+import recoJeux from "@/assets/images/reco-jeux.webp";
+import type { Proposition } from "@/contracts";
 import { formatEur } from "@/lib/money";
 import { MOCK_RECIPIENT, MOCK_RECOMMENDATION } from "@/mocks";
+import { RecoCard } from "@/ui/RecoCard";
 import { ConfidenceBadge } from "@/ui/components";
 import { formatDay } from "@/ui/format";
 
-// Decorative headers, one per card position. They illustrate the mood, not the product.
-const CARD_IMAGES = [cardHolidayTree, cardHoStripes, cardSantaHat];
+// Decorative visuals by category. They set the mood; they do not show the product.
+const CATEGORY_IMAGES: Record<string, StaticImageData> = { astronomie: recoAstronomie, art: recoArt, jeux: recoJeux };
+const CONFIDENCE_RANK: Record<Proposition["confiance"], number> = { faible: 0, moyenne: 1, elevee: 2 };
+const STAGGER_MS = 130;
 
 export default function RecommendationsScreen() {
   const r = MOCK_RECIPIENT;
   const reco = MOCK_RECOMMENDATION;
+  // Entrance order: least confident first, strongest last (stable for equal confidence).
+  const order = reco.propositions
+    .map((p, i) => ({ i, rank: CONFIDENCE_RANK[p.confiance] }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((e) => e.i);
   return (
     <main className="screen">
       <header className="screen__head">
@@ -32,10 +43,13 @@ export default function RecommendationsScreen() {
 
       <ol className="reco-grid">
         {reco.propositions.map((p, i) => (
-          <li key={p.cadeau} className="glass-card glass-card--interactive reco ui-rise" style={{ animationDelay: `${i * 90}ms` }}>
-            <div className="reco__media">
-              <Image src={CARD_IMAGES[i % CARD_IMAGES.length]} alt="" fill sizes="(max-width: 640px) 90vw, 340px" />
-            </div>
+          <RecoCard
+            key={p.cadeau}
+            image={CATEGORY_IMAGES[p.categorie] ?? recoDefault}
+            eager={i === 0}
+            enterDelayMs={order.indexOf(i) * STAGGER_MS}
+            globeHref={`/ecrans/boule-a-neige?cadeau=${encodeURIComponent(p.cadeau)}`}
+          >
             <div className="reco__top">
               <span className="eyebrow">{p.categorie}</span>
               <ConfidenceBadge level={p.confiance} />
@@ -50,10 +64,10 @@ export default function RecommendationsScreen() {
               <span className="reco__check-label">À vérifier</span>
               <p>{p.a_verifier}</p>
             </div>
-            <Link href="/ecrans/prix" className="btn btn--secondary btn--block">
+            <Link href="/ecrans/prix" className="btn btn--primary btn--block reco__compare">
               Comparer les prix
             </Link>
-          </li>
+          </RecoCard>
         ))}
       </ol>
 

@@ -1,10 +1,10 @@
-// Price comparison screen: animated history, offers with source and reading date, and the choice.
+// Price comparison screen: animated history over a soft texture (--texture-chart), offers whose totals
+// count up, each with source and reading date, and the choice.
 
-import Image from "next/image";
 import Link from "next/link";
-import priceHeaderBokeh from "@/assets/images/price-header-bokeh.webp";
 import { formatEur } from "@/lib/money";
 import { MOCK_CHOICE, MOCK_HISTORY, MOCK_OFFERS, MOCK_PRODUCT, MOCK_TARGET_DATE } from "@/mocks";
+import { CountUp } from "@/ui/CountUp";
 import { SourceTag } from "@/ui/components";
 import { formatDay } from "@/ui/format";
 import { PriceHistoryChart } from "@/ui/PriceHistoryChart";
@@ -24,9 +24,6 @@ export default function PricesScreen() {
       </p>
 
       <section className="glass-card price-card" aria-labelledby="hist-title">
-        <div className="price-card__header">
-          <Image src={priceHeaderBokeh} alt="" fill sizes="(max-width: 1080px) 100vw, 1040px" />
-        </div>
         <h2 id="hist-title" className="glass-card__title">Historique sur 30 jours</h2>
         <PriceHistoryChart history={MOCK_HISTORY} />
       </section>
@@ -43,7 +40,7 @@ export default function PricesScreen() {
                     {o.vendeur}
                     {chosen && <span className="badge badge--high offer__pick">Meilleur compromis</span>}
                   </p>
-                  <p className="offer__total">{formatEur(o.total_eur)}</p>
+                  <p className="offer__total"><CountUp value={o.total_eur} /></p>
                   <p className="offer__detail">
                     {formatEur(o.prix_eur)} + {formatEur(o.frais_livraison_eur)} de port · {o.delai_jours} jours ouvrés
                   </p>

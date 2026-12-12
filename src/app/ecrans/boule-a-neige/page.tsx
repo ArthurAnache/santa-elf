@@ -1,12 +1,15 @@
 "use client";
 // Snow globe screen: poetic loading while the image is generated, then the reveal.
 // Uses the mock generator; the real one is POST /api/images/snowglobe { cadeau } -> { url }.
+// The gift can come from the recommendations screen (?cadeau=...). On reveal, snow falls inside the
+// glass and settles at its base.
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import snowglobeFrame from "@/assets/images/snowglobe-frame-photo.webp";
 import { MOCK_RECOMMENDATION, SNOWGLOBE_LOADING_LINES, mockGenerateSnowglobe } from "@/mocks";
 import { Button } from "@/ui/components";
+import { TransitionLink } from "@/ui/transitions";
 
 // Deterministic flake layout for the loading globe (golden-angle scatter).
 const FLAKES = Array.from({ length: 24 }, (_, i) => ({
@@ -18,6 +21,15 @@ const FLAKES = Array.from({ length: 24 }, (_, i) => ({
   animationDelay: `${-(i * 0.23).toFixed(2)}s`,
 }));
 
+// Flakes for the reveal: they fall once and rest near the base of the glass.
+const SETTLE = Array.from({ length: 28 }, (_, i) => ({
+  left: `${10 + ((i * 61.8) % 80)}%`,
+  width: `${3 + (i % 3)}px`,
+  ["--rest" as string]: `${68 + ((i * 29) % 24)}`,
+  animationDuration: `${1.3 + (i % 5) * 0.22}s`,
+  animationDelay: `${(i % 7) * 0.06}s`,
+}));
+
 type Phase = { kind: "loading"; line: number } | { kind: "ready"; url: string };
 
 export default function SnowglobeScreen() {
@@ -26,6 +38,14 @@ export default function SnowglobeScreen() {
   const [phase, setPhase] = useState<Phase>({ kind: "loading", line: 0 });
   const [run, setRun] = useState(0);
   const lineTimer = useRef<number>(0);
+
+  // Gift chosen on the recommendations screen.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("cadeau");
+    if (asked && gifts.includes(asked)) setCadeau(asked);
+    // gifts is a constant list from the mocks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -65,7 +85,7 @@ export default function SnowglobeScreen() {
           {phase.kind === "loading" ? (
             <div className="globe__loading" aria-busy="true">
               <div className="globe__glass" aria-hidden="true">
-                <Image src={snowglobeFrame} alt="" fill sizes="330px" className="globe__photo" />
+                <Image src={snowglobeFrame} alt="" fill sizes="(max-width: 480px) 70vw, 330px" className="globe__photo" />
                 {FLAKES.map((f, i) => (
                   <span key={i} className="globe__flake" style={f} />
                 ))}
@@ -76,8 +96,15 @@ export default function SnowglobeScreen() {
             </div>
           ) : (
             <figure className="globe__result">
-              {/* Data URL from the mock: next/image adds nothing here. */}
-              <img src={phase.url} alt={`Boule à neige : ${cadeau}`} width={340} height={374} />
+              <div className="globe__result-art">
+                {/* Data URL from the mock: next/image adds nothing here. */}
+                <img src={phase.url} alt={`Boule à neige : ${cadeau}`} width={340} height={374} />
+                <div className="globe__settle" aria-hidden="true">
+                  {SETTLE.map((f, i) => (
+                    <span key={i} className="globe__settle-flake" style={f} />
+                  ))}
+                </div>
+              </div>
               <figcaption>
                 <span className="badge">Image de démonstration</span>
               </figcaption>
@@ -88,6 +115,11 @@ export default function SnowglobeScreen() {
           <Button variant="secondary" disabled={phase.kind === "loading"} onClick={() => setRun((r) => r + 1)}>
             Refaire neiger
           </Button>
+          {phase.kind === "ready" && (
+            <TransitionLink href="/ecrans/carte" className="btn btn--primary">
+              Suivre le traîneau
+            </TransitionLink>
+          )}
         </div>
       </section>
     </main>

@@ -1,16 +1,20 @@
 "use client";
-// Map screen: the sled glides toward the parcel along the delivery steps.
-// Under reduced motion the sled is placed at its step with no glide.
+// Map screen: the sled glides toward the parcel along the delivery steps, over the --texture-map
+// base layer, leaving a short trail of sparkles; the remaining route is an animated dash.
+// "Voir le panier" first brings the sled to the parcel, then opens the cart (transition map-cart).
+// Under reduced motion the sled is placed at its step with no glide, trail or dash movement.
 
-import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import mapSnowyHill from "@/assets/images/map-snowy-hill.webp";
 import { MOCK_CART_RECORD, MOCK_ROUTE, MOCK_ROUTE_CURRENT } from "@/mocks";
 import { Button, SourceTag } from "@/ui/components";
 import { formatDay, formatDayLong } from "@/ui/format";
+import { TransitionLink } from "@/ui/transitions";
 import { useReducedMotion } from "@/ui/useReducedMotion";
 
 const GLIDE_MS = 3200;
+/** Sled to the parcel before the cart opens; with the 380 ms cart entrance, under 600 ms. */
+const ARRIVE_MS = 200;
+const TRAIL = [14, 28, 42, 56, 70, 84];
 type Pt = { x: number; y: number };
 
 /** Smooth curve through the points (Catmull-Rom converted to cubic Béziers). */
@@ -36,6 +40,9 @@ export default function MapScreen() {
   const [sled, setSled] = useState<{ x: number; y: number; angle: number; traveled: number } | null>(null);
   const [total, setTotal] = useState(1);
   const [run, setRun] = useState(0);
+  const placeRef = useRef<((l: number) => void) | null>(null);
+  const traveledRef = useRef(0);
+  const [gliding, setGliding] = useState(false);
   const d = useMemo(() => smoothPath(MOCK_ROUTE), []);
   const current = MOCK_ROUTE_CURRENT;
   const arrival = MOCK_ROUTE.at(-1)!;
@@ -58,22 +65,52 @@ export default function MapScreen() {
     const place = (l: number) => {
       const p = path.getPointAtLength(l);
       const q = path.getPointAtLength(Math.min(len, l + 1));
+      traveledRef.current = l;
       setSled({ x: p.x, y: p.y, angle: (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI, traveled: l });
     };
+    placeRef.current = place;
     if (reduced) {
       place(best);
       return;
     }
     let raf = 0;
     const t0 = performance.now();
+    setGliding(true);
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / GLIDE_MS);
       place(best * ease(t));
       if (t < 1) raf = requestAnimationFrame(tick);
+      else setGliding(false);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      setGliding(false);
+    };
   }, [reduced, run, current]);
+
+  /** Glide the sled to the parcel (end of the route). Resolves when it arrives. */
+  function arriveAtParcel(): Promise<void> {
+    const path = pathRef.current;
+    const place = placeRef.current;
+    if (!path || !place) return Promise.resolve();
+    const from = traveledRef.current;
+    const to = path.getTotalLength();
+    setGliding(true);
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / ARRIVE_MS);
+        place(from + (to - from) * ease(t));
+        if (t < 1) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  const pointAt = (l: number) => pathRef.current?.getPointAtLength(Math.max(0, l));
+  const moving = !reduced && gliding && sled !== null;
 
   return (
     <main className="screen">
@@ -88,18 +125,6 @@ export default function MapScreen() {
       <div className="map">
         <figure className="map__figure glass-card">
           <svg viewBox="0 0 1000 560" className="map__svg" role="img" aria-label={`Carte du trajet : étape ${current + 1} sur ${MOCK_ROUTE.length}, ${MOCK_ROUTE[current].label}`}>
-            <defs>
-              <linearGradient id="map-hill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#1d3a63" />
-                <stop offset="1" stopColor="#0b1d33" />
-              </linearGradient>
-            </defs>
-            <path d="M0 330 C180 270 300 360 470 300 S780 250 1000 310 V560 H0Z" fill="url(#map-hill)" opacity=".7" />
-            <path d="M0 430 C200 380 380 470 560 420 S860 380 1000 440 V560 H0Z" fill="#f4f8ff" opacity=".08" />
-            {[[160, 300], [230, 330], [740, 280], [800, 300], [520, 330]].map(([x, y]) => (
-              <path key={`${x}-${y}`} d={`M${x} ${y - 34} l16 34 h-32z`} fill="#143428" opacity=".9" />
-            ))}
-
             <path ref={pathRef} d={d} className="map__route" />
             <path d={d} className="map__route-done" style={{ strokeDasharray: total, strokeDashoffset: total - (sled?.traveled ?? 0) }} />
 
@@ -117,6 +142,18 @@ export default function MapScreen() {
               <rect y="9" width="36" height="6" fill="#f5c25b" />
             </g>
 
+            {/* Sparkle trail behind the sled */}
+            {moving && (
+              <g className="map__trail" aria-hidden="true">
+                {TRAIL.map((back, k) => {
+                  const pt = sled.traveled - back > 0 ? pointAt(sled.traveled - back) : undefined;
+                  return pt ? (
+                    <circle key={back} cx={pt.x} cy={pt.y - 6 + (k % 2) * 10} r={3.2 - k * 0.4} className="map__spark" fillOpacity={0.9 - k * 0.13} style={{ animationDelay: `${k * 90}ms` }} />
+                  ) : null;
+                })}
+              </g>
+            )}
+
             {sled && (
               <g transform={`translate(${sled.x} ${sled.y}) rotate(${sled.angle})`} className="map__sled">
                 <g transform="scale(1.3) translate(-30 -26)">
@@ -133,9 +170,6 @@ export default function MapScreen() {
         </figure>
 
         <aside className="glass-card map__steps" aria-label="Étapes du trajet">
-          <div className="map__art">
-            <Image src={mapSnowyHill} alt="" sizes="(max-width: 900px) 90vw, 340px" />
-          </div>
           <ol className="steps">
             {MOCK_ROUTE.map((s, i) => {
               const status = i < current ? "done" : i === current ? "current" : "next";
@@ -159,6 +193,9 @@ export default function MapScreen() {
             Date d'arrivée tirée du délai publié par le marchand. Les dates intermédiaires sont indicatives.
           </p>
           <SourceTag sourceNom={MOCK_CART_RECORD.offre.source_nom} dateReleveIso={MOCK_CART_RECORD.offre.date_releve_iso} />
+          <TransitionLink href="/ecrans/panier" className="btn btn--primary btn--block" before={arriveAtParcel}>
+            Voir le panier
+          </TransitionLink>
           {!reduced && (
             <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>
               Rejouer le trajet
