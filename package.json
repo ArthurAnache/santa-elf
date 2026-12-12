@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "dev:op": "op run --env-file=.env.op -- next dev",
+    "dev:op": "op run --environment ${OP_ENVIRONMENT_ID:-x7tkosmllevxrbspyhhump36pu} -- next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
