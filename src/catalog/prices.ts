@@ -5,7 +5,7 @@ import type { PriceQuote } from "@/contracts";
 import { enabledAdapters } from "./adapters";
 import type { ProductHit, SourceAdapter } from "./adapters/types";
 import { overBudgetFallback } from "./optimize";
-import { relaxedQueries } from "./query";
+import { relaxedQueries, searchWords } from "./query";
 import { priceStore } from "./store";
 
 const SOURCE_TIMEOUT_MS = 8000;
@@ -45,24 +45,33 @@ const MAX_QUERIES = 4;
  * 1. The full query, within the budget.
  * 2. Nothing found: the same query with one word fewer at a time (see relaxedQueries).
  * 3. Still nothing within the budget: the cheapest hits of the full query, marked hors_budget.
- * `requete_utilisee` says which words found the products (null when nothing was found).
+ * `requete_utilisee` says which words found the products (null when nothing was found);
+ * `mots_retires` lists the words the retry dropped, `requete_elargie` is true when it dropped any.
  */
 export async function searchProducts(query: string, maxEur?: number, adapters = enabledAdapters()) {
+  const found = await searchWithRetry(query, maxEur, adapters);
+  // Not in contracts.ts yet: tells the voice that the search was broadened.
+  const used = new Set(found.requete_utilisee?.split(" ") ?? []);
+  const mots_retires = found.requete_utilisee === null ? [] : searchWords(query).filter((w) => !used.has(w));
+  return { ...found, requete_originale: query.trim(), mots_retires, requete_elargie: mots_retires.length > 0 };
+}
+
+async function searchWithRetry(query: string, maxEur: number | undefined, adapters: SourceAdapter[]) {
   const queries = relaxedQueries(query, MAX_QUERIES);
   if (queries.length === 0) queries.push(query.trim());
   let sources: SourceStatus[] | null = null;
   for (const q of queries) {
     const { hits, statuses } = await searchOnce(adapters, q, maxEur);
     sources ??= statuses; // a source that fails fails every attempt: report the first one
-    if (hits.length > 0) return { produits: hits, sources, requete_utilisee: q };
+    if (hits.length > 0) return { produits: hits, sources, requete_utilisee: q as string | null };
   }
   if (maxEur !== undefined) {
     for (const q of queries) {
       const { hits } = await searchOnce(adapters, q);
-      if (hits.length > 0) return { produits: overBudgetFallback(hits), sources: sources ?? [], requete_utilisee: q };
+      if (hits.length > 0) return { produits: overBudgetFallback(hits), sources: sources ?? [], requete_utilisee: q as string | null };
     }
   }
-  return { produits: [] as ProductHit[], sources: sources ?? [], requete_utilisee: null };
+  return { produits: [] as ProductHit[], sources: sources ?? [], requete_utilisee: null as string | null };
 }
 
 export async function fetchQuotes(produitId: string) {

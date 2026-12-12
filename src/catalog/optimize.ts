@@ -86,3 +86,15 @@ export function choose(analyzed: QuoteAnalysis[]): Choice {
         )} jour(s) plus tôt.`;
   return { moins_cher_a_temps: cheapest, meilleur_compromis: best, raison_compromis: raison };
 }
+
+export type RetainedOffer = QuoteAnalysis & { hors_budget: boolean; trop_tard: boolean };
+
+/**
+ * The one offer the elf talks about: the best compromise when one fits budget and date, else the
+ * top-ranked offer (rankOffers), even if it is late or over budget, so the elf can say why.
+ * null only when there is no offer. The order deadline comes from delivery.ts through analyzeQuotes.
+ */
+export function retainedOffer(analyzed: QuoteAnalysis[], choice: Choice = choose(analyzed)): RetainedOffer | null {
+  const o = choice.meilleur_compromis ?? [...analyzed].sort(rankOffers)[0];
+  return o ? { ...o, hors_budget: !o.dans_budget, trop_tard: !o.a_temps } : null;
+}
