@@ -1,7 +1,8 @@
 // Mock for the snow globe image (contract with D: POST /api/images/snowglobe { cadeau } -> { url }).
 // Returns an original SVG drawn here, after a delay that mimics generation.
 
-const esc = (s: string) => s.replace(/[<>&"']/g, "").slice(0, 32);
+const XML: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" };
+const esc = (s: string) => s.slice(0, 32).replace(/[<>&"']/g, (c) => XML[c]);
 
 export function mockSnowglobeSvg(cadeau: string): string {
   const flakes = Array.from({ length: 38 }, (_, i) => {
