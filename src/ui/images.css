@@ -1,0 +1,21 @@
+/*
+ * Image tokens. Every interface image is referenced here once, then used through these variables.
+ * Sources, rights and originals: INTEGRATION.md. Large photos used as <img> go through next/image
+ * (srcset + lazy loading) and import the same files.
+ */
+:root {
+  /* Home: the night cabin, and a pre-blurred 80 px copy that stretches without artefacts. */
+  --bg-home: url("../assets/images/hero-night-cabin.webp");
+  --bg-home-blur: url("../assets/images/home-night-cabin-blur.webp");
+  /* Base layer of the delivery map. */
+  --texture-map: url("../assets/images/map-texture-snowy-hill.webp");
+  /* Soft bokeh behind the price chart (kept at low opacity: see --texture-chart-opacity). */
+  --texture-chart: url("../assets/images/chart-texture-bokeh.webp");
+  --texture-chart-opacity: 0.12;
+  /* Glass backdrop of the snow globe. */
+  --texture-globe: url("../assets/images/snowglobe-frame-photo.webp");
+  /* Small accent next to the cart total. */
+  --accent-cart: url("../assets/images/cart-accent-santa-hat.webp");
+  /* Dark overlay that keeps text readable on any image (contrast checked in INTEGRATION.md). */
+  --overlay-night: linear-gradient(90deg, rgba(6, 17, 31, 0.94) 0%, rgba(6, 17, 31, 0.82) 45%, rgba(6, 17, 31, 0.35) 100%);
+}
