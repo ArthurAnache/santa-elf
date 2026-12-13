@@ -2,8 +2,8 @@
 // Snow globe screen: poetic loading while the image is generated, then the reveal.
 // The gift comes from the voice, from the recommendations screen (?cadeau=...) or from the buttons
 // here; each choice runs the same tools as the voice (snow globe, then price comparison).
-// The image comes from POST /api/images/snowglobe { cadeau } -> { url }; while that route is not
-// built, the tool answers with member D's drawing, and the screen labels it "Demo image".
+// The image comes from POST /api/images/snowglobe { cadeau } -> { url } (Grok image). If generation
+// fails, the tool answers with member D's drawing, and the screen labels it "Demo image".
 // On reveal, snow falls inside the glass and settles at its base.
 
 import Image from "next/image";

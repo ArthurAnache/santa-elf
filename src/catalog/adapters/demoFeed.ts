@@ -133,6 +133,7 @@ export const demoFeedAdapter: SourceAdapter = {
   nom: DEMO_FEED_SOURCE_NOM,
   source: "flux_partenaire",
   // Same switch as the fixed demo source: CATALOG_DEMO=0 hides every demonstration source.
+  fictional: true,
   enabled: () => process.env.CATALOG_DEMO !== "0",
 
   async search(query, maxEur) {

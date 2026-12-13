@@ -46,7 +46,8 @@ const VALIDATE_ROUTE = /^\/api\/carts\/[^/]+\/validate$/;
 
 // Rehearsal pace: in a conversation the elf speaks between two tools, which leaves each screen
 // the time to be seen. The rehearsal has no voice, so it waits instead.
-const REHEARSAL_PAUSE_MS = { ideas: 7000, globe: 8000, prices: 7000 };
+// globe: the image takes about 5 s when it was not drawn ahead, then the screen reveals it.
+const REHEARSAL_PAUSE_MS = { ideas: 7000, globe: 11000, prices: 7000 };
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function ElfSessionProvider({ children }: { children: ReactNode }) {
@@ -125,6 +126,7 @@ export function ElfSessionProvider({ children }: { children: ReactNode }) {
     setActionError(null);
     const out = await run("ajouter_destinataire", {
       prenom: "Léa",
+      nom_famille: "Martin", // fictional person; the name only feeds the on-screen simulation
       budget_max_eur: 120,
       date_limite_livraison: "2026-12-22",
       centres_interet: ["astronomie", "randonnée"],

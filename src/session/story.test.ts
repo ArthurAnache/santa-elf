@@ -74,6 +74,12 @@ describe("story", () => {
     expect(other.cart).toBeNull();
   });
 
+  it("keeps the profile simulation with its recipient, and drops it with another one", () => {
+    const sim = { simulation: true as const, personne: "Léa Martin", etapes: [], interets_ajoutes: ["photography"] };
+    const s = play([{ type: "destinataire", recipient: MOCK_RECIPIENT }, { type: "profil_simule", data: sim }]);
+    expect(s.profileSim).toEqual(sim);
+    expect(play([{ type: "destinataire", recipient: { ...MOCK_RECIPIENT, id: "autre" } }], s).profileSim).toBeNull();
+  });
   it("the cart step is done only once the user has validated", () => {
     expect(stepsDone(EMPTY_STORY)).toEqual({ profil: false, idees: false, boule: false, prix: false, panier: false });
     expect(stepsDone(full)).toEqual({ profil: true, idees: true, boule: true, prix: true, panier: false });

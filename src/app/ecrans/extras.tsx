@@ -3,6 +3,7 @@
 // The rules stay where they were written: the fetch in useWhereToBuy, the https and price rules in
 // findsWording, the choice of visual in productVisual. Only the English wording is here.
 
+import type { ProfileSim } from "@/social-sim/simulate";
 import { useState } from "react";
 import { isShowableLink, priceRead } from "@/components/elf/findsWording";
 import { productVisual } from "@/components/elf/productVisual";
@@ -73,5 +74,32 @@ export function ProductPicture({ produit }: { produit: ShownProduct }) {
         {v.type === "image" ? `Image published by ${produit.source_nom ?? "the source"}` : "Illustration: fictional product, not a photo"}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * The demo simulation of a profile search (src/social-sim). Nothing was searched: the block says
+ * so first, and the interests it added to the profile are shown as fictional.
+ */
+export function ProfileSimCard({ sim }: { sim: ProfileSim }) {
+  return (
+    <div className="reco__check sim" role="note" aria-label="Profile search: simulation">
+      <span className="reco__check-label">Profile search · simulation</span>
+      <p className="sim__note">
+        <strong>No social network was searched.</strong> This shows what a search of public profiles could add for {sim.personne}, if it were built and allowed.
+      </p>
+      <ol className="sim__steps">
+        {sim.etapes.map((e, i) => (
+          <li key={i} style={{ animationDelay: `${i * 700}ms` }}>
+            <b>{e.reseau}</b> <span>{e.texte}</span> <em>(simulated)</em>
+          </li>
+        ))}
+      </ol>
+      {sim.interets_ajoutes.length > 0 && (
+        <p className="sim__added" style={{ animationDelay: `${sim.etapes.length * 700}ms` }}>
+          Fictional interests added to the profile: <b>{sim.interets_ajoutes.join(", ")}</b>
+        </p>
+      )}
+    </div>
   );
 }

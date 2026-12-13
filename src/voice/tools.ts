@@ -22,6 +22,7 @@ export const VOICE_TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         prenom: str("Prénom du destinataire"),
+        nom_famille: str("Nom de famille du destinataire, seulement si l'utilisateur l'a dit. Il ne sert qu'à la simulation affichée à l'écran"),
         budget_max_eur: { type: "number", description: "Budget maximum en euros, livraison comprise" },
         date_limite_livraison: str("Date limite de livraison, format AAAA-MM-JJ"),
         centres_interet: strList("Centres d'intérêt"),

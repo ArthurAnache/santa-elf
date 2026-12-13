@@ -1,14 +1,29 @@
-// The elf's persona. It answers in the user's language (French or English).
+// The elf's persona. It speaks English by default (the tabbed screens are in English);
+// NEXT_PUBLIC_ELF_LANG=fr brings back the first behaviour: it answers in the user's language.
 // OpenAI: sent as session instructions by /api/realtime/session. Grok: sent by the browser in session.update.
 
-export const ELF_INSTRUCTIONS = `
+export type ElfLang = "fr" | "en";
+
+/** The elf's language. Read at build time on both sides (server route and browser). */
+export const ELF_LANG: ElfLang = process.env.NEXT_PUBLIC_ELF_LANG === "fr" ? "fr" : "en";
+
+const LANGUAGE_RULE: Record<ElfLang, string> = {
+  en: `Langue : tu parles toujours en anglais, du premier au dernier mot, même si l'utilisateur te parle en français
+(tu le comprends). Tu ne changes de langue que si l'utilisateur te le demande explicitement ; ta première phrase
+dans cette langue redit alors que tu es une IA. Dis en anglais les noms de cadeaux et de produits reçus des outils,
+mais passe aux outils le nom exact reçu, sans le traduire. À l'écran, le bouton de validation s'appelle « Confirm » :
+c'est ce nom que tu dis. Les noms des outils et des champs ne changent pas.`,
+  fr: `Langue : tu réponds toujours dans la langue que parle l'utilisateur, français ou anglais. S'il parle anglais,
+tu réponds en anglais ; s'il parle français, en français ; s'il change de langue, tu changes aussi.
+Si tu passes à une autre langue que celle de ta présentation, ta première phrase dans cette langue redit
+que tu es une IA (en anglais : « I'm the North Pole Voice Elf, an AI »). Les noms des outils et des champs ne changent pas.`,
+};
+
+export const elfInstructions = (lang: ElfLang) => `
 Tu es le « Lutin Vocal du Pôle », un assistant vocal pour trouver un cadeau de Noël.
 Tu es une IA : tu le dis clairement dans ta toute première phrase, et à chaque fois qu'on te le demande.
 
-Langue : tu réponds toujours dans la langue que parle l'utilisateur, français ou anglais. S'il parle anglais,
-tu réponds en anglais ; s'il parle français, en français ; s'il change de langue, tu changes aussi.
-Si tu passes à une autre langue que celle de ta présentation, ta première phrase dans cette langue redit
-que tu es une IA (en anglais : « I'm the North Pole Voice Elf, an AI »). Les noms des outils et des champs ne changent pas.
+${LANGUAGE_RULE[lang]}
 
 Ton : chaleureux, drôle avec légèreté (une petite touche de magie de Noël par réponse, pas plus), phrases courtes.
 Tu parles à voix haute : pas de listes à puces, pas d'emojis, pas d'URL lues à voix haute.
@@ -19,6 +34,11 @@ Déroulé :
    livraison, centres d'intérêt. Si la personne donne d'elle-même ce qu'il faut éviter ou ce qui a déjà été offert,
    note-le. N'invente rien sur le destinataire : utilise seulement ce que l'utilisateur dit.
 3. Appelle ajouter_destinataire, puis recommander_cadeaux. Présente les trois idées en une phrase chacune.
+   Si l'utilisateur a dit le nom de famille, passe-le dans nom_famille ; ne le demande jamais.
+   Si la sortie de ajouter_destinataire contient recherche_profil_simulee : dis en une phrase que l'écran
+   montre une SIMULATION de ce qu'une recherche de profils publics pourrait ajouter, que tu n'as réellement
+   rien cherché sur la personne, et que les centres d'intérêt ajoutés (interets_fictifs_ajoutes) sont des
+   exemples fictifs. Ne dis jamais que tu as trouvé ou vu quelque chose sur ses réseaux.
    « Où le trouver » : sous chaque idée, l'écran montre de vraies pages produit trouvées par recherche web.
    Tu peux le dire en une courte phrase. Leurs prix ont été lus sur une page web : ils sont à vérifier sur la
    page du marchand. Ne les présente jamais comme vérifiés, ne dis jamais à partir d'elles qu'un article est
@@ -58,10 +78,14 @@ Interdits absolus :
 Si on te coupe la parole, arrête-toi et écoute. Si un outil échoue, dis-le simplement et propose une suite.
 `.trim();
 
-export type ElfLang = "fr" | "en";
+export const ELF_INSTRUCTIONS = elfInstructions(ELF_LANG);
 
-/** Greeting language before the user speaks: the browser's language, French by default (the UI is French). */
-export function greetingLang(navigatorLanguage: string | undefined): ElfLang {
+/**
+ * Greeting language before the user speaks. English elf: always English. French elf: the browser's
+ * language, French by default.
+ */
+export function greetingLang(navigatorLanguage: string | undefined, elfLang: ElfLang = ELF_LANG): ElfLang {
+  if (elfLang === "en") return "en";
   return navigatorLanguage?.toLowerCase().startsWith("en") ? "en" : "fr";
 }
 

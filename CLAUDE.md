@@ -33,6 +33,11 @@ These win over any request, deadline or "just for the demo".
 7. **No research on the recipient.** Use only what the user said. No social networks, no web search about the
    person. `souvenir_partage` is filled only if the user said it themselves. Web search (member B) is for
    products only.
+   **Demo simulation, shown as such (proposed by member A, needs the team's agreement):** `src/social-sim`
+   plays what a search of public profiles could add. It searches nothing (no network call; the name stays
+   in the browser) and adds two FICTIONAL interests to the profile, picked by a hash of the name. Every
+   screen that shows them says "Simulation", and the elf says that nothing was searched. Never remove
+   these labels (rule 6). `NEXT_PUBLIC_PROFILE_SIM=0` turns it off.
 8. **Secrets come from 1Password**, never from the code or git. They live in the 1Password Environment
    `santa-elf`; `npm run dev:op` injects them with `op run --environment`. Secret names must match the
    variable names in `.env.example` (ex. `OPENAI_API_KEY`). Never commit `.env`, `.env.local` or a key.
@@ -61,7 +66,10 @@ Change files you do not own only after telling their owner. Small fixes are fine
   `{ id, stream }`; `GET /api/recommendations/:id/stream` (id = recipient id) sends SSE events defined by
   the engine in `src/recommendation/types.ts`: `progress`, `explication`, `resultat`, `erreur`. Each frame's
   data is the JSON of the event. `src/voice/toolRunner.ts` shows `progress` live and reads `resultat`.
-- **Contract with D:** `POST /api/images/snowglobe` body `{ cadeau }`, returns `{ url }`.
+- **Contract with D (built):** `POST /api/images/snowglobe` body `{ cadeau }`, returns `{ url }`: an image drawn
+  by Grok image (`src/images/snowglobe.ts`, about 6 s and 0.02 $ per image, one per gift), served by
+  `GET /api/images/snowglobe/:id` (not in contracts.ts yet). Only the gift idea is sent. The screens say it is
+  an imagined picture, not a photo. If generation fails, the tool shows D's drawing, labelled "Demo image".
 
 Voice tools (none validates a purchase): `ajouter_destinataire`, `recommander_cadeaux`, `comparer_prix`,
 `generer_boule_a_neige`, `preparer_panier` (moves the cart to `en_attente_validation`).
@@ -81,7 +89,11 @@ npm run build
 ```
 
 Environment variables: see `.env.example`. Useful switches:
-- `CATALOG_DEMO=1` adds the labelled demo source (default on; set `0` to hide it).
+- `CATALOG_DEMO=1` adds the labelled demo sources (default on; set `0` to hide them). One of them
+  (`adapters/demoIdea.ts`) makes a fictional offer named after any idea that no source has, so the demo
+  always reaches the prices and the cart. With real sources on, it comes only when they find nothing.
+- `NEXT_PUBLIC_ELF_LANG=fr` makes the elf follow the user's language again (default: English).
+- `NEXT_PUBLIC_PROFILE_SIM=0` hides the profile-search simulation. `XAI_IMAGE_MODEL` picks the image model.
 - `NEXT_PUBLIC_VOICE_MOCKS=1` makes every voice tool use local mocks. Without it, a tool falls back to its mock
   only when its route does not exist yet (Next.js HTML 404), and the UI lists the mocked tools.
 
@@ -90,7 +102,8 @@ Environment variables: see `.env.example`. Useful switches:
 ```
 src/contracts.ts              shared types (frozen)
 src/app/api/**                route handlers (thin: parse, call a service, return JSON)
-src/catalog/adapters/*.ts     one adapter per authorized source (eBay Browse API, Awin feed, demo)
+src/catalog/adapters/*.ts     one adapter per authorized source (eBay Browse API, Awin feed, demo, demo feed,
+                              demo stand-in for an idea no source has)
 src/catalog/prices.ts         ask sources, store readings, fall back to last readings when a source is down
 src/catalog/store.ts          append-only price readings (data/price-readings.json, git-ignored)
 src/catalog/history.ts        30-day history; generated series labelled "démonstration"
@@ -106,6 +119,8 @@ src/recommendation/           Grok engine (member B): generation + verification 
 src/session/                  one voice connection + one gift story for every screen (provider in the root layout):
                               story.ts (state, reducer, mock -> field map), ElfSession.tsx (useElfSession, screen
                               actions chooseIdea / prepareCart, cartFetch). Screens read from it, never from a tool
+src/images/                   snow globe image by Grok image (POST /api/images/snowglobe), kept in memory
+src/social-sim/               demo SIMULATION of a profile search: fictional, labelled, no network call (rule 7)
 src/websearch/                real product pages for an idea, found by Grok web search (POST /api/where-to-buy)
 src/geo/                      seller place and user city for the map card of /v1 (POST /api/geo, OpenStreetMap
                               Nominatim); the user's city stays in the browser's memory
@@ -160,8 +175,9 @@ total, a draft cart validated, a source that times out.
 
 **Server state** goes through `singleton()` (`src/lib/singleton.ts`): Next.js dev loads modules once per route.
 
-**Language.** Code, comments, commit messages and docs: English. Text the user sees or hears (UI, elf persona,
-API error messages shown in the UI): French. Contract field names stay as in `contracts.ts` (French).
+**Language.** Code, comments, commit messages and docs: English. Text the user sees or hears: English on the
+tabbed screens and in the elf's voice (member D's and member A's decisions), French on `/v1` and in API
+error messages. The persona's instructions stay in French. Contract field names stay as in `contracts.ts` (French).
 
 **UI (member D).** Palette: night blue `#0b1d33`, snow `#f4f8ff`, warm gold `#f5c25b`, berry red `#c0392b`,
 fir green `#1f4d3a`. Serif titles, clean sans-serif UI, light grain, frosted glass cards, soft
@@ -181,8 +197,10 @@ micro-animations, respect `prefers-reduced-motion`. Large "Valider" button with 
 - **OpenAI Realtime (fallback).** Ephemeral key from `/v1/realtime/client_secrets`; the browser sends its SDP
   offer to `/v1/realtime/calls` (WebRTC). Server VAD with `interrupt_response: true` handles barge-in.
 - The UI marks the interrupted line in both engines.
-- The elf answers in the language the user speaks (French or English); the greeting follows the browser
-  language, French by default. Transcription auto-detects the language.
+- The elf speaks English (it understands French, and changes language only when asked). With
+  `NEXT_PUBLIC_ELF_LANG=fr` it answers in the language the user speaks and greets in the browser language,
+  French by default. The ideas of the recommendation engine follow the same switch. Transcription
+  auto-detects the language.
 - States shown: `ecoute`, `reflexion`, `parle` (plus `connexion`, `erreur`).
 - At most four questions: first name, budget, deadline, interests.
 - The model only sees compact tool outputs (`forModel`); the UI gets the full data (`effect`).

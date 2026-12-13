@@ -12,7 +12,7 @@ export OP_ACCOUNT=<your 1Password account>   # if you have several accounts
 npm run dev:op   # secrets from the 1Password Environment "santa-elf"
 ```
 
-Open http://localhost:3000 and click "Talk to me" (tabbed screens, in English). The first interface, one page in French, stays at http://localhost:3000/v1.
+Open http://localhost:3000 and click "Talk to me" (tabbed screens and elf in English; `NEXT_PUBLIC_ELF_LANG=fr` for a French-speaking elf). The first interface, one page in French, stays at http://localhost:3000/v1.
 
 Without merchant keys, the catalogue uses a labelled demonstration source. See `CLAUDE.md` for the rules,
 the team split and the contracts, and `src/catalog/SOURCES.md` for the catalogue sources.

@@ -162,7 +162,7 @@ export function useRealtimeElf(onEffect?: (e: UiEffect) => void) {
               if (err) setError(err);
             },
           },
-          { instructions: ELF_INSTRUCTIONS, tools: VOICE_TOOLS, greeting: ELF_GREETING_TEXT[lang], keyterms: ["Valider", "Lutin", "Pôle"] },
+          { instructions: ELF_INSTRUCTIONS, tools: VOICE_TOOLS, greeting: ELF_GREETING_TEXT[lang], keyterms: ["Valider", "Confirm", "Lutin", "Pôle"] },
         );
         grok.current = transport;
         await transport.start();

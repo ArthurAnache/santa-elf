@@ -66,6 +66,7 @@ export const demoAdapter: SourceAdapter = {
   id: ID,
   nom: DEMO_SOURCE_NOM,
   source: "flux_partenaire",
+  fictional: true,
   enabled: () => process.env.CATALOG_DEMO !== "0",
 
   async search(query, maxEur) {

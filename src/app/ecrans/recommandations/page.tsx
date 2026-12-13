@@ -50,7 +50,10 @@ export default function RecommendationsScreen() {
         <ul className="chips" aria-label="What you told me">
           <li>Budget {formatEur(r.budget_max_eur)}</li>
           <li>Before {formatDay(r.date_limite_livraison)}</li>
-          {r.centres_interet.map((c) => <li key={c}>{c}</li>)}
+          {r.centres_interet.map((c) =>
+            // Interests added by the demo simulation of a profile search are fictional: say so.
+            story.profileSim?.interets_ajoutes.includes(c) ? <li key={c} className="chips__sim">{c} <small>· simulated</small></li> : <li key={c}>{c}</li>,
+          )}
           {r.a_eviter.map((c) => <li key={c} className="chips__avoid">no {c}</li>)}
         </ul>
       </header>

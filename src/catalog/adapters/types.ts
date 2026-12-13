@@ -49,7 +49,15 @@ export interface SourceAdapter {
   nom: string;
   source: PriceQuote["source"];
   enabled(): boolean;
+  /** True when everything this source returns is fictional (the demonstration sources). */
+  fictional?: boolean;
   search(query: string, maxEur?: number): Promise<ProductHit[]>;
+  /**
+   * Demonstration only: a fictional item named after the request, for when no source has it
+   * (see searchProducts). A real source never has this method. `estimeEur` is the elf's estimated
+   * price for the idea, when known: the invented price stays close to it.
+   */
+  standIn?(query: string, maxEur?: number, estimeEur?: number): ProductHit | null;
   /** Quotes for a product id. Returns [] when the product is not sold by this source. */
   quotes(produitId: string): Promise<SourcedQuote[]>;
 }

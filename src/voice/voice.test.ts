@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { floatToPcm16Base64, makeResampler, pcm16Base64ToFloat } from "./grokTransport";
-import { ELF_GREETING_TEXT, ELF_INSTRUCTIONS, greetingLang } from "./persona";
+import { ELF_GREETING_TEXT, ELF_INSTRUCTIONS, elfInstructions, greetingLang } from "./persona";
 import { pickVoiceProvider } from "./provider";
 import { VOICE_TOOLS } from "./tools";
 
@@ -18,11 +18,15 @@ describe("pickVoiceProvider", () => {
 });
 
 describe("persona", () => {
-  it("greets in the browser language, French by default", () => {
-    expect(greetingLang("en-US")).toBe("en");
-    expect(greetingLang("fr-FR")).toBe("fr");
-    expect(greetingLang("pt-BR")).toBe("fr");
-    expect(greetingLang(undefined)).toBe("fr");
+  it("greets in English by default, whatever the browser language", () => {
+    expect(greetingLang("fr-FR")).toBe("en");
+    expect(greetingLang(undefined)).toBe("en");
+  });
+  it("French elf: greets in the browser language, French by default", () => {
+    expect(greetingLang("en-US", "fr")).toBe("en");
+    expect(greetingLang("fr-FR", "fr")).toBe("fr");
+    expect(greetingLang("pt-BR", "fr")).toBe("fr");
+    expect(greetingLang(undefined, "fr")).toBe("fr");
   });
   it("says it is an AI in the first sentence of each greeting", () => {
     expect(ELF_GREETING_TEXT.fr.split(/[.?!]/)[0]).toMatch(/intelligence artificielle/);
@@ -30,7 +34,10 @@ describe("persona", () => {
   });
   it("keeps the absolute rules and the language rule", () => {
     expect(ELF_INSTRUCTIONS).toContain("Interdits absolus");
-    expect(ELF_INSTRUCTIONS).toMatch(/langue que parle l'utilisateur/);
+    expect(ELF_INSTRUCTIONS).toMatch(/tu parles toujours en anglais/);
+    expect(ELF_INSTRUCTIONS).toMatch(/redit alors que tu es une IA/);
+    expect(elfInstructions("fr")).toMatch(/langue que parle l'utilisateur/);
+    expect(elfInstructions("fr")).toContain("Interdits absolus");
   });
   it("has no validation tool", () => {
     expect(VOICE_TOOLS.map((t) => t.name)).not.toContain("valider_panier");

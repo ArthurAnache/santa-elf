@@ -12,6 +12,7 @@ import { Elf } from "@/ui/Elf";
 import { useReducedMotion } from "@/ui/useReducedMotion";
 import { TransitionLink } from "@/ui/transitions";
 import { ELF_STATE_LABEL } from "@/ui/voice-state";
+import { ProfileSimCard } from "../extras";
 
 /** Synthetic speech envelope, 0..1: syllables (fast) inside phrases (slow). */
 const mockLevel = (t: number) => Math.max(0, Math.min(1, 0.45 + 0.4 * Math.sin(t * 13) * Math.abs(Math.sin(t * 2.3)) + 0.12 * Math.sin(t * 31)));
@@ -109,6 +110,7 @@ export default function ConversationScreen() {
         </section>
 
         <section className="convo__reasoning" aria-label="Grok's reasoning">
+          {story.profileSim && <ProfileSimCard sim={story.profileSim} />}
           <GlassCard
             title={
               <span className="row">

@@ -80,7 +80,16 @@ export function VoiceElf() {
                 <p>Le prénom, le budget, la date limite et ce que la personne aime. Le lutin s'occupe du reste, et vous gardez le dernier mot.</p>
               </section>
             )}
-            {recipient && <div id={ANCRE.profil} className="ancre"><RecipientCard r={recipient} /></div>}
+            {recipient && (
+              <div id={ANCRE.profil} className="ancre">
+                <RecipientCard r={recipient} />
+                {story.profileSim && story.profileSim.interets_ajoutes.length > 0 && (
+                  <p className="legende-visuel" role="note">
+                    Simulation : aucun réseau social n'a été consulté. Centres d'intérêt fictifs ajoutés pour la démonstration : {story.profileSim.interets_ajoutes.join(", ")}.
+                  </p>
+                )}
+              </div>
+            )}
             {shown.idees && (
               <div id={ANCRE.idees} className="ancre">
                 {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}

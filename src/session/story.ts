@@ -10,6 +10,7 @@
 //   MOCK_PRODUCT, MOCK_OFFERS, MOCK_CHOICE, MOCK_HISTORY, MOCK_TARGET_DATE -> story.prices
 //   MOCK_CART_RECORD     -> story.cart                                createMockCartFetch -> cartFetch (ElfSession)
 
+import type { ProfileSim } from "@/social-sim/simulate";
 import type { ProductHit } from "@/catalog/adapters/types";
 import type { CartRecord } from "@/cart/service";
 import type { PriceHistory } from "@/catalog/history";
@@ -47,6 +48,8 @@ export type PriceView = {
 
 export type Story = {
   recipient: Recipient | null;
+  /** Demo simulation of a profile search (fictional, shown as "Simulation"); null when it is off. */
+  profileSim: ProfileSim | null;
   /** Progress sentences of the recommendation engine, appended as they arrive. */
   reasoning: string;
   recommendation: Recommendation | null;
@@ -67,6 +70,7 @@ export type Story = {
 
 export const EMPTY_STORY: Story = {
   recipient: null,
+  profileSim: null,
   reasoning: "",
   recommendation: null,
   globe: { url: null, cadeau: null },
@@ -106,7 +110,9 @@ function reduce(story: Story, a: StoryAction): Story {
       // Another recipient starts another story: ideas, prices and cart of the previous one go.
       return story.recipient && story.recipient.id !== a.recipient.id
         ? { ...EMPTY_STORY, running: story.running, recipient: a.recipient }
-        : { ...story, recipient: a.recipient };
+        : { ...story, recipient: a.recipient, profileSim: null };
+    case "profil_simule":
+      return { ...story, profileSim: a.data };
     case "raisonnement":
       return { ...story, reasoning: story.reasoning + a.texte };
     case "recommandation":

@@ -9,9 +9,19 @@ const SHARED_RULES = [
   "Réponds uniquement par les champs demandés, sans raisonnement visible.",
 ].join(" ");
 
+// The texts the shopper reads (cadeau, raison, a_verifier, informations_manquantes) follow the
+// elf's language: English by default, French with NEXT_PUBLIC_ELF_LANG=fr (see src/voice/persona.ts;
+// read here from env because this module imports nothing from the app).
+export function outputLanguageRule(lang = process.env.NEXT_PUBLIC_ELF_LANG): string {
+  return lang === "fr"
+    ? "Rédige en français tous les textes de ta réponse."
+    : "Rédige en anglais tous les textes de ta réponse (noms de cadeaux, raisons, points à vérifier, informations manquantes), même si le profil est en français.";
+}
+
 export function generationInstructions(): string {
   return [
     SHARED_RULES,
+    outputLanguageRule(),
     "Propose exactement trois cadeaux distincts.",
     "Si le budget est absent ou invalide, n'invente aucun plafond et ne cite aucun montant de budget.",
     "Écarte ce qui est à éviter et ce qui a déjà été offert, y compris les équivalents (écharpe et foulard, écouteurs et casque).",
