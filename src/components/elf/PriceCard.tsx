@@ -3,6 +3,7 @@
 // shows its source and reading date. Generated history is drawn dashed and labelled "démonstration".
 
 import { useState } from "react";
+import { Lettres } from "./Lettres";
 import { OfferLink } from "./OfferLink";
 import { productVisual } from "./productVisual";
 import type { PointHistorique, PrixData, ProduitVu } from "./types";
@@ -112,7 +113,7 @@ export function PriceCard({ data, loading }: { data: PrixData | null; loading: b
       <div className="produit-entete">
         <Visuel p={data.produit} echec={enEchec(data.produit)} onEchec={onEchec} />
         <div>
-          <h2>{data.produit.titre}</h2>
+          <h2><Lettres key={data.produit.titre} text={data.produit.titre} /></h2>
           <p className="sous-titre">Arrivée visée : avant le {jour(data.date_arrivee_cible)}</p>
           <p className="legende-visuel">{productVisual(data.produit, enEchec(data.produit)).legende}</p>
         </div>

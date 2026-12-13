@@ -1,7 +1,9 @@
 "use client";
-// Falling snow on a canvas. Stops completely when the user prefers reduced motion.
+// Falling snow on a canvas. Stops completely when the user prefers reduced motion, pauses while the
+// tab is hidden, and draws no more flakes than the device can afford (deviceFlakeCap, src/ui/snow.ts).
 
 import { useEffect, useRef } from "react";
+import { deviceFlakeCap, readDeviceHints } from "@/ui/snow";
 
 type Flake = { x: number; y: number; r: number; vy: number; vx: number; phase: number; alpha: number };
 
@@ -27,7 +29,7 @@ export function Snow() {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round((w * h) / 9000);
+      const count = Math.min(Math.round((w * h) / 9000), deviceFlakeCap(readDeviceHints()));
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -59,19 +61,21 @@ export function Snow() {
 
     const loop = () => {
       draw(false);
-      frame = requestAnimationFrame(loop);
+      frame = document.hidden ? 0 : requestAnimationFrame(loop);
     };
     const start = () => {
       cancelAnimationFrame(frame);
       if (media.matches) draw(true);
-      else loop();
+      else if (!document.hidden) loop();
     };
 
     resize();
     start();
     window.addEventListener("resize", resize);
     media.addEventListener("change", start);
+    document.addEventListener("visibilitychange", start);
     return () => {
+      document.removeEventListener("visibilitychange", start);
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       media.removeEventListener("change", start);

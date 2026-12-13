@@ -2,6 +2,7 @@
 
 import type { Recipient, Recommendation } from "@/contracts";
 import { IdeaVisual } from "./IdeaVisual";
+import { Lettres } from "./Lettres";
 import { eur, jour } from "./types";
 import { WhereToFind } from "./WhereToFind";
 
@@ -33,6 +34,8 @@ export function ReasoningCard({ text, live }: { text: string; live: boolean }) {
   );
 }
 
+const RANK = { faible: 0, moyenne: 1, elevee: 2 } as const;
+
 export function IdeasCard({ reco, chosen, loading, budgetMaxEur }: {
   reco: Recommendation | null;
   chosen?: string;
@@ -43,14 +46,17 @@ export function IdeasCard({ reco, chosen, loading, budgetMaxEur }: {
   return (
     <section className="carte" aria-label="Idées">
       <span className="etiquette">Trois idées</span>
-      <h2>Ce qui pourrait faire briller les yeux</h2>
+      <h2><Lettres text="Ce qui pourrait faire briller les yeux" /></h2>
       <p className="sous-titre">Chaque idée est reliée à ce que vous avez dit, rien de plus.</p>
       {loading && !reco && [0, 1, 2].map((i) => <div key={i} className="chargement" style={{ width: `${90 - i * 15}%` }} />)}
       {reco && (
         <>
           <div className="idees">
             {reco.propositions.map((p, i) => (
-              <article key={p.cadeau} className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""}`} style={{ animationDelay: `calc(${i} * var(--stagger) * 2)` }}>
+              <article
+                key={p.cadeau}
+                className={`idee ${chosen && p.cadeau === chosen ? "choisie" : ""} ${i === favori(reco) ? "favorite" : ""}`} style={{ animationDelay: `calc(${i} * var(--stagger) * 2)` }}>
+                <span className="guirlande" aria-hidden="true" />
                 <IdeaVisual cadeau={p.cadeau} categorie={p.categorie} eager={i === 0} />
                 <span className={`confiance ${p.confiance}`}>confiance {p.confiance}</span>
                 <h3>{p.cadeau}</h3>
@@ -68,4 +74,13 @@ export function IdeasCard({ reco, chosen, loading, budgetMaxEur }: {
       )}
     </section>
   );
+}
+
+/** Index of the most confident idea (the first one on a tie): it gets the gold glow. */
+function favori(reco: Recommendation): number {
+  let best = 0;
+  reco.propositions.forEach((p, i) => {
+    if (RANK[p.confiance] > RANK[reco.propositions[best].confiance]) best = i;
+  });
+  return best;
 }

@@ -55,7 +55,7 @@ export function deviceFlakeCap({ cores = 8, memoryGb = 8, coarsePointer = false 
   return cap;
 }
 
-function readDeviceHints(): DeviceHints {
+export function readDeviceHints(): DeviceHints {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return {
     cores: nav.hardwareConcurrency || undefined,

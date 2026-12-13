@@ -3,18 +3,24 @@
 // Data flow (module A) stays in useRealtimeElf + toolRunner, held by the session (src/session);
 // this file only renders it.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useElfSession } from "@/session/ElfSession";
 import { STEPS, stepsDone } from "@/session/story";
+import { Ambiance } from "./elf/Ambiance";
 import { CartCard } from "./elf/CartCard";
 import { IdeasCard, ReasoningCard, RecipientCard } from "./elf/Cards";
 import { ElfPanel } from "./elf/ElfPanel";
+import { Lettres } from "./elf/Lettres";
 import { MapCard } from "./elf/MapCard";
 import { PriceCard } from "./elf/PriceCard";
 import { Snow } from "./elf/Snow";
 import { SnowGlobe } from "./elf/SnowGlobe";
+import { type Etape, TrajetTraineau } from "./elf/TrajetTraineau";
 
-const STEP_LABEL: Record<(typeof STEPS)[number], string> = { profil: "Profil", idees: "Idées", boule: "Boule à neige", prix: "Prix", panier: "Panier" };
+type Step = (typeof STEPS)[number];
+const STEP_LABEL: Record<Step, string> = { profil: "Profil", idees: "Idées", boule: "Boule à neige", prix: "Prix", panier: "Panier" };
+// Anchor of the card for each step: the sleigh map scrolls to it.
+const ANCRE: Record<Step, string> = { profil: "etape-profil", idees: "etape-idees", boule: "etape-boule", prix: "etape-prix", panier: "etape-panier" };
 
 export function VoiceElf() {
   const { voice: elf, story, isRunning: is, replay } = useElfSession();
@@ -26,16 +32,34 @@ export function VoiceElf() {
   useEffect(() => setApercu(new URLSearchParams(window.location.search).has("apercu")), []);
 
   const done = stepsDone(story);
-  const active = STEPS.findIndex((s) => !done[s]);
+  const shown: Record<Step, boolean> = {
+    profil: !!recipient,
+    idees: !!(reasoning || reco || is("recommander_cadeaux")),
+    boule: !!(globe.url || is("generer_boule_a_neige")),
+    prix: !!(prix || is("comparer_prix")),
+    panier: !!cart,
+  };
+  // Rebuilt only when a step appears or is done, not on every streamed word.
+  const cle = STEPS.map((s) => `${shown[s]}${done[s]}`).join();
+  const etapes: Etape[] = useMemo(
+    () => STEPS.map((s) => ({ label: STEP_LABEL[s], ancre: ANCRE[s], disponible: shown[s], faite: done[s] })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cle sums up shown and done
+    [cle],
+  );
   const nothingYet = !recipient && !reco && !globe.url && !prix && !cart && story.running.length === 0;
 
   return (
     <>
+      <Ambiance />
       <Snow />
       <div className="page">
         <header className="header">
           <div>
-            <h1>Le Lutin <em>Vocal</em> du Pôle</h1>
+            <h1>
+              <Lettres text="Le Lutin " total={22} />
+              <em><Lettres text="Vocal" from={9} total={22} /></em>
+              <Lettres text=" du Pôle" from={14} total={22} />
+            </h1>
             <p>Dites-lui pour qui est le cadeau. Il réfléchit à voix haute, compare les prix chez des sources autorisées et prépare le panier. Seul vous validez.</p>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -48,25 +72,29 @@ export function VoiceElf() {
           <ElfPanel state={elf.state} lines={elf.lines} error={elf.error} mockTools={elf.mockTools} onStart={elf.start} onStop={elf.stop} />
 
           <div className="colonne">
-            <nav className="etapes" aria-label="Étapes">
-              {STEPS.map((s, i) => (
-                <span key={s} className={`etape ${done[s] ? "faite" : i === active ? "active" : ""}`} style={{ ["--i" as string]: i }}>{STEP_LABEL[s]}</span>
-              ))}
-            </nav>
+            <TrajetTraineau etapes={etapes} />
 
             {nothingYet && (
               <section className="carte accueil">
-                <h2>Un cadeau, quatre questions.</h2>
+                <h2><Lettres text="Un cadeau, quatre questions." /></h2>
                 <p>Le prénom, le budget, la date limite et ce que la personne aime. Le lutin s'occupe du reste, et vous gardez le dernier mot.</p>
               </section>
             )}
-            {recipient && <RecipientCard r={recipient} />}
-            {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}
-            {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} budgetMaxEur={recipient?.budget_max_eur} />}
-            {(globe.url || is("generer_boule_a_neige")) && <SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} />}
-            {(prix || is("comparer_prix")) && <PriceCard data={prix} loading={is("comparer_prix")} />}
-            {(prix || is("comparer_prix")) && <MapCard data={prix} loading={is("comparer_prix")} />}
-            {cart && <CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} />}
+            {recipient && <div id={ANCRE.profil} className="ancre"><RecipientCard r={recipient} /></div>}
+            {shown.idees && (
+              <div id={ANCRE.idees} className="ancre">
+                {(reasoning || is("recommander_cadeaux")) && <ReasoningCard text={reasoning} live={is("recommander_cadeaux")} />}
+                {(reco || is("recommander_cadeaux")) && <IdeasCard reco={reco} chosen={globe.cadeau ?? undefined} loading={is("recommander_cadeaux")} budgetMaxEur={recipient?.budget_max_eur} />}
+              </div>
+            )}
+            {shown.boule && <div id={ANCRE.boule} className="ancre"><SnowGlobe url={globe.url} cadeau={globe.cadeau} loading={is("generer_boule_a_neige")} /></div>}
+            {shown.prix && (
+              <div id={ANCRE.prix} className="ancre">
+                <PriceCard data={prix} loading={is("comparer_prix")} />
+                <MapCard data={prix} loading={is("comparer_prix")} />
+              </div>
+            )}
+            {cart && <div id={ANCRE.panier} className="ancre"><CartCard data={cart} prenom={recipient?.prenom ?? "chez vous"} /></div>}
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Elf, type ElfPose } from "@/ui/Elf";
 import type { ElfState, TranscriptLine } from "@/voice/useRealtimeElf";
 
@@ -24,6 +24,10 @@ const POSE: Record<ElfState, ElfPose> = {
   erreur: "repos",
 };
 
+// Sparks thrown around the elf when it finishes speaking (member D). Decorative: transform and
+// opacity only, hidden under reduced motion (globals.css, "Elf").
+const SPARKS = Array.from({ length: 12 }, (_, i) => ({ angle: `${i * 30 + (i % 2) * 12}deg`, dist: `${70 + (i % 3) * 14}px` }));
+
 type Props = {
   state: ElfState;
   lines: TranscriptLine[];
@@ -40,11 +44,28 @@ export function ElfPanel({ state, lines, error, mockTools, onStart, onStop }: Pr
   }, [lines]);
   const enLigne = state !== "inactif" && state !== "erreur";
 
+  // A new burst each time the elf stops speaking.
+  const before = useRef(state);
+  const [burst, setBurst] = useState(0);
+  useEffect(() => {
+    if (before.current === "parle" && state !== "parle") setBurst((b) => b + 1);
+    before.current = state;
+  }, [state]);
+
   return (
     <aside className="carte lutin" aria-label="Le lutin">
       <div className="lutin-perso" data-etat={state}>
         <div className="anneau" aria-hidden="true" />
-        <Elf pose={POSE[state]} size={176} title="Le lutin" />
+        <span className="lutin-bouge">
+          <Elf pose={POSE[state]} size={176} title="Le lutin" />
+        </span>
+        {burst > 0 && (
+          <span key={burst} className="eclat" aria-hidden="true">
+            {SPARKS.map((s, i) => (
+              <span key={i} style={{ ["--angle" as string]: s.angle, ["--dist" as string]: s.dist, animationDelay: `${(i % 4) * 25}ms` }} />
+            ))}
+          </span>
+        )}
       </div>
       <div>
         <div className="etat" aria-live="polite">{LABEL[state]}</div>
